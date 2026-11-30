@@ -540,7 +540,7 @@ const I18N = {
         tel: 'Telp',
         location: 'Domisili',
         web: 'Web',
-        languages: 'Bahasa',
+        languages: 'Bahasa & Inti',
         frameworks: 'Frameworks',
         databases: 'Databases',
         tools: 'Tools / Cloud',
@@ -580,7 +580,7 @@ const I18N = {
         tel: 'Phone',
         location: 'Location',
         web: 'Website',
-        languages: 'Languages',
+        languages: 'Languages & Core',
         frameworks: 'Frameworks',
         databases: 'Databases',
         tools: 'Tools & Cloud',
@@ -695,6 +695,9 @@ async function translateText(text, from = 'id', to = 'en') {
     return cleanText;
 }
 
+// Daftar template yang mendukung tampilan pas foto profil
+const PHOTO_SUPPORTED_TEMPLATES = ['dual', 'swiss', 'bold', 'editorial'];
+
 // Component Alpine: cvEditor (100% Privacy-First, Client-Side Only)
 window.cvEditor = function () {
     return {
@@ -740,6 +743,11 @@ window.cvEditor = function () {
                 garamond: "'EB Garamond', Garamond, 'Times New Roman', serif"
             };
             return fonts[fontKey] || "'Inter', sans-serif";
+        },
+
+        // Cek apakah template aktif mendukung fitur pas foto profil
+        get supportsPhoto() {
+            return PHOTO_SUPPORTED_TEMPLATES.includes(this.selectedTemplate);
         },
 
         // Helper terjemahan label template dinamis (ID / EN)

@@ -33,18 +33,22 @@
                     {{-- Template Selector --}}
                     <select x-model="selectedTemplate" 
                             class="h-7 text-xs font-medium text-neutral-700 bg-transparent hover:bg-white border-0 rounded px-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer">
-                        <option value="classic">The Classic Executive</option>
-                        <option value="modern">Modern Minimalist</option>
-                        <option value="tech">Tech & Engineering</option>
-                        <option value="compact">Compact One-Pager</option>
-                        <option value="academic">Academic & Ivy League</option>
-                        <option value="nordic">The Nordic Clean</option>
-                        <option value="finance">Finance & Wall Street</option>
-                        <option value="corporate">Corporate Enterprise</option>
-                        <option value="dual">The Modern Two-Column (Foto)</option>
-                        <option value="swiss">The Swiss International (Timeline)</option>
-                        <option value="bold">The Bold Header (Foto & Banner)</option>
-                        <option value="editorial">The Editorial / Modern Creative</option>
+                        <optgroup label="Tanpa Foto (ATS Standar)">
+                            <option value="classic">The Classic Executive</option>
+                            <option value="modern">Modern Minimalist</option>
+                            <option value="tech">Tech & Engineering</option>
+                            <option value="compact">Compact One-Pager</option>
+                            <option value="academic">Academic & Ivy League</option>
+                            <option value="nordic">The Nordic Clean</option>
+                            <option value="finance">Finance & Wall Street</option>
+                            <option value="corporate">Corporate Enterprise</option>
+                        </optgroup>
+                        <optgroup label="Dengan Foto (Opsional)">
+                            <option value="dual">The Modern Two-Column (Foto)</option>
+                            <option value="swiss">The Swiss International (Timeline)</option>
+                            <option value="bold">The Bold Header (Foto & Banner)</option>
+                            <option value="editorial">The Editorial / Modern Creative</option>
+                        </optgroup>
                     </select>
 
                     <span class="w-px h-3.5 bg-neutral-200"></span>
@@ -254,8 +258,9 @@
 
                         <div x-show="activeSection === 'personal'" x-collapse>
                             <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
-                                {{-- Foto Profil (Opsional) --}}
-                                <div class="p-3 bg-white rounded-lg border border-neutral-200/90 flex items-center gap-3 shadow-2xs">
+                                {{-- Foto Profil (Hanya tampil pada template yang mendukung foto) --}}
+                                <div x-show="supportsPhoto" x-cloak
+                                     class="p-3 bg-white rounded-lg border border-neutral-200/90 flex items-center gap-3 shadow-2xs">
                                     <div class="relative w-13 h-13 rounded-full overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 flex items-center justify-center">
                                         <template x-if="cv.personal.photo">
                                             <img :src="cv.personal.photo" alt="Foto Profil" class="w-full h-full object-cover">

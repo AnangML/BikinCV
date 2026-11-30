@@ -6,15 +6,15 @@ namespace App\Http\Controllers\Cv;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cv;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 final class ShowCvEditorController extends Controller
 {
     /**
      * Menampilkan halaman editor pembuatan CV interaktif (100% Privacy-First & Client-Side).
      */
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): Response
     {
         $seededCv = null;
         $seedSlug = $request->query('seed');
@@ -48,8 +48,14 @@ final class ShowCvEditorController extends Controller
             }
         }
 
-        return view('cv-editor', [
+        $response = response()->view('cv-editor', [
             'seededCv' => $seededCv,
         ]);
+
+        if ($seededCv !== null) {
+            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+
+        return $response;
     }
 }

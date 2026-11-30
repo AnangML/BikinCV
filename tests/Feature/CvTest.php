@@ -245,4 +245,14 @@ final class CvTest extends TestCase
             'provider' => 'gemini',
         ]);
     }
+
+    public function test_editor_groups_templates_by_photo_support_and_guards_photo_upload(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('Tanpa Foto (ATS Standar)');
+        $response->assertSee('Dengan Foto (Opsional)');
+        $response->assertSee('x-show="supportsPhoto"', false);
+    }
 }

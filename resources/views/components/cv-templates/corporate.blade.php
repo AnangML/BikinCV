@@ -22,8 +22,8 @@
                 </div>
                 <div>
                     <span x-text="cv.personal.location"></span>
-                    <span class="text-neutral-300" x-show="cv.personal.location && (cv.personal.linkedin || cv.personal.website)">|</span>
-                    <span x-text="cv.personal.linkedin || cv.personal.website"></span>
+                    <span class="text-neutral-300" x-show="cv.personal.location && (cv.personal.linkedin || cv.personal.github || cv.personal.website)">|</span>
+                    <span x-text="cv.personal.linkedin || cv.personal.github || cv.personal.website"></span>
                 </div>
             </div>
         </div>
@@ -181,8 +181,11 @@
                     <template x-if="proj.name">
                         <div class="break-inside-avoid text-xs">
                             <div class="flex items-baseline justify-between gap-2">
-                                <span class="font-bold text-neutral-900" x-text="proj.name"></span>
-                                <span class="text-[11px] text-neutral-500 font-medium" x-show="proj.role" x-text="proj.role"></span>
+                                <div>
+                                    <span class="font-bold text-neutral-900" x-text="proj.name"></span>
+                                    <span class="text-[11px] text-neutral-500 font-mono" x-show="proj.link" x-text="' — ' + proj.link"></span>
+                                </div>
+                                <span class="text-[11px] text-neutral-500 font-medium shrink-0" x-show="proj.role" x-text="proj.role"></span>
                             </div>
                             <p class="text-neutral-800 leading-normal" x-text="proj.description"></p>
                         </div>
