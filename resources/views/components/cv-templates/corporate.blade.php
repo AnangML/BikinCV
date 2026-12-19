@@ -1,16 +1,27 @@
 {{-- Template 8: Corporate Enterprise (Fortune 500 & Operations ATS Standard) --}}
 <div class="cv-template-body text-neutral-900 leading-relaxed">
     
-    {{-- Header: Corporate Split Header --}}
+    {{-- Header: Corporate Split Header with Optional Photo --}}
     <header class="pb-3 mb-4 border-b-2" :style="'border-color: ' + accentColor">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight"
-                    :style="'color: ' + accentColor"
-                    x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
-                
-                <p class="text-xs font-semibold tracking-wide text-neutral-600 mt-0.5 uppercase"
-                   x-text="cv.personal.jobTitle || 'TARGET POSISI / BIDANG KEAHLIAN'"></p>
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                {{-- Foto Profil (Kiri) --}}
+                <template x-if="cv.personal.photo">
+                    <div class="shrink-0">
+                        <img :src="cv.personal.photo" alt="Foto Profil"
+                             class="w-16 h-16 rounded-full object-cover border-2 shadow-xs"
+                             :style="getPhotoStyle()">
+                    </div>
+                </template>
+
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight"
+                        :style="'color: ' + accentColor"
+                        x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
+                    
+                    <p class="text-xs font-semibold tracking-wide text-neutral-600 mt-0.5 uppercase"
+                       x-text="cv.personal.jobTitle || 'TARGET POSISI / BIDANG KEAHLIAN'"></p>
+                </div>
             </div>
 
             {{-- Right: Compact Contact Grid --}}
@@ -123,7 +134,7 @@
     </template>
 
     {{-- Section: Skills & Technical Proficiencies --}}
-    <template x-if="cv.skills && (cv.skills.languages?.length || cv.skills.frameworks?.length || cv.skills.databases?.length || cv.skills.tools?.length)">
+    <template x-if="hasVisibleSkills">
         <section class="mb-4 break-inside-avoid">
             <div class="bg-neutral-100 px-2.5 py-1 mb-2 rounded-xs border-l-3"
                  :style="'border-color: ' + accentColor">
@@ -134,31 +145,10 @@
             </div>
 
             <div class="space-y-1 text-xs">
-                <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div class="flex items-baseline">
-                        <span class="w-36 font-semibold text-neutral-700 shrink-0 text-[11px]" x-text="t('languages') + ':'">Bahasa & Inti:</span>
-                        <span class="text-neutral-900" x-text="cv.skills.languages.join(', ')"></span>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-36 font-semibold text-neutral-700 shrink-0 text-[11px]">Frameworks:</span>
-                        <span class="text-neutral-900" x-text="cv.skills.frameworks.join(', ')"></span>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.databases && cv.skills.databases.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-36 font-semibold text-neutral-700 shrink-0 text-[11px]">Database:</span>
-                        <span class="text-neutral-900" x-text="cv.skills.databases.join(', ')"></span>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.tools && cv.skills.tools.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-36 font-semibold text-neutral-700 shrink-0 text-[11px]">Tools & Sistem:</span>
-                        <span class="text-neutral-900" x-text="cv.skills.tools.join(', ')"></span>
+                        <span class="w-36 font-semibold text-neutral-700 shrink-0 text-[11px]" x-text="skillCategoryTitle(category) + ':'"></span>
+                        <span class="text-neutral-900" x-text="category.items.join(', ')"></span>
                     </div>
                 </template>
             </div>

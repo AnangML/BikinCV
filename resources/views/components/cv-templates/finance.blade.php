@@ -1,14 +1,27 @@
 {{-- Template 7: Finance & Wall Street Elite (Investment Banking & Consulting ATS Standard) --}}
 <div class="cv-template-body text-black leading-relaxed">
     
-    {{-- Header: Traditional Wall Street Center Alignment --}}
-    <header class="text-center pb-3 mb-4 border-b border-black">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight uppercase"
-            :style="'color: ' + accentColor"
-            x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
-        
-        <p class="text-xs font-semibold tracking-widest text-neutral-800 mt-0.5 uppercase"
-           x-text="cv.personal.jobTitle || 'TARGET POSISI / BIDANG KEAHLIAN'"></p>
+    {{-- Header: Traditional Wall Street Center Alignment with Optional Photo --}}
+    <header class="pb-3 mb-4 border-b border-black">
+        <div class="flex flex-col sm:flex-row-reverse items-center justify-center gap-4">
+            {{-- Foto Profil --}}
+            <template x-if="cv.personal.photo">
+                <div class="shrink-0">
+                    <img :src="cv.personal.photo" alt="Foto Profil"
+                         class="w-16 h-16 rounded-full object-cover border-2 shadow-xs"
+                         :style="getPhotoStyle()">
+                </div>
+            </template>
+
+            <div class="flex-1 text-center flex flex-col items-center justify-center gap-1">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight uppercase"
+                    :style="'color: ' + accentColor"
+                    x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
+                
+                <p class="text-xs font-semibold tracking-widest text-neutral-800 mt-0.5 uppercase"
+                   x-text="cv.personal.jobTitle || 'TARGET POSISI / BIDANG KEAHLIAN'"></p>
+            </div>
+        </div>
 
         {{-- Contact Details with pipes/bullets --}}
         <div class="flex flex-wrap items-center justify-center gap-x-2 text-[11px] text-neutral-800 mt-1.5 font-normal">
@@ -157,7 +170,7 @@
     </template>
 
     {{-- Section: Skills & Certifications --}}
-    <template x-if="(cv.skills && (cv.skills.languages?.length || cv.skills.frameworks?.length || cv.skills.databases?.length || cv.skills.tools?.length)) || (cv.certifications && cv.certifications.length > 0)">
+    <template x-if="hasVisibleSkills || (cv.certifications && cv.certifications.length > 0)">
         <section class="break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-1.5 border-b border-black"
                 :style="'border-color: ' + accentColor + '; color: ' + accentColor"
@@ -166,24 +179,10 @@
             </h2>
 
             <div class="space-y-1 text-xs">
-                <template x-if="cv.skills?.languages?.length">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div>
-                        <strong class="font-bold" x-text="t('languages') + ': '">Languages & Core:</strong>
-                        <span class="text-neutral-900" x-text="cv.skills.languages.join(', ')"></span>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills?.frameworks?.length">
-                    <div>
-                        <strong class="font-bold">Frameworks & Methodologies:</strong>
-                        <span class="text-neutral-900" x-text="cv.skills.frameworks.join(', ')"></span>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills?.tools?.length || cv.skills?.databases?.length">
-                    <div>
-                        <strong class="font-bold">Software & Tools:</strong>
-                        <span class="text-neutral-900" x-text="[...(cv.skills.databases || []), ...(cv.skills.tools || [])].join(', ')"></span>
+                        <strong class="font-bold" x-text="skillCategoryTitle(category) + ': '"></strong>
+                        <span class="text-neutral-900" x-text="category.items.join(', ')"></span>
                     </div>
                 </template>
 

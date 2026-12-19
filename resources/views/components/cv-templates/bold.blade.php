@@ -12,8 +12,8 @@
             <template x-if="cv.personal.photo">
                 <div class="shrink-0">
                     <img :src="cv.personal.photo" alt="Foto Profil"
-                         class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border-2 shadow-xs transition-transform"
-                         :style="'border-color: ' + accentColor">
+                         class="object-cover rounded-xl border-2 shadow-xs transition-transform"
+                         :style="getPhotoStyle()">
                 </div>
             </template>
 
@@ -169,12 +169,9 @@
     </template>
 
     {{-- ================================================================= --}}
-    {{-- SEKSI 4: KEAHLIAN & TEKNOLOGI (SKILLS)                            --}}
+    {{-- SEKSI 4: KEAHLIAN & KETERAMPILAN (SKILLS)                         --}}
     {{-- ================================================================= --}}
-    <template x-if="(cv.skills.languages && cv.skills.languages.length > 0) || 
-                    (cv.skills.frameworks && cv.skills.frameworks.length > 0) || 
-                    (cv.skills.databases && cv.skills.databases.length > 0) || 
-                    (cv.skills.tools && cv.skills.tools.length > 0)">
+    <template x-if="hasVisibleSkills">
         <section class="mb-4.5 break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
                 <span class="w-2.5 h-3.5 rounded-xs shrink-0" :style="'background-color: ' + accentColor"></span>
@@ -183,49 +180,13 @@
             </div>
 
             <div class="space-y-2 text-xs">
-                <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div class="flex flex-wrap items-baseline gap-1.5">
-                        <span class="font-bold text-neutral-900 w-28 shrink-0" x-text="t('languages') + ':'"></span>
+                        <span class="font-bold text-neutral-900 w-28 shrink-0" x-text="skillCategoryTitle(category) + ':'"></span>
                         <div class="flex-1 flex flex-wrap gap-1.5">
-                            <template x-for="(lang, lIdx) in cv.skills.languages" :key="lIdx">
+                            <template x-for="(skill, sIdx) in category.items" :key="sIdx">
                                 <span class="bg-neutral-100 border border-neutral-200 text-neutral-800 text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs"
-                                      x-text="lang"></span>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                    <div class="flex flex-wrap items-baseline gap-1.5">
-                        <span class="font-bold text-neutral-900 w-28 shrink-0">Frameworks:</span>
-                        <div class="flex-1 flex flex-wrap gap-1.5">
-                            <template x-for="(fw, fIdx) in cv.skills.frameworks" :key="fIdx">
-                                <span class="bg-neutral-100 border border-neutral-200 text-neutral-800 text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs"
-                                      x-text="fw"></span>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.databases && cv.skills.databases.length > 0">
-                    <div class="flex flex-wrap items-baseline gap-1.5">
-                        <span class="font-bold text-neutral-900 w-28 shrink-0">Databases:</span>
-                        <div class="flex-1 flex flex-wrap gap-1.5">
-                            <template x-for="(db, dIdx) in cv.skills.databases" :key="dIdx">
-                                <span class="bg-neutral-100 border border-neutral-200 text-neutral-800 text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs"
-                                      x-text="db"></span>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <template x-if="cv.skills.tools && cv.skills.tools.length > 0">
-                    <div class="flex flex-wrap items-baseline gap-1.5">
-                        <span class="font-bold text-neutral-900 w-28 shrink-0" x-text="t('tools') + ':'"></span>
-                        <div class="flex-1 flex flex-wrap gap-1.5">
-                            <template x-for="(tool, tIdx) in cv.skills.tools" :key="tIdx">
-                                <span class="bg-neutral-100 border border-neutral-200 text-neutral-800 text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs"
-                                      x-text="tool"></span>
+                                      x-text="skill"></span>
                             </template>
                         </div>
                     </div>

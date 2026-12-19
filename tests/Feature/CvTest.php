@@ -255,4 +255,113 @@ final class CvTest extends TestCase
         $response->assertSee('Dengan Foto (Opsional)');
         $response->assertSee('x-show="supportsPhoto"', false);
     }
+
+    public function test_editor_has_photo_controls_shape_and_size(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        // Bentuk foto controls
+        $response->assertSee('Bentuk Foto', false);
+        $response->assertSee('Lingkaran', false);
+        $response->assertSee('Kotak Tumpul', false);
+        $response->assertSee('Kotak', false);
+        // Ukuran foto controls (slider px saja)
+        $response->assertSee('Ukuran Foto', false);
+        $response->assertSee('type="range"', false);
+        $response->assertSee('min="48"', false);
+        $response->assertSee('max="160"', false);
+        $response->assertSee('getEffectivePhotoSize()', false);
+        // photoShape & photoSize variables
+        $response->assertSee('photoShape', false);
+        $response->assertSee('photoSize', false);
+        // Kontrol posisi & preset ukuran sudah dihapus
+        $response->assertDontSee('Posisi Foto', false);
+        $response->assertDontSee('photoPosition', false);
+    }
+
+    public function test_editor_uses_custom_unlimited_skill_categories(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('Buat kategori keahlian sesuai kebutuhanmu', false);
+        $response->assertSee('x-for="(category, catIdx) in (cv.skills?.categories || [])"', false);
+        $response->assertSee('x-model="category.title"', false);
+        $response->assertSee('addSkillCategory()', false);
+        $response->assertSee('removeSkillCategory(category.id)', false);
+        $response->assertSee('moveSkillCategory(catIdx, -1)', false);
+        $response->assertSee('moveSkillCategory(catIdx, 1)', false);
+        $response->assertSee('@blur="addSkillTag(category.id, $event)"', false);
+        $response->assertSee('removeSkillTag(category.id, sIdx)', false);
+        $response->assertSee('+ Tambah Kategori Keahlian', false);
+        $response->assertSee('Belum ada kategori keahlian.', false);
+        $response->assertDontSee("addSkillTag('core'", false);
+        $response->assertDontSee("addSkillTag('tools'", false);
+        $response->assertDontSee("addSkillTag('methods'", false);
+    }
+
+    public function test_all_templates_use_dynamic_custom_skill_categories(): void
+    {
+        $content = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'hasVisibleSkills'));
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'visibleSkillCategories'));
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'skillCategoryTitle(category)'));
+        $this->assertStringNotContainsString('cv.skills.core', $content);
+        $this->assertStringNotContainsString('cv.skills.tools', $content);
+        $this->assertStringNotContainsString('cv.skills.methods', $content);
+        $this->assertStringNotContainsString('cv.skills.languages', $content);
+        $this->assertStringNotContainsString('cv.skills.frameworks', $content);
+        $this->assertStringNotContainsString('cv.skills.databases', $content);
+    }
+
+    public function test_ai_translate_endpoint_preserves_custom_skill_categories(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => json_encode([
+                                        'job_title' => 'Software Engineer',
+                                    ]),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $skills = [
+            'categories' => [
+                ['id' => 'programming', 'title' => 'Bahasa Pemrograman', 'items' => ['PHP', 'TypeScript']],
+                ['id' => 'operations', 'title' => 'Tools & Operations', 'items' => ['Docker', 'Linux']],
+            ],
+        ];
+
+        $response = $this->postJson('/cv/translate-ai', [
+            'cv' => [
+                'personal' => [
+                    'jobTitle' => 'Rekayasa Perangkat Lunak',
+                ],
+                'skills' => $skills,
+            ],
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'cv' => [
+                'personal' => [
+                    'jobTitle' => 'Software Engineer',
+                ],
+                'skills' => $skills,
+            ],
+            'provider' => 'gemini',
+        ]);
+    }
 }

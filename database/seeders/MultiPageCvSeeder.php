@@ -137,10 +137,23 @@ final class MultiPageCvSeeder extends Seeder
                 ],
             ],
             'skills' => [
-                'languages' => ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'Golang', 'Python', 'SQL', 'HTML5/CSS3'],
-                'frameworks' => ['Laravel 11', 'Vue.js 3', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'NestJS', 'Symfony'],
-                'databases' => ['PostgreSQL', 'MySQL', 'Redis Cluster', 'MongoDB', 'Elasticsearch'],
-                'tools' => ['AWS (EC2, S3, RDS, Lambda)', 'Docker', 'Kubernetes', 'Terraform', 'Kafka', 'Git', 'CI/CD GitHub Actions', 'Linux / Nginx'],
+                'categories' => [
+                    [
+                        'id' => 'core',
+                        'title' => '',
+                        'items' => ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'Golang', 'Python', 'SQL', 'HTML5/CSS3'],
+                    ],
+                    [
+                        'id' => 'tools',
+                        'title' => '',
+                        'items' => ['Laravel 11', 'Vue.js 3', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'NestJS', 'Symfony', 'PostgreSQL', 'MySQL', 'Redis Cluster', 'MongoDB', 'Elasticsearch', 'AWS (EC2, S3, RDS, Lambda)', 'Docker', 'Kubernetes', 'Terraform', 'Kafka', 'Git', 'CI/CD GitHub Actions', 'Linux / Nginx'],
+                    ],
+                    [
+                        'id' => 'methods',
+                        'title' => '',
+                        'items' => ['Agile / Scrum', 'Domain-Driven Design', 'Test-Driven Development', 'Observability / SRE'],
+                    ],
+                ],
             ],
             'projects' => [
                 [

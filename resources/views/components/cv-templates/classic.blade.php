@@ -1,16 +1,26 @@
 {{-- Template 1: The Classic Executive (ATS-Compliant) --}}
 <div class="cv-template-body text-slate-900 leading-relaxed">
-    {{-- Header: Center-Aligned --}}
-    <header class="text-center pb-4 mb-5 border-b-2" :style="'border-color: ' + accentColor">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight uppercase"
-            :style="'color: ' + accentColor"
-            x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
-        
-        <p class="text-sm font-semibold tracking-wide text-slate-700 mt-1 uppercase"
-           x-text="cv.personal.jobTitle || 'Target Jabatan / Bidang Keahlian'"></p>
+    {{-- Header: Center-Aligned with Optional Photo (kanan) --}}
+    <header class="flex flex-col sm:flex-row-reverse items-center justify-center gap-4 pb-4 mb-5 border-b-2" :style="'border-color: ' + accentColor">
+        {{-- Foto Profil --}}
+        <template x-if="cv.personal.photo">
+            <div class="shrink-0">
+                <img :src="cv.personal.photo" alt="Foto Profil"
+                     class="object-cover border-2 shadow-xs"
+                     :style="getPhotoStyle()">
+            </div>
+        </template>
 
-        {{-- Contact Details (Center aligned with bullets) --}}
-        <div class="flex flex-wrap items-center justify-center gap-x-2 text-xs text-slate-600 mt-2 font-medium">
+        <div class="flex-1 min-w-0 text-center">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight uppercase"
+                :style="'color: ' + accentColor"
+                x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
+            
+            <p class="text-sm font-semibold tracking-wide text-slate-700 mt-0.5 uppercase"
+               x-text="cv.personal.jobTitle || 'Target Jabatan / Bidang Keahlian'"></p>
+
+            {{-- Contact Details (Center aligned with bullets) --}}
+            <div class="flex flex-wrap items-center justify-center gap-x-2 text-xs text-slate-600 mt-2 font-medium">
             <template x-if="cv.personal.phone">
                 <span class="flex items-center gap-1">
                     <span x-text="cv.personal.phone"></span>
@@ -44,6 +54,7 @@
             <template x-if="cv.personal.website">
                 <span x-text="cv.personal.website"></span>
             </template>
+            </div>
         </div>
     </header>
 
@@ -141,10 +152,7 @@
     </template>
 
     {{-- Section: Core Skills --}}
-    <template x-if="(cv.skills.languages && cv.skills.languages.length > 0) || 
-                    (cv.skills.frameworks && cv.skills.frameworks.length > 0) || 
-                    (cv.skills.databases && cv.skills.databases.length > 0) || 
-                    (cv.skills.tools && cv.skills.tools.length > 0)">
+    <template x-if="hasVisibleSkills">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2 border-b"
                 :style="'border-color: ' + accentColor + '; color: ' + accentColor"
@@ -153,28 +161,10 @@
             </h2>
 
             <div class="space-y-1.5 text-xs">
-                <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div>
-                        <span class="font-bold text-slate-900" x-text="t('languages') + ': '">Languages: </span>
-                        <span class="text-slate-800" x-text="cv.skills.languages.join(', ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                    <div>
-                        <span class="font-bold text-slate-900">Frameworks & Libraries: </span>
-                        <span class="text-slate-800" x-text="cv.skills.frameworks.join(', ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.databases && cv.skills.databases.length > 0">
-                    <div>
-                        <span class="font-bold text-slate-900">Databases & Storage: </span>
-                        <span class="text-slate-800" x-text="cv.skills.databases.join(', ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.tools && cv.skills.tools.length > 0">
-                    <div>
-                        <span class="font-bold text-slate-900">Tools & Technologies: </span>
-                        <span class="text-slate-800" x-text="cv.skills.tools.join(', ')"></span>
+                        <span class="font-bold text-slate-900" x-text="skillCategoryTitle(category) + ': '"></span>
+                        <span class="text-slate-800" x-text="category.items.join(', ')"></span>
                     </div>
                 </template>
             </div>

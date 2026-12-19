@@ -15,6 +15,8 @@ const DEFAULT_CV_DATA = {
         github: 'github.com/budipratama',
         website: 'budipratama.dev',
         photo: '',
+        photoShape: 'rounded',
+        photoSize: 96,
         summary: 'Software Engineer dengan pengalaman 5+ tahun membangun aplikasi web berskala besar dan API berkinerja tinggi. Berpengalaman memimpin tim engineering, mengoptimalkan database relasional, dan menerapkan arsitektur mikroservis berbasis cloud.'
     },
     experiences: [
@@ -59,10 +61,23 @@ const DEFAULT_CV_DATA = {
         }
     ],
     skills: {
-        languages: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3'],
-        frameworks: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js'],
-        databases: ['MySQL', 'PostgreSQL', 'Redis'],
-        tools: ['Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
+        categories: [
+            {
+                id: 'core',
+                title: '',
+                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3', 'Backend Development']
+            },
+            {
+                id: 'tools',
+                title: '',
+                items: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
+            },
+            {
+                id: 'methods',
+                title: '',
+                items: ['Agile / Scrum', 'CI/CD', 'RESTful API Design']
+            }
+        ]
     },
     certifications: [
         {
@@ -140,6 +155,8 @@ const MULTIPAGE_CV_DATA = {
         github: 'github.com/budipratama',
         website: 'budipratama.dev',
         photo: '',
+        photoShape: 'rounded',
+        photoSize: 96,
         summary: 'Principal Software Architect dengan pengalaman 10+ tahun dalam merancang dan memimpin pengembangan arsitektur cloud terdistribusi berskala jutaan pengguna. Berpengalaman memimpin tim engineering multidisiplin hingga 25+ insinyur perangkat lunak, mentransformasi sistem monolitik menuju event-driven microservices berkinerja tinggi, serta mengoptimalkan throughput transaksi perbankan dan e-commerce dengan SLA 99.99%.'
     },
     experiences: [
@@ -252,10 +269,23 @@ const MULTIPAGE_CV_DATA = {
         }
     ],
     skills: {
-        languages: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'Golang', 'Python', 'SQL', 'HTML5/CSS3'],
-        frameworks: ['Laravel 11', 'Vue.js 3', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'NestJS', 'Symfony'],
-        databases: ['PostgreSQL', 'MySQL', 'Redis Cluster', 'MongoDB', 'Elasticsearch'],
-        tools: ['AWS (EC2, S3, RDS, Lambda)', 'Docker', 'Kubernetes', 'Terraform', 'Kafka', 'Git', 'CI/CD GitHub Actions', 'Linux / Nginx']
+        categories: [
+            {
+                id: 'core',
+                title: '',
+                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'Golang', 'Python', 'SQL', 'HTML5/CSS3']
+            },
+            {
+                id: 'tools',
+                title: '',
+                items: ['Laravel 11', 'Vue.js 3', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'NestJS', 'Symfony', 'PostgreSQL', 'MySQL', 'Redis Cluster', 'MongoDB', 'Elasticsearch', 'AWS (EC2, S3, RDS, Lambda)', 'Docker', 'Kubernetes', 'Terraform', 'Kafka', 'Git', 'CI/CD GitHub Actions', 'Linux / Nginx']
+            },
+            {
+                id: 'methods',
+                title: '',
+                items: ['Agile / Scrum', 'Domain-Driven Design', 'Test-Driven Development', 'Observability / SRE']
+            }
+        ]
     },
     projects: [
         {
@@ -394,6 +424,8 @@ const ENGLISH_CV_DATA = {
         github: 'github.com/budipratama',
         website: 'budipratama.dev',
         photo: '',
+        photoShape: 'rounded',
+        photoSize: 96,
         summary: 'Senior Software Engineer with 5+ years of experience engineering high-throughput web applications and scalable cloud APIs. Proven track record leading agile cross-functional engineering teams, optimizing relational database architectures, and deploying resilient cloud microservices.'
     },
     experiences: [
@@ -438,10 +470,23 @@ const ENGLISH_CV_DATA = {
         }
     ],
     skills: {
-        languages: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3'],
-        frameworks: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js'],
-        databases: ['MySQL', 'PostgreSQL', 'Redis'],
-        tools: ['Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
+        categories: [
+            {
+                id: 'core',
+                title: '',
+                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3', 'Backend Development']
+            },
+            {
+                id: 'tools',
+                title: '',
+                items: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
+            },
+            {
+                id: 'methods',
+                title: '',
+                items: ['Agile / Scrum', 'CI/CD', 'RESTful API Design']
+            }
+        ]
     },
     certifications: [
         {
@@ -508,6 +553,12 @@ const ENGLISH_CV_DATA = {
 };
 
 // Kamus istilah multibahasa (ID/EN) untuk 12 template CV
+const SKILL_CATEGORY_DEFAULT_KEYS = {
+    core: 'skill_core',
+    tools: 'skill_tools',
+    methods: 'skill_methods',
+};
+
 const I18N = {
     id: {
         summary: 'RINGKASAN PROFIL',
@@ -518,7 +569,7 @@ const I18N = {
         experience_editorial: 'Experience',
         education: 'RIWAYAT PENDIDIKAN',
         education_editorial: 'Education',
-        skills: 'KEAHLIAN & TEKNOLOGI',
+        skills: 'KEAHLIAN & KETERAMPILAN',
         skills_alt: 'KEAHLIAN & KETERAMPILAN',
         skills_competency: 'KOMPETENSI',
         skills_editorial: 'Skills',
@@ -540,10 +591,10 @@ const I18N = {
         tel: 'Telp',
         location: 'Domisili',
         web: 'Web',
-        languages: 'Bahasa & Inti',
-        frameworks: 'Frameworks',
-        databases: 'Databases',
-        tools: 'Tools / Cloud',
+        skill_core: 'Keahlian Inti',
+        skill_tools: 'Perangkat & Software',
+        skill_methods: 'Metode & Proses',
+        skill_category_untitled: 'Kategori Keahlian',
         page_sep_end: 'Akhir Lembar',
         page_sep_start: 'Awal Lembar',
         page_sep_label: 'Pemisah Halaman A4',
@@ -559,7 +610,7 @@ const I18N = {
         education: 'EDUCATION',
         education_editorial: 'Education',
         skills: 'SKILLS & EXPERTISE',
-        skills_alt: 'TECHNICAL & PROFESSIONAL SKILLS',
+        skills_alt: 'SKILLS & EXPERTISE',
         skills_competency: 'CORE COMPETENCIES',
         skills_editorial: 'Skills',
         projects: 'KEY PROJECTS',
@@ -580,10 +631,10 @@ const I18N = {
         tel: 'Phone',
         location: 'Location',
         web: 'Website',
-        languages: 'Languages & Core',
-        frameworks: 'Frameworks',
-        databases: 'Databases',
-        tools: 'Tools & Cloud',
+        skill_core: 'Core Skills',
+        skill_tools: 'Tools & Software',
+        skill_methods: 'Methods & Processes',
+        skill_category_untitled: 'Skill Category',
         page_sep_end: 'End of Page',
         page_sep_start: 'Start of Page',
         page_sep_label: 'A4 Page Boundary',
@@ -696,7 +747,11 @@ async function translateText(text, from = 'id', to = 'en') {
 }
 
 // Daftar template yang mendukung tampilan pas foto profil
-const PHOTO_SUPPORTED_TEMPLATES = ['dual', 'swiss', 'bold', 'editorial'];
+const PHOTO_SUPPORTED_TEMPLATES = [
+    'classic', 'modern', 'tech', 'compact', 
+    'academic', 'nordic', 'finance', 'corporate',
+    'dual', 'swiss', 'bold', 'editorial'
+];
 
 // Component Alpine: cvEditor (100% Privacy-First, Client-Side Only)
 window.cvEditor = function () {
@@ -750,6 +805,140 @@ window.cvEditor = function () {
             return PHOTO_SUPPORTED_TEMPLATES.includes(this.selectedTemplate);
         },
 
+        // Batasi ukuran foto antara 48–160 px agar tetap rapi di A4
+        clampPhotoSize(v) {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.min(160, Math.max(48, n)) : 96;
+        },
+
+        // Default ukuran foto per template (compact lebih kecil untuk hemat ruang)
+        getEffectivePhotoSize() {
+            if (!this.cv.personal.photoSize) {
+                return this.selectedTemplate === 'compact' ? 72 : 96;
+            }
+            return this.clampPhotoSize(this.cv.personal.photoSize);
+        },
+
+        // Radius sudut sesuai bentuk foto yang dipilih
+        getPhotoRadius() {
+            return {
+                circle: '50%',
+                rounded: '12px',
+                square: '0px'
+            }[this.cv.personal.photoShape] ?? '12px';
+        },
+
+        // Style inline untuk ukuran, radius, dan border accent
+        getPhotoStyle() {
+            const d = this.getEffectivePhotoSize();
+            return `width:${d}px;height:${d}px;border-radius:${this.getPhotoRadius()};border-color:${this.accentColor};`;
+        },
+
+        // Normalisasi kategori keahlian unlimited dari schema baru maupun data lama
+        normalizeSkills(skills) {
+            const toStringArray = (value) => Array.isArray(value)
+                ? value.map(item => String(item ?? '').trim()).filter(Boolean)
+                : [];
+            const source = Array.isArray(skills)
+                ? { categories: skills }
+                : (skills && typeof skills === 'object' ? skills : {});
+
+            if (Array.isArray(source.categories)) {
+                const usedIds = new Set();
+                const baseId = Date.now().toString(36);
+                let generated = 0;
+
+                const categories = source.categories
+                    .filter(category => category && typeof category === 'object')
+                    .map(category => {
+                        let id = typeof category.id === 'string' ? category.id.trim() : '';
+                        if (!id || usedIds.has(id)) {
+                            do {
+                                id = `skill_${baseId}_${generated++}`;
+                            } while (usedIds.has(id));
+                        }
+                        usedIds.add(id);
+
+                        return {
+                            id,
+                            title: typeof category.title === 'string' ? category.title.trim() : '',
+                            items: [...new Set(toStringArray(category.items))],
+                        };
+                    });
+
+                return { categories };
+            }
+
+            const core = [...toStringArray(source.core), ...toStringArray(source.languages)];
+            const tools = [
+                ...toStringArray(source.tools),
+                ...toStringArray(source.frameworks),
+                ...toStringArray(source.databases),
+            ];
+            const methods = toStringArray(source.methods);
+
+            return {
+                categories: [
+                    { id: 'core', title: '', items: [...new Set(core)] },
+                    { id: 'tools', title: '', items: [...new Set(tools)] },
+                    { id: 'methods', title: '', items: [...new Set(methods)] },
+                ],
+            };
+        },
+
+        // Judul kategori memakai teks custom atau fallback label ID/EN
+        skillCategoryTitle(category) {
+            const title = typeof category?.title === 'string' ? category.title.trim() : '';
+            if (title) return title;
+            const defaultKey = SKILL_CATEGORY_DEFAULT_KEYS[category?.id];
+            return this.t(defaultKey || 'skill_category_untitled');
+        },
+
+        get visibleSkillCategories() {
+            const categories = this.cv?.skills?.categories;
+            if (!Array.isArray(categories)) return [];
+            return categories.filter(category => Array.isArray(category.items) && category.items.length > 0);
+        },
+
+        get hasVisibleSkills() {
+            return this.visibleSkillCategories.length > 0;
+        },
+
+        get totalSkillCount() {
+            const categories = this.cv?.skills?.categories;
+            if (!Array.isArray(categories)) return 0;
+            return categories.reduce((total, category) => total + (Array.isArray(category.items) ? category.items.length : 0), 0);
+        },
+
+        // Normalisasi seluruh state CV agar aman untuk data lama, import, restore, dan translate
+        normalizeCvState(cv) {
+            const data = cv && typeof cv === 'object' ? cv : {};
+
+            if (!data.personal || typeof data.personal !== 'object') {
+                data.personal = {};
+            }
+            if (typeof data.personal.photo === 'undefined') {
+                data.personal.photo = '';
+            }
+            if (typeof data.personal.photoShape === 'undefined') {
+                data.personal.photoShape = 'rounded';
+            }
+            if (typeof data.personal.photoSize === 'undefined') {
+                data.personal.photoSize = 96;
+            }
+
+            if (!Array.isArray(data.experiences)) data.experiences = [];
+            if (!Array.isArray(data.educations)) data.educations = [];
+            if (!Array.isArray(data.projects)) data.projects = [];
+            if (!Array.isArray(data.certifications)) data.certifications = [];
+            if (!Array.isArray(data.trainings)) data.trainings = [];
+            if (!Array.isArray(data.languages)) data.languages = [];
+
+            data.skills = this.normalizeSkills(data.skills);
+
+            return data;
+        },
+
         // Helper terjemahan label template dinamis (ID / EN)
         t(key) {
             const lang = this.docLanguage || 'id';
@@ -778,8 +967,6 @@ window.cvEditor = function () {
                 if (seeded.docFontSize) this.docFontSize = seeded.docFontSize;
                 if (seeded.accentColor) this.accentColor = seeded.accentColor;
 
-                this.saveToStorage();
-
                 if (window.history?.replaceState && window.location.search.includes('seed=')) {
                     window.history.replaceState({}, '', window.location.pathname);
                 }
@@ -787,32 +974,12 @@ window.cvEditor = function () {
                 this.loadFromStorage();
             }
 
-            if (!this.cv.personal) this.cv.personal = {};
-            if (typeof this.cv.personal.photo === 'undefined') {
-                this.cv.personal.photo = '';
+            this.cv = this.normalizeCvState(this.cv);
+
+            if (seeded && seeded.cv) {
+                this.saveToStorage();
             }
-            if (!Array.isArray(this.cv.experiences)) {
-                this.cv.experiences = [];
-            }
-            if (!Array.isArray(this.cv.educations)) {
-                this.cv.educations = [];
-            }
-            if (!this.cv.skills) {
-                this.cv.skills = { languages: [], frameworks: [], databases: [], tools: [] };
-            }
-            if (!Array.isArray(this.cv.projects)) {
-                this.cv.projects = [];
-            }
-            if (!Array.isArray(this.cv.certifications)) {
-                this.cv.certifications = [];
-            }
-            if (!Array.isArray(this.cv.trainings)) {
-                this.cv.trainings = [];
-            }
-            if (!Array.isArray(this.cv.languages)) {
-                this.cv.languages = [];
-            }
-            
+
             // Watch perubahan untuk autosave otomatis & cek overflow halaman
             this.$watch('cv', () => {
                 this.saveToStorage();
@@ -846,7 +1013,9 @@ window.cvEditor = function () {
                     selectedTemplate: this.selectedTemplate,
                     selectedFont: this.selectedFont,
                     docFontSize: this.docFontSize,
-                    accentColor: this.accentColor
+                    accentColor: this.accentColor,
+                    photoShape: this.cv.personal?.photoShape ?? 'rounded',
+                    photoSize: this.cv.personal?.photoSize ?? 96
                 };
                 localStorage.setItem('bikincv_draft', JSON.stringify(payload));
                 this.isAutosaved = true;
@@ -865,17 +1034,7 @@ window.cvEditor = function () {
                 if (stored) {
                     const parsed = JSON.parse(stored);
                     if (parsed.cv) {
-                        this.cv = parsed.cv;
-                        if (!this.cv.personal) this.cv.personal = {};
-                        if (typeof this.cv.personal.photo === 'undefined') {
-                            this.cv.personal.photo = '';
-                        }
-                        if (!Array.isArray(this.cv.trainings)) {
-                            this.cv.trainings = [];
-                        }
-                        if (!Array.isArray(this.cv.languages)) {
-                            this.cv.languages = [];
-                        }
+                        this.cv = this.normalizeCvState(parsed.cv);
                     }
                     if (parsed.title) this.cvTitle = parsed.title;
                     if (parsed.docLanguage) this.docLanguage = parsed.docLanguage;
@@ -931,7 +1090,7 @@ window.cvEditor = function () {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed.cv) {
-                        this.cv = parsed.cv;
+                        this.cv = this.normalizeCvState(parsed.cv);
                         if (parsed.docLanguage) this.docLanguage = parsed.docLanguage;
                         if (parsed.selectedTemplate) this.selectedTemplate = parsed.selectedTemplate;
                         if (parsed.selectedFont) this.selectedFont = parsed.selectedFont;
@@ -972,6 +1131,7 @@ window.cvEditor = function () {
                     this.cvTitle = 'Resume Saya';
                     this.docLanguage = 'id';
                 }
+                this.cv = this.normalizeCvState(this.cv);
                 this.saveToStorage();
                 this.checkPageOverflow();
                 setTimeout(() => this.checkPageOverflow(), 150);
@@ -1016,7 +1176,7 @@ window.cvEditor = function () {
                         this.translationProgressText = 'Berhasil diterjemahkan oleh Google Gemini AI! Memoles tanggal & Action Verbs...';
                         
                         // Terapkan hasil terjemahan AI
-                        this.cv = result.cv;
+                        this.cv = this.normalizeCvState(result.cv);
 
                         // Ekstra sanitasi tanggal & Action Verbs pada seluruh seksi
                         if (Array.isArray(this.cv.experiences)) {
@@ -1187,7 +1347,7 @@ window.cvEditor = function () {
 
             if (this.originalIndonesianBackup) {
                 if (confirm('Batalkan terjemahan Bahasa Inggris dan kembalikan seluruh isi CV ke Bahasa Indonesia?')) {
-                    this.cv = JSON.parse(JSON.stringify(this.originalIndonesianBackup));
+                    this.cv = this.normalizeCvState(JSON.parse(JSON.stringify(this.originalIndonesianBackup)));
                     this.docLanguage = 'id';
                     this.hasIndonesianBackup = false;
                     this.originalIndonesianBackup = null;
@@ -1272,10 +1432,14 @@ window.cvEditor = function () {
         resetForm() {
             if (confirm('Kosongkan semua data form untuk mulai dari awal?')) {
                 this.cv = {
-                    personal: { fullName: '', jobTitle: '', email: '', phone: '', location: '', linkedin: '', github: '', website: '', summary: '', photo: '' },
+                    personal: { 
+                        fullName: '', jobTitle: '', email: '', phone: '', location: '', 
+                        linkedin: '', github: '', website: '', summary: '', 
+                        photo: '', photoShape: 'rounded', photoSize: 96
+                    },
                     experiences: [],
                     educations: [],
-                    skills: { languages: [], frameworks: [], databases: [], tools: [] },
+                    skills: this.normalizeSkills(null),
                     certifications: [],
                     projects: [],
                     trainings: [],
@@ -1418,15 +1582,12 @@ window.cvEditor = function () {
             ];
 
             // 5. Kategori Keahlian (Max: 15)
-            const totalSkills = (this.cv.skills.languages?.length || 0) + 
-                                (this.cv.skills.frameworks?.length || 0) + 
-                                (this.cv.skills.databases?.length || 0) + 
-                                (this.cv.skills.tools?.length || 0);
+            const totalSkills = this.totalSkillCount;
             const skillItems = [
                 {
-                    title: 'Minimal 6 Keahlian / Tech Stack Terdaftar',
+                    title: 'Minimal 6 Keahlian Terdaftar',
                     passed: totalSkills >= 6,
-                    tip: `Saat ini ada ${totalSkills} skill terdaftar. Tambahkan minimal 6 skill kata kunci`,
+                    tip: `Saat ini ada ${totalSkills} keahlian terdaftar. Tambahkan minimal 6 keahlian / kata kunci relevan`,
                     section: 'skills',
                     points: 15
                 }
@@ -1546,16 +1707,74 @@ window.cvEditor = function () {
         },
 
         // Skills
-        addSkillTag(category, event) {
-            const val = event.target.value.trim();
-            if (val && !this.cv.skills[category].includes(val)) {
-                this.cv.skills[category].push(val);
-                event.target.value = '';
-                this.checkPageOverflow();
+        findSkillCategory(categoryId) {
+            if (!this.cv.skills || !Array.isArray(this.cv.skills.categories)) {
+                this.cv.skills = this.normalizeSkills(this.cv.skills);
             }
+            return this.cv.skills.categories.find(category => category.id === categoryId) || null;
         },
-        removeSkillTag(category, index) {
-            this.cv.skills[category].splice(index, 1);
+        addSkillTag(categoryId, event) {
+            const category = this.findSkillCategory(categoryId);
+            const input = event?.target;
+            if (!category) {
+                if (input) input.value = '';
+                return;
+            }
+
+            const values = String(input?.value || '')
+                .split(',')
+                .map(value => value.trim())
+                .filter(Boolean);
+
+            if (values.length === 0) return;
+
+            let changed = false;
+            values.forEach(value => {
+                if (!category.items.includes(value)) {
+                    category.items.push(value);
+                    changed = true;
+                }
+            });
+
+            if (input) input.value = '';
+            if (changed) this.checkPageOverflow();
+        },
+        removeSkillTag(categoryId, index) {
+            const category = this.findSkillCategory(categoryId);
+            if (!category || index < 0 || index >= category.items.length) return;
+            category.items.splice(index, 1);
+            this.checkPageOverflow();
+        },
+        addSkillCategory() {
+            if (!this.cv.skills || !Array.isArray(this.cv.skills.categories)) {
+                this.cv.skills = this.normalizeSkills(this.cv.skills);
+            }
+
+            let id;
+            do {
+                id = `skill_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+            } while (this.cv.skills.categories.some(category => category.id === id));
+
+            this.cv.skills.categories.push({ id, title: '', items: [] });
+            this.activeSection = 'skills';
+            this.checkPageOverflow();
+        },
+        removeSkillCategory(categoryId) {
+            if (!this.cv.skills || !Array.isArray(this.cv.skills.categories)) {
+                this.cv.skills = this.normalizeSkills(this.cv.skills);
+            }
+            const index = this.cv.skills.categories.findIndex(category => category.id === categoryId);
+            if (index === -1) return;
+            this.cv.skills.categories.splice(index, 1);
+            this.checkPageOverflow();
+        },
+        moveSkillCategory(index, direction) {
+            const categories = this.cv?.skills?.categories;
+            if (!Array.isArray(categories)) return;
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= categories.length) return;
+            const [category] = categories.splice(index, 1);
+            categories.splice(targetIndex, 0, category);
             this.checkPageOverflow();
         },
 

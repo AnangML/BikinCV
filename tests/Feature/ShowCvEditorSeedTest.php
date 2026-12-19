@@ -29,7 +29,13 @@ final class ShowCvEditorSeedTest extends TestCase
                 ],
                 'experiences' => [],
                 'educations' => [],
-                'skills' => ['languages' => ['PHP'], 'frameworks' => [], 'databases' => [], 'tools' => []],
+                'skills' => [
+                    'categories' => [
+                        ['id' => 'core', 'title' => '', 'items' => ['PHP']],
+                        ['id' => 'tools', 'title' => '', 'items' => []],
+                        ['id' => 'methods', 'title' => '', 'items' => []],
+                    ],
+                ],
                 'certifications' => [],
                 'projects' => [],
                 'trainings' => [],

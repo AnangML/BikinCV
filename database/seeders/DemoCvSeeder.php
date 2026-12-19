@@ -69,10 +69,23 @@ final class DemoCvSeeder extends Seeder
                 ],
             ],
             'skills' => [
-                'languages' => ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3'],
-                'frameworks' => ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js'],
-                'databases' => ['MySQL', 'PostgreSQL', 'Redis'],
-                'tools' => ['Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx'],
+                'categories' => [
+                    [
+                        'id' => 'core',
+                        'title' => '',
+                        'items' => ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3', 'Backend Development'],
+                    ],
+                    [
+                        'id' => 'tools',
+                        'title' => '',
+                        'items' => ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx'],
+                    ],
+                    [
+                        'id' => 'methods',
+                        'title' => '',
+                        'items' => ['Agile / Scrum', 'CI/CD', 'RESTful API Design'],
+                    ],
+                ],
             ],
             'certifications' => [
                 [

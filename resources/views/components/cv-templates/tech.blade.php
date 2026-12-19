@@ -1,18 +1,29 @@
 {{-- Template 3: Tech & Engineering Specialist (ATS-Compliant) --}}
 <div class="cv-template-body text-slate-900 leading-relaxed">
-    {{-- Header: Compact & Developer-Centric --}}
-    <header class="pb-4 mb-4 border-b-2" :style="'border-color: ' + accentColor">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight"
-                :style="'color: ' + accentColor"
-                x-text="cv.personal.fullName || 'Nama Lengkap'"></h1>
-            
-            <p class="text-sm font-semibold text-slate-700"
-               x-text="cv.personal.jobTitle || 'Software Engineer'"></p>
+    {{-- Header: Compact & Developer-Centric with Optional Photo --}}
+    <header class="pb-4 mb-5 border-b-2" :style="'border-color: ' + accentColor">
+        {{-- Baris atas: Foto + Nama / Jabatan --}}
+        <div class="flex items-center gap-4">
+            <template x-if="cv.personal.photo">
+                <div class="shrink-0">
+                    <img :src="cv.personal.photo" alt="Foto Profil"
+                         class="object-cover border-2 shadow-xs"
+                         :style="getPhotoStyle()">
+                </div>
+            </template>
+
+            <div class="flex-1 min-w-0">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight"
+                    :style="'color: ' + accentColor"
+                    x-text="cv.personal.fullName || 'Nama Lengkap'"></h1>
+
+                <p class="text-sm font-semibold tracking-wide text-slate-600 mt-0.5"
+                   x-text="cv.personal.jobTitle || 'Software Engineer'"></p>
+            </div>
         </div>
 
         {{-- Developer Links & Coordinates (Monospace Accents) --}}
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 mt-2 font-mono">
+        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-slate-600">
             <template x-if="cv.personal.email">
                 <span class="flex items-center gap-1">
                     <span class="text-slate-400">email:</span>
@@ -43,6 +54,12 @@
                     <span class="text-slate-800 font-medium" x-text="cv.personal.linkedin"></span>
                 </span>
             </template>
+            <template x-if="cv.personal.website">
+                <span class="flex items-center gap-1">
+                    <span class="text-slate-400">web:</span>
+                    <span class="text-slate-800 font-medium" x-text="cv.personal.website"></span>
+                </span>
+            </template>
         </div>
     </header>
 
@@ -54,40 +71,19 @@
     </template>
 
     {{-- CRITICAL TECH SECTION: TECHNICAL SKILLS FIRST (ATS & Recruiter Favorite) --}}
-    <template x-if="(cv.skills.languages && cv.skills.languages.length > 0) || 
-                    (cv.skills.frameworks && cv.skills.frameworks.length > 0) || 
-                    (cv.skills.databases && cv.skills.databases.length > 0) || 
-                    (cv.skills.tools && cv.skills.tools.length > 0)">
+    <template x-if="hasVisibleSkills">
         <section class="mb-5 break-inside-avoid bg-slate-50/80 p-3 rounded-lg border border-slate-200/80">
             <h2 class="text-xs font-bold uppercase tracking-wider mb-2"
                 :style="'color: ' + accentColor"
                 x-text="t('skills')">
-                TECHNICAL SKILLS & COMPETENCIES
+                SKILLS & COMPETENCIES
             </h2>
 
             <div class="space-y-1 text-xs">
-                <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div class="flex items-baseline">
-                        <span class="w-32 font-bold text-slate-700 shrink-0" x-text="t('languages') + ':'">Languages:</span>
-                        <span class="text-slate-900 font-mono font-medium" x-text="cv.skills.languages.join(' • ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-32 font-bold text-slate-700 shrink-0">Frameworks:</span>
-                        <span class="text-slate-900 font-mono font-medium" x-text="cv.skills.frameworks.join(' • ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.databases && cv.skills.databases.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-32 font-bold text-slate-700 shrink-0">Databases:</span>
-                        <span class="text-slate-900 font-mono font-medium" x-text="cv.skills.databases.join(' • ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.tools && cv.skills.tools.length > 0">
-                    <div class="flex items-baseline">
-                        <span class="w-32 font-bold text-slate-700 shrink-0">Tools & Cloud:</span>
-                        <span class="text-slate-900 font-mono font-medium" x-text="cv.skills.tools.join(' • ')"></span>
+                        <span class="w-32 font-bold text-slate-700 shrink-0" x-text="skillCategoryTitle(category) + ':'"></span>
+                        <span class="text-slate-900 font-mono font-medium" x-text="category.items.join(' • ')"></span>
                     </div>
                 </template>
             </div>

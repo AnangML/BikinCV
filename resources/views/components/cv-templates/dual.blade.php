@@ -12,7 +12,7 @@
                 <div class="text-center pb-1">
                     <img :src="cv.personal.photo" alt="Foto Profil"
                          class="w-32 h-32 mx-auto rounded-xl object-cover border-2 shadow-xs transition-transform"
-                         :style="'border-color: ' + accentColor">
+                         :style="getPhotoStyle()">
                 </div>
             </template>
 
@@ -68,11 +68,8 @@
                 </div>
             </section>
 
-            {{-- 2. Keahlian & Teknologi --}}
-            <template x-if="(cv.skills.languages && cv.skills.languages.length > 0) || 
-                            (cv.skills.frameworks && cv.skills.frameworks.length > 0) || 
-                            (cv.skills.databases && cv.skills.databases.length > 0) || 
-                            (cv.skills.tools && cv.skills.tools.length > 0)">
+            {{-- 2. Keahlian & Keterampilan --}}
+            <template x-if="hasVisibleSkills">
                 <section class="break-inside-avoid">
                     <h3 class="text-[11px] font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
                         :style="'border-color: ' + accentColor + '; color: ' + accentColor"
@@ -81,31 +78,10 @@
                     </h3>
 
                     <div class="space-y-2 text-slate-700">
-                        <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                        <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                             <div>
-                                <span class="font-bold text-slate-900 block mb-0.5" x-text="t('languages') + ':'">Bahasa:</span>
-                                <span class="text-slate-800 leading-normal" x-text="cv.skills.languages.join(', ')"></span>
-                            </div>
-                        </template>
-
-                        <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                            <div>
-                                <span class="font-bold text-slate-900 block mb-0.5">Frameworks:</span>
-                                <span class="text-slate-800 leading-normal" x-text="cv.skills.frameworks.join(', ')"></span>
-                            </div>
-                        </template>
-
-                        <template x-if="cv.skills.databases && cv.skills.databases.length > 0">
-                            <div>
-                                <span class="font-bold text-slate-900 block mb-0.5">Database:</span>
-                                <span class="text-slate-800 leading-normal" x-text="cv.skills.databases.join(', ')"></span>
-                            </div>
-                        </template>
-
-                        <template x-if="cv.skills.tools && cv.skills.tools.length > 0">
-                            <div>
-                                <span class="font-bold text-slate-900 block mb-0.5">Tools & Cloud:</span>
-                                <span class="text-slate-800 leading-normal" x-text="cv.skills.tools.join(', ')"></span>
+                                <span class="font-bold text-slate-900 block mb-0.5" x-text="skillCategoryTitle(category) + ':'"></span>
+                                <span class="text-slate-800 leading-normal" x-text="category.items.join(', ')"></span>
                             </div>
                         </template>
                     </div>

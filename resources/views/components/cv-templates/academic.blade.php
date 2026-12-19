@@ -1,27 +1,61 @@
 {{-- Template 5: Academic & Ivy League (ATS-Compliant / Curriculum Vitae Standard) --}}
 <div class="cv-template-body text-slate-900 leading-relaxed text-[11pt]">
-    {{-- Header: Classic Academic Style (Center-Aligned) --}}
-    <header class="text-center pb-3 mb-6 border-b" :style="'border-color: ' + accentColor">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-normal uppercase"
-            :style="'color: ' + accentColor"
-            x-text="cv.personal.fullName || 'NAMA LENGKAP'"></h1>
-        
-        <p class="text-sm italic text-slate-700 mt-1"
-           x-text="cv.personal.jobTitle || 'Academic Researcher / Candidate'"></p>
+    {{-- Header: Academic Masthead with Optional Photo --}}
+    <header class="pb-3 mb-5 border-b" :style="'border-color: ' + accentColor">
+        <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+                <h1 class="text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl"
+                    :style="'color: ' + accentColor"
+                    x-text="cv.personal.fullName || 'Nama Lengkap'"></h1>
 
-        {{-- Contact Details (Academic Style) --}}
-        <div class="flex flex-wrap items-center justify-center gap-x-2 text-xs text-slate-700 mt-2">
-            <template x-if="cv.personal.location">
-                <span><span x-text="cv.personal.location"></span> |</span>
-            </template>
-            <template x-if="cv.personal.phone">
-                <span><span x-text="cv.personal.phone"></span> |</span>
-            </template>
-            <template x-if="cv.personal.email">
-                <span><span x-text="cv.personal.email"></span> |</span>
-            </template>
-            <template x-if="cv.personal.linkedin">
-                <span x-text="cv.personal.linkedin"></span>
+                <p class="mt-1 text-sm italic text-slate-700"
+                   x-text="cv.personal.jobTitle || 'Academic Researcher / Candidate'"></p>
+
+                {{-- Contact Details (Academic Pipe Style) --}}
+                <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-snug text-slate-700">
+                    <template x-if="cv.personal.location">
+                        <span class="flex items-center gap-2">
+                            <span x-text="cv.personal.location"></span>
+                            <span class="text-slate-300" x-show="cv.personal.phone || cv.personal.email || cv.personal.linkedin || cv.personal.github || cv.personal.website">|</span>
+                        </span>
+                    </template>
+                    <template x-if="cv.personal.phone">
+                        <span class="flex items-center gap-2">
+                            <span x-text="cv.personal.phone"></span>
+                            <span class="text-slate-300" x-show="cv.personal.email || cv.personal.linkedin || cv.personal.github || cv.personal.website">|</span>
+                        </span>
+                    </template>
+                    <template x-if="cv.personal.email">
+                        <span class="flex items-center gap-2">
+                            <span x-text="cv.personal.email"></span>
+                            <span class="text-slate-300" x-show="cv.personal.linkedin || cv.personal.github || cv.personal.website">|</span>
+                        </span>
+                    </template>
+                    <template x-if="cv.personal.linkedin">
+                        <span class="flex items-center gap-2">
+                            <span x-text="cv.personal.linkedin"></span>
+                            <span class="text-slate-300" x-show="cv.personal.github || cv.personal.website">|</span>
+                        </span>
+                    </template>
+                    <template x-if="cv.personal.github">
+                        <span class="flex items-center gap-2">
+                            <span x-text="cv.personal.github"></span>
+                            <span class="text-slate-300" x-show="cv.personal.website">|</span>
+                        </span>
+                    </template>
+                    <template x-if="cv.personal.website">
+                        <span x-text="cv.personal.website"></span>
+                    </template>
+                </div>
+            </div>
+
+            {{-- Foto Profil --}}
+            <template x-if="cv.personal.photo">
+                <div class="shrink-0">
+                    <img :src="cv.personal.photo" alt="Foto Profil"
+                         class="object-cover border-2 shadow-xs"
+                         :style="getPhotoStyle()">
+                </div>
             </template>
         </div>
     </header>
@@ -177,8 +211,8 @@
         </section>
     </template>
 
-    {{-- Section 6: Languages & Skills --}}
-    <template x-if="(cv.skills.languages && cv.skills.languages.length > 0) || (cv.skills.tools && cv.skills.tools.length > 0)">
+    {{-- Section 6: Skills & Competencies --}}
+    <template x-if="hasVisibleSkills">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
                 :style="'border-color: ' + accentColor + '; color: ' + accentColor"
@@ -187,16 +221,10 @@
             </h2>
 
             <div class="text-xs text-slate-800 space-y-1 font-serif">
-                <template x-if="cv.skills.languages && cv.skills.languages.length > 0">
+                <template x-for="(category, catIdx) in visibleSkillCategories" :key="category.id || catIdx">
                     <div>
-                        <strong x-text="t('languages') + ': '">Technical & Academic Languages: </strong>
-                        <span x-text="cv.skills.languages.join(', ')"></span>
-                    </div>
-                </template>
-                <template x-if="cv.skills.frameworks && cv.skills.frameworks.length > 0">
-                    <div>
-                        <strong>Frameworks & Tools: </strong>
-                        <span x-text="[...cv.skills.frameworks, ...(cv.skills.tools || [])].join(', ')"></span>
+                        <strong x-text="skillCategoryTitle(category) + ': '"></strong>
+                        <span x-text="category.items.join(', ')"></span>
                     </div>
                 </template>
             </div>

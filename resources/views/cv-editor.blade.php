@@ -1,4 +1,4 @@
-<x-layouts.app>
+﻿<x-layouts.app>
     <script>window.__BIKINCV_SEED__ = @json($seededCv ?? null);</script>
     <div x-data="cvEditor()" class="h-screen flex flex-col bg-neutral-100 text-neutral-800 overflow-hidden">
         
@@ -161,7 +161,7 @@
             {{-- ----------------------------------------------------------------- --}}
             {{-- PANEL KIRI: Sidebar Ramping & Rapih (Fixed Width 380-410px)       --}}
             {{-- ----------------------------------------------------------------- --}}
-            <aside class="no-print print:hidden w-full lg:w-[380px] xl:w-[400px] shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
+            <aside class="no-print print:hidden w-full lg:w-[380px] xl:w-[420px] shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
                    :class="mobileTab === 'form' ? 'block' : 'hidden lg:flex'"
                    @input.debounce.100ms="checkPageOverflow()"
                    @change="checkPageOverflow()">
@@ -258,19 +258,21 @@
 
                         <div x-show="activeSection === 'personal'" x-collapse>
                             <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
-                                {{-- Foto Profil (Hanya tampil pada template yang mendukung foto) --}}
+                                {{-- Foto Profil --}}
                                 <div x-show="supportsPhoto" x-cloak
-                                     class="p-3 bg-white rounded-lg border border-neutral-200/90 flex items-center gap-3 shadow-2xs">
-                                    <div class="relative w-13 h-13 rounded-full overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 flex items-center justify-center">
-                                        <template x-if="cv.personal.photo">
-                                            <img :src="cv.personal.photo" alt="Foto Profil" class="w-full h-full object-cover">
-                                        </template>
-                                        <template x-if="!cv.personal.photo">
-                                            <svg class="w-6 h-6 text-neutral-300" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                                            </svg>
-                                        </template>
-                                    </div>
+                                     class="bg-white rounded-lg border border-neutral-200/90 p-3 shadow-2xs">
+                                    <div class="flex items-center gap-3">
+                                        <div class="shrink-0 overflow-hidden bg-neutral-100 border border-neutral-200 flex items-center justify-center rounded-full"
+                                             style="width: 48px; height: 48px;">
+                                            <template x-if="cv.personal.photo">
+                                                <img :src="cv.personal.photo" alt="Foto Profil" class="w-full h-full object-cover">
+                                            </template>
+                                            <template x-if="!cv.personal.photo">
+                                                <svg class="w-5 h-5 text-neutral-300" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                                </svg>
+                                            </template>
+                                        </div>
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-center justify-between mb-1">
                                             <span class="text-xs font-semibold text-neutral-800">Foto Profil (Opsional)</span>
@@ -282,7 +284,7 @@
                                         </div>
                                         <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200/90 rounded text-[11px] font-medium text-neutral-700 cursor-pointer transition-colors shadow-2xs">
                                             <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
                                             </svg>
                                             <span x-text="cv.personal.photo ? 'Ganti Foto' : 'Pilih Foto'"></span>
                                             <input type="file" accept="image/png, image/jpeg, image/webp" @change="handlePhotoUpload($event)" class="hidden">
@@ -291,53 +293,123 @@
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Lengkap</label>
-                                    <input type="text" x-model="cv.personal.fullName" placeholder="misal: Budi Pratama, S.Kom"
-                                           class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Target Posisi / Jabatan</label>
-                                    <input type="text" x-model="cv.personal.jobTitle" placeholder="misal: Full Stack Developer"
-                                           class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                {{-- Pengaturan Foto (Collapsible, muncul setelah ada foto) --}}
+                                <template x-if="cv.personal.photo">
+                                    <details class="mt-3 pt-3 border-t border-neutral-100" x-cloak x-data="{ openPhotoSettings: true }" @toggle="openPhotoSettings = $event.target.open" open>
+                                        <summary class="cursor-pointer flex items-center gap-2 text-xs font-medium text-neutral-700 select-none list-none [&::-webkit-details-marker]:hidden">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200" :class="openPhotoSettings ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                            <span>Pengaturan Foto</span>
+                                        </summary>
+                                        <div class="mt-3 space-y-3">
+                                            {{-- Bentuk Foto --}}
+                                            <div>
+                                                <label class="block text-[10px] font-medium text-neutral-600 mb-1.5">Bentuk Foto</label>
+                                                <div class="flex items-center gap-1.5">
+                                                    <template x-for="shape in ['circle', 'rounded', 'square']" :key="shape">
+                                                        <button type="button"
+                                                                @click="cv.personal.photoShape = shape"
+                                                                :class="cv.personal.photoShape === shape
+                                                                    ? 'ring-2 ring-neutral-900 ring-offset-1 shadow-xs'
+                                                                    : 'hover:bg-neutral-100'"
+                                                                class="p-1.5 bg-white border border-neutral-200 rounded transition-all cursor-pointer"
+                                                                :title="shape === 'circle' ? 'Lingkaran' : (shape === 'rounded' ? 'Kotak Tumpul' : 'Kotak')">
+                                                            <div class="w-6 h-6 border-2 border-neutral-300 flex items-center justify-center"
+                                                                 :class="shape === 'circle' ? 'rounded-full' : (shape === 'rounded' ? 'rounded-lg' : 'rounded-none')"
+                                                                 :style="shape === 'circle' ? 'background: #e5e7eb; clip-path: circle(40% at 50% 50%)' : ''">
+                                                                <svg x-show="shape === 'rounded'" class="w-3 h-3 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
+                                                                </svg>
+                                                            </div>
+                                                        </button>
+                                                    </template>
+                                                </div>
+                                            </div>
+
+                                            {{-- Ukuran Foto (px) --}}
+                                            <div>
+                                                <div class="flex items-center justify-between mb-1.5">
+                                                    <label class="block text-[10px] font-medium text-neutral-600">Ukuran Foto</label>
+                                                    <span class="text-[10px] font-mono font-semibold text-neutral-700" x-text="getEffectivePhotoSize() + 'px'"></span>
+                                                </div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-[10px] text-neutral-400 shrink-0">48px</span>
+                                                    <input type="range" min="48" max="160" step="4"
+                                                           x-model.number="cv.personal.photoSize"
+                                                           @input="cv.personal.photoSize = clampPhotoSize(cv.personal.photoSize)"
+                                                           class="flex-1 h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer accent-neutral-900">
+                                                    <span class="text-[10px] text-neutral-400 shrink-0">160px</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+                                </template>
+                                        </div>
+
+                                {{-- Identitas --}}
+                                <div class="space-y-3">
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Identitas</span>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Lengkap</label>
+                                            <input type="text" x-model="cv.personal.fullName" placeholder="misal: Budi Pratama, S.Kom"
+                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Target Posisi / Jabatan</label>
+                                            <input type="text" x-model="cv.personal.jobTitle" placeholder="misal: Full Stack Developer"
+                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[11px] font-medium text-neutral-600 mb-1">Email</label>
-                                        <input type="email" x-model="cv.personal.email" placeholder="nama@email.com"
-                                               class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nomor Telepon</label>
-                                        <input type="text" x-model="cv.personal.phone" placeholder="+62 812-xxxx"
-                                               class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Domisili</label>
-                                    <input type="text" x-model="cv.personal.location" placeholder="Jakarta, Indonesia"
-                                           class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[11px] font-medium text-neutral-600 mb-1">LinkedIn</label>
-                                        <input type="text" x-model="cv.personal.linkedin" placeholder="linkedin.com/in/user"
-                                               class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-medium text-neutral-600 mb-1">GitHub / Portofolio</label>
-                                        <input type="text" x-model="cv.personal.github" placeholder="github.com/user"
-                                               class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                {{-- Kontak --}}
+                                <div class="space-y-3">
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Kontak</span>
+                                    <div class="space-y-3">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Email</label>
+                                                <input type="email" x-model="cv.personal.email" placeholder="nama@email.com"
+                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nomor Telepon</label>
+                                                <input type="text" x-model="cv.personal.phone" placeholder="+62 812-xxxx"
+                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Domisili</label>
+                                            <input type="text" x-model="cv.personal.location" placeholder="Jakarta, Indonesia"
+                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Website Pribadi</label>
-                                    <input type="text" x-model="cv.personal.website" placeholder="namadomain.com"
-                                           class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                {{-- Tautan & Sosial --}}
+                                <div class="space-y-3">
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Tautan & Sosial</span>
+                                    <div class="space-y-3">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">LinkedIn</label>
+                                                <input type="text" x-model="cv.personal.linkedin" placeholder="linkedin.com/in/user"
+                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">GitHub / Portofolio</label>
+                                                <input type="text" x-model="cv.personal.github" placeholder="github.com/user"
+                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Website Pribadi</label>
+                                            <input type="text" x-model="cv.personal.website" placeholder="namadomain.com"
+                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -553,72 +625,57 @@
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-mono text-neutral-400">05</span>
                                 <span class="text-xs font-semibold text-neutral-900">Keahlian & Keterampilan</span>
+                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + (cv.skills?.categories?.length || 0) + ')'"></span>
                             </div>
                             <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'skills' ? '−' : '+'"></span>
                         </button>
 
                         <div x-show="activeSection === 'skills'" x-collapse>
                             <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
-                                
-                                {{-- Languages --}}
-                                <div>
-                                    <label class="block text-[10px] font-medium text-neutral-500 mb-1">Bahasa Pemrograman / Inti</label>
-                                    <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-white border border-neutral-200 rounded-md min-h-[34px]">
-                                        <template x-for="(skill, sIdx) in cv.skills.languages" :key="sIdx">
-                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-800">
-                                                <span x-text="skill"></span>
-                                                <button type="button" @click="removeSkillTag('languages', sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
-                                            </span>
-                                        </template>
-                                        <input type="text" @keydown.enter.prevent="addSkillTag('languages', $event)" placeholder="Ketik + Enter..."
-                                               class="flex-1 min-w-[90px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
-                                    </div>
-                                </div>
+                                <p class="text-[10px] leading-snug text-neutral-500">
+                                    Buat kategori keahlian sesuai kebutuhanmu, misal Bahasa Pemrograman, Frameworks, atau Tools.
+                                    Kosongkan judul untuk memakai label default bahasa dokumen. Tekan Enter, klik di luar, atau pisahkan dengan koma.
+                                </p>
 
-                                {{-- Frameworks --}}
-                                <div>
-                                    <label class="block text-[10px] font-medium text-neutral-500 mb-1">Frameworks & Libraries</label>
-                                    <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-white border border-neutral-200 rounded-md min-h-[34px]">
-                                        <template x-for="(skill, sIdx) in cv.skills.frameworks" :key="sIdx">
-                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-800">
-                                                <span x-text="skill"></span>
-                                                <button type="button" @click="removeSkillTag('frameworks', sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
-                                            </span>
-                                        </template>
-                                        <input type="text" @keydown.enter.prevent="addSkillTag('frameworks', $event)" placeholder="Ketik + Enter..."
-                                               class="flex-1 min-w-[90px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
-                                    </div>
-                                </div>
-
-                                {{-- Databases & Tools --}}
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="block text-[10px] font-medium text-neutral-500 mb-1">Database</label>
-                                        <div class="flex flex-wrap items-center gap-1 p-1 bg-white border border-neutral-200 rounded-md min-h-[34px]">
-                                            <template x-for="(skill, sIdx) in cv.skills.databases" :key="sIdx">
+                                <template x-for="(category, catIdx) in (cv.skills?.categories || [])" :key="category.id">
+                                    <div class="p-2.5 bg-white border border-neutral-200 rounded-md space-y-2">
+                                        <div class="flex items-center gap-1.5">
+                                            <input type="text" x-model="category.title" :placeholder="skillCategoryTitle(category)"
+                                                   title="Judul kategori (kosongkan untuk label default)"
+                                                   class="flex-1 min-w-0 text-[11px] font-semibold text-neutral-800 rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white placeholder:text-neutral-400">
+                                            <div class="flex items-center gap-1 text-[10px] text-neutral-400 shrink-0">
+                                                <button type="button" @click="moveSkillCategory(catIdx, -1)" :disabled="catIdx === 0"
+                                                        class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                <button type="button" @click="moveSkillCategory(catIdx, 1)" :disabled="catIdx === (cv.skills?.categories?.length || 1) - 1"
+                                                        class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                            </div>
+                                            <button type="button" @click="removeSkillCategory(category.id)"
+                                                    class="text-[10px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+                                                    title="Hapus kategori">Hapus</button>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-neutral-50 border border-neutral-200 rounded-md min-h-[34px]">
+                                            <template x-for="(skill, sIdx) in category.items" :key="sIdx">
                                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-800">
                                                     <span x-text="skill"></span>
-                                                    <button type="button" @click="removeSkillTag('databases', sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
+                                                    <button type="button" @click="removeSkillTag(category.id, sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
                                                 </span>
                                             </template>
-                                            <input type="text" @keydown.enter.prevent="addSkillTag('databases', $event)" placeholder="+ Enter..."
-                                                   class="flex-1 min-w-[70px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
+                                            <input type="text" @keydown.enter.prevent="addSkillTag(category.id, $event)" @blur="addSkillTag(category.id, $event)"
+                                                   placeholder="Contoh: PHP, Excel, SOP"
+                                                   class="flex-1 min-w-[90px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
                                         </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-[10px] font-medium text-neutral-500 mb-1">Tools & Cloud</label>
-                                        <div class="flex flex-wrap items-center gap-1 p-1 bg-white border border-neutral-200 rounded-md min-h-[34px]">
-                                            <template x-for="(skill, sIdx) in cv.skills.tools" :key="sIdx">
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-800">
-                                                    <span x-text="skill"></span>
-                                                    <button type="button" @click="removeSkillTag('tools', sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
-                                                </span>
-                                            </template>
-                                            <input type="text" @keydown.enter.prevent="addSkillTag('tools', $event)" placeholder="+ Enter..."
-                                                   class="flex-1 min-w-[70px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
-                                        </div>
-                                    </div>
-                                </div>
+                                </template>
+
+                                <p x-show="(cv.skills?.categories?.length || 0) === 0"
+                                   class="text-center text-[11px] text-neutral-400 py-2">
+                                    Belum ada kategori keahlian.
+                                </p>
+
+                                <button type="button" @click="addSkillCategory()"
+                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                    + Tambah Kategori Keahlian
+                                </button>
                             </div>
                         </div>
                     </div>
