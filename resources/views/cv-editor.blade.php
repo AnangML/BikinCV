@@ -1,15 +1,74 @@
 ﻿<x-layouts.app>
     <script>window.__BIKINCV_SEED__ = @json($seededCv ?? null);</script>
-    <div x-data="cvEditor()" class="h-screen flex flex-col bg-neutral-100 text-neutral-800 overflow-hidden">
+    @php
+        $styleTemplateGroups = [
+            [
+                'label' => 'Tanpa Foto (ATS Standar)',
+                'items' => [
+                    ['id' => 'classic', 'label' => 'The Classic Executive'],
+                    ['id' => 'modern', 'label' => 'Modern Minimalist'],
+                    ['id' => 'tech', 'label' => 'Tech & Engineering'],
+                    ['id' => 'compact', 'label' => 'Compact One-Pager'],
+                    ['id' => 'academic', 'label' => 'Academic & Ivy League'],
+                    ['id' => 'nordic', 'label' => 'The Nordic Clean'],
+                    ['id' => 'finance', 'label' => 'Finance & Wall Street'],
+                    ['id' => 'corporate', 'label' => 'Corporate Enterprise'],
+                ],
+            ],
+            [
+                'label' => 'Dengan Foto (Opsional)',
+                'items' => [
+                    ['id' => 'dual', 'label' => 'The Modern Two-Column (Foto)'],
+                    ['id' => 'swiss', 'label' => 'The Swiss International (Timeline)'],
+                    ['id' => 'bold', 'label' => 'The Bold Header (Foto & Banner)'],
+                    ['id' => 'editorial', 'label' => 'The Editorial / Modern Creative'],
+                ],
+            ],
+        ];
+
+        $styleFontGroups = [
+            [
+                'label' => 'Sans-Serif',
+                'items' => [
+                    ['id' => 'inter', 'label' => 'Inter', 'stack' => 'Inter, sans-serif'],
+                    ['id' => 'roboto', 'label' => 'Roboto', 'stack' => 'Roboto, sans-serif'],
+                    ['id' => 'jakarta', 'label' => 'Plus Jakarta', 'stack' => 'Plus Jakarta Sans, sans-serif'],
+                    ['id' => 'arial', 'label' => 'Arial', 'stack' => 'Arial, Helvetica, sans-serif'],
+                ],
+            ],
+            [
+                'label' => 'Serif',
+                'items' => [
+                    ['id' => 'merriweather', 'label' => 'Merriweather', 'stack' => 'Merriweather, Georgia, serif'],
+                    ['id' => 'georgia', 'label' => 'Georgia', 'stack' => 'Georgia, Cambria, serif'],
+                    ['id' => 'garamond', 'label' => 'Garamond', 'stack' => 'EB Garamond, Garamond, serif'],
+                ],
+            ],
+        ];
+
+        $styleFontSizes = [
+            ['id' => 'doc-size-sm', 'label' => '10pt', 'hint' => 'Padat'],
+            ['id' => 'doc-size-base', 'label' => '11pt', 'hint' => 'Standar'],
+            ['id' => 'doc-size-lg', 'label' => '12pt', 'hint' => 'Longgar'],
+        ];
+
+        $styleAccentColors = [
+            ['value' => '#111827', 'label' => 'Hitam'],
+            ['value' => '#1e3a8a', 'label' => 'Navy'],
+            ['value' => '#334155', 'label' => 'Charcoal'],
+            ['value' => '#14532d', 'label' => 'Forest'],
+        ];
+    @endphp
+    <div x-data="cvEditor()" class="h-screen h-dvh flex flex-col bg-neutral-100 text-neutral-800 overflow-hidden" @keydown.escape.window="showStylePanel = false">
         
         {{-- ================================================================= --}}
         {{-- TOP NAVIGATION BAR (Edge-to-Edge, Clean, Streamlined App Bar)    --}}
         {{-- ================================================================= --}}
         <header class="no-print sticky top-0 z-40 bg-white border-b border-neutral-200/90 w-full shrink-0">
-            <div class="w-full px-4 sm:px-6 h-13 flex items-center justify-between gap-3">
+            <div class="w-full px-2.5 sm:px-4 md:px-6 h-13 flex items-center justify-between gap-2 sm:gap-3">
                 
                 {{-- Left: Brand, Document Title & Autosave Status --}}
-                <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0 sm:gap-2.5">
                     <a href="{{ route('cv.editor') }}" class="flex items-center gap-1 shrink-0" title="BikinCV Editor">
                         <span class="text-sm font-bold tracking-tight text-neutral-900">Bikin<span class="text-neutral-400 font-normal">CV</span></span>
                     </a>
@@ -18,7 +77,7 @@
 
                     {{-- Document Title Inline Edit --}}
                     <input type="text" x-model="cvTitle" placeholder="Judul CV..."
-                           class="hidden sm:inline-block text-xs font-medium text-neutral-700 hover:text-neutral-900 bg-transparent hover:bg-neutral-100/70 focus:bg-white rounded px-2 py-1 border-none focus:ring-1 focus:ring-neutral-400 max-w-[150px] md:max-w-[200px] truncate"
+                           class="hidden sm:inline-block text-xs font-medium text-neutral-700 hover:text-neutral-900 bg-transparent hover:bg-neutral-100/70 focus:bg-white rounded px-2 py-1 border-none focus:ring-1 focus:ring-neutral-400 max-w-[100px] md:max-w-[150px] xl:max-w-[190px] truncate"
                            title="Klik untuk mengubah judul dokumen">
 
                     {{-- Autosave Indicator --}}
@@ -28,125 +87,223 @@
                     </div>
                 </div>
 
-                {{-- Center: Grouped Document Styling Toolbar (Compact Segment) --}}
-                <div class="hidden lg:flex items-center gap-1 bg-neutral-50 p-1 rounded-lg border border-neutral-200/80">
-                    {{-- Template Selector --}}
-                    <select x-model="selectedTemplate" 
-                            class="h-7 text-xs font-medium text-neutral-700 bg-transparent hover:bg-white border-0 rounded px-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer">
-                        <optgroup label="Tanpa Foto (ATS Standar)">
-                            <option value="classic">The Classic Executive</option>
-                            <option value="modern">Modern Minimalist</option>
-                            <option value="tech">Tech & Engineering</option>
-                            <option value="compact">Compact One-Pager</option>
-                            <option value="academic">Academic & Ivy League</option>
-                            <option value="nordic">The Nordic Clean</option>
-                            <option value="finance">Finance & Wall Street</option>
-                            <option value="corporate">Corporate Enterprise</option>
-                        </optgroup>
-                        <optgroup label="Dengan Foto (Opsional)">
-                            <option value="dual">The Modern Two-Column (Foto)</option>
-                            <option value="swiss">The Swiss International (Timeline)</option>
-                            <option value="bold">The Bold Header (Foto & Banner)</option>
-                            <option value="editorial">The Editorial / Modern Creative</option>
-                        </optgroup>
-                    </select>
+                {{-- Center: Gaya Dokumen Trigger + Responsive Style Panel --}}
+                <div class="relative shrink-0" @click.outside="showStylePanel = false">
+                    <button type="button" @click="showStylePanel = !showStylePanel"
+                            :aria-expanded="showStylePanel"
+                            aria-controls="style-panel"
+                            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-1.5 text-xs font-semibold text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 md:gap-2 md:px-2.5 cursor-pointer">
+                        <svg class="h-3.5 w-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h10m4 0h2M4 17h2m4 0h10M14 5v4M8 15v4" />
+                        </svg>
+                        <span>Gaya</span>
+                        <span class="hidden md:inline">Dokumen</span>
+                        <span class="hidden h-5 items-center gap-1.5 border-l border-neutral-200 pl-2 lg:inline-flex">
+                            <span class="h-2.5 w-2.5 rounded-full border border-black/10" :style="'background-color: ' + accentColor"></span>
+                            <span class="max-w-[105px] truncate text-[10px] font-medium text-neutral-400 xl:max-w-[150px]" x-text="selectedTemplateLabel"></span>
+                        </span>
+                        <svg class="h-3 w-3 text-neutral-400 transition-transform" :class="showStylePanel ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
 
-                    <span class="w-px h-3.5 bg-neutral-200"></span>
+                    <div x-show="showStylePanel" x-cloak x-transition.opacity.duration.150ms
+                         class="fixed inset-0 z-40 bg-neutral-950/35 backdrop-blur-[2px] sm:hidden"
+                         @click="showStylePanel = false"></div>
 
-                    {{-- Font Selector --}}
-                    <select x-model="selectedFont" 
-                            class="h-7 text-xs font-medium text-neutral-700 bg-transparent hover:bg-white border-0 rounded px-2 focus:ring-1 focus:ring-neutral-400 cursor-pointer">
-                        <optgroup label="Sans-Serif">
-                            <option value="inter">Inter</option>
-                            <option value="roboto">Roboto</option>
-                            <option value="jakarta">Plus Jakarta</option>
-                            <option value="arial">Arial</option>
-                        </optgroup>
-                        <optgroup label="Serif">
-                            <option value="merriweather">Merriweather</option>
-                            <option value="georgia">Georgia</option>
-                            <option value="garamond">Garamond</option>
-                        </optgroup>
-                    </select>
+                    <div id="style-panel" x-show="showStylePanel" x-cloak x-transition.opacity.duration.150ms
+                         class="fixed inset-x-0 bottom-0 z-50 flex max-h-[88vh] flex-col overflow-hidden rounded-t-2xl border border-neutral-200 bg-white shadow-2xl shadow-neutral-950/15 sm:absolute sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-full sm:mt-3 sm:max-h-[min(78vh,640px)] sm:w-[540px] sm:-translate-x-1/2 sm:rounded-xl lg:w-[590px]">
+                        <div class="flex items-center justify-between gap-3 border-b border-neutral-100 bg-white/95 px-5 py-3.5 backdrop-blur-xs">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-neutral-900">Gaya Dokumen</p>
+                                <p class="mt-0.5 text-[11px] text-neutral-400">Pilih template, tipografi, dan warna aksen CV.</p>
+                            </div>
+                            <button type="button" @click="showStylePanel = false"
+                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
+                                    aria-label="Tutup pengaturan gaya">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
 
-                    <span class="w-px h-3.5 bg-neutral-200"></span>
+                        <div class="custom-scrollbar flex-1 space-y-5 overflow-y-auto px-5 py-4 sm:py-5">
+                            <section>
+                                <div class="mb-2.5 flex items-center justify-between gap-3">
+                                    <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Template</h4>
+                                    <span class="truncate text-[10px] font-medium text-neutral-500" x-text="selectedTemplateLabel"></span>
+                                </div>
+                                <div class="space-y-3">
+                                    @foreach ($styleTemplateGroups as $group)
+                                        <div>
+                                            <div class="mb-1.5 flex items-center gap-1.5 text-[10px] font-medium text-neutral-500">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+                                                <span>{{ $group['label'] }}</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-1.5">
+                                                @foreach ($group['items'] as $template)
+                                                    <button type="button" @click="selectedTemplate = '{{ $template['id'] }}'"
+                                                            :aria-pressed="selectedTemplate === '{{ $template['id'] }}'"
+                                                            :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
+                                                            class="flex min-h-[42px] items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium leading-snug transition-all cursor-pointer">
+                                                        <span>{!! $template['label'] !!}</span>
+                                                        <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors"
+                                                              :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-transparent'">
+                                                            <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                            </svg>
+                                                        </span>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
 
-                    {{-- Font Size Selector --}}
-                    <select x-model="docFontSize" 
-                            class="h-7 text-xs font-medium text-neutral-700 bg-transparent hover:bg-white border-0 rounded px-1.5 focus:ring-1 focus:ring-neutral-400 cursor-pointer">
-                        <option value="doc-size-sm">10pt</option>
-                        <option value="doc-size-base">11pt</option>
-                        <option value="doc-size-lg">12pt</option>
-                    </select>
+                            <section class="border-t border-neutral-100 pt-4">
+                                <div class="mb-2.5 flex items-center justify-between gap-3">
+                                    <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Font</h4>
+                                    <span class="text-[10px] font-medium text-neutral-500" x-text="selectedFontLabel"></span>
+                                </div>
+                                <div class="space-y-3">
+                                    @foreach ($styleFontGroups as $fontGroup)
+                                        <div>
+                                            <div class="mb-1.5 text-[10px] font-medium text-neutral-500">{{ $fontGroup['label'] }}</div>
+                                            <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                                                @foreach ($fontGroup['items'] as $font)
+                                                    <button type="button" @click="selectedFont = '{{ $font['id'] }}'"
+                                                            :aria-pressed="selectedFont === '{{ $font['id'] }}'"
+                                                            :class="selectedFont === '{{ $font['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
+                                                            class="flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-all cursor-pointer">
+                                                        <span class="truncate" style="font-family: {{ $font['stack'] }}">{{ $font['label'] }}</span>
+                                                        <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="selectedFont === '{{ $font['id'] }}' ? 'bg-neutral-900' : 'bg-transparent'"></span>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </section>
 
-                    <span class="w-px h-3.5 bg-neutral-200"></span>
+                            <div class="grid gap-4 border-t border-neutral-100 pt-4 sm:grid-cols-2">
+                                <section>
+                                    <div class="mb-2.5 flex items-center justify-between gap-3">
+                                        <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Ukuran Teks</h4>
+                                        <span class="text-[10px] font-medium text-neutral-500" x-text="selectedFontSizeLabel"></span>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        @foreach ($styleFontSizes as $size)
+                                            <button type="button" @click="docFontSize = '{{ $size['id'] }}'"
+                                                    :aria-pressed="docFontSize === '{{ $size['id'] }}'"
+                                                    :class="docFontSize === '{{ $size['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
+                                                    class="flex flex-col items-center gap-0.5 rounded-lg border px-2 py-2 transition-all cursor-pointer">
+                                                <span class="text-[11px] font-semibold">{{ $size['label'] }}</span>
+                                                <span class="text-[9px] text-neutral-400">{{ $size['hint'] }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </section>
 
-                    {{-- Accent Color Selector (Minimalist dots) --}}
-                    <div class="flex items-center gap-1 px-1.5">
-                        <button type="button" @click="accentColor = '#111827'" 
-                                :class="accentColor === '#111827' ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
-                                class="w-3 h-3 rounded-full bg-neutral-900 cursor-pointer" title="Hitam"></button>
-                        <button type="button" @click="accentColor = '#1e3a8a'" 
-                                :class="accentColor === '#1e3a8a' ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
-                                class="w-3 h-3 rounded-full bg-blue-900 cursor-pointer" title="Navy"></button>
-                        <button type="button" @click="accentColor = '#334155'" 
-                                :class="accentColor === '#334155' ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
-                                class="w-3 h-3 rounded-full bg-slate-700 cursor-pointer" title="Charcoal"></button>
-                        <button type="button" @click="accentColor = '#14532d'" 
-                                :class="accentColor === '#14532d' ? 'ring-1 ring-neutral-900 ring-offset-1' : ''"
-                                class="w-3 h-3 rounded-full bg-emerald-900 cursor-pointer" title="Forest"></button>
+                                <section>
+                                    <div class="mb-2.5 flex items-center justify-between gap-3">
+                                        <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Warna Aksen</h4>
+                                        <span class="text-[10px] font-medium text-neutral-500" x-text="selectedAccentLabel"></span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        @foreach ($styleAccentColors as $color)
+                                            <button type="button" @click="accentColor = '{{ $color['value'] }}'"
+                                                    :aria-pressed="accentColor === '{{ $color['value'] }}'"
+                                                    :class="accentColor === '{{ $color['value'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
+                                                    class="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer">
+                                                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black/10 shadow-2xs" style="background-color: {{ $color['value'] }}">
+                                                    <svg x-show="accentColor === '{{ $color['value'] }}'" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                </span>
+                                                <span class="text-[11px] font-medium">{{ $color['label'] }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/80 px-5 py-3">
+                            <div class="flex min-w-0 items-center gap-2 text-[10px] text-neutral-400">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"></span>
+                                <span class="truncate">Perubahan tersimpan otomatis</span>
+                            </div>
+                            <button type="button" @click="showStylePanel = false"
+                                    class="h-8 shrink-0 rounded-lg bg-neutral-900 px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 cursor-pointer">
+                                Selesai
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 {{-- Right: Actions (Demo, ATS Score, Cloud, Print CTA) --}}
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                     {{-- Load Demo Data Dropdown (1 Lembar vs Multi-Page 3+ Lembar) --}}
                     <div class="relative" x-data="{ openDemoMenu: false }" @click.outside="openDemoMenu = false">
                         <button type="button" @click="openDemoMenu = !openDemoMenu"
-                                class="hidden sm:inline-flex h-8 px-2.5 items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-200/90 rounded-md transition-colors cursor-pointer shadow-2xs"
+                                class="hidden md:inline-flex h-8 px-2.5 items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-200/90 rounded-lg transition-colors cursor-pointer shadow-2xs"
                                 title="Pilih contoh data CV untuk pengujian template">
                             <span>Demo</span>
                             <svg class="w-3 h-3 text-neutral-400 transition-transform" :class="openDemoMenu ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="openDemoMenu" x-cloak
-                             class="absolute right-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-neutral-200 py-1.5 z-50 text-xs">
+                        <div x-show="openDemoMenu" x-cloak x-transition.opacity.duration.150ms
+                             class="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl shadow-neutral-950/10">
+                            <p class="px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Contoh Data CV</p>
                             <button type="button" @click="loadDemoData('default'); openDemoMenu = false"
-                                    class="w-full text-left px-3 py-2 hover:bg-neutral-50 flex flex-col cursor-pointer transition-colors">
-                                <span class="font-semibold text-neutral-800">Demo Standar (1 Lembar)</span>
-                                <span class="text-[10px] text-neutral-500 mt-0.5">Pengalaman 2 posisi (Format ringkas ATS)</span>
+                                    class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-neutral-50 cursor-pointer">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-[10px] font-semibold text-neutral-500">1P</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-semibold text-neutral-800">Demo Standar (1 Lembar)</span>
+                                        <span class="rounded-md bg-neutral-100 px-1.5 py-0.5 font-mono text-[9px] font-medium text-neutral-500">1 Lembar</span>
+                                    </span>
+                                    <span class="mt-0.5 block text-[10px] leading-relaxed text-neutral-500">Pengalaman 2 posisi dengan format ringkas ATS.</span>
+                                </span>
                             </button>
                             <button type="button" @click="loadDemoData('multipage'); openDemoMenu = false"
-                                    class="w-full text-left px-3 py-2 hover:bg-blue-50/70 flex flex-col border-t border-neutral-100 cursor-pointer transition-colors">
-                                <span class="font-semibold text-blue-700 flex items-center justify-between">
-                                    <span>Demo Multi-Page (3+ Lembar)</span>
-                                    <span class="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono font-medium">3-4 Lembar</span>
+                                    class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-neutral-50 cursor-pointer">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-[10px] font-semibold text-neutral-500">3P</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-semibold text-neutral-800">Demo Multi-Page (3+ Lembar)</span>
+                                        <span class="rounded-md bg-neutral-100 px-1.5 py-0.5 font-mono text-[9px] font-medium text-neutral-500">3-4 Lembar</span>
+                                    </span>
+                                    <span class="mt-0.5 block text-[10px] leading-relaxed text-neutral-500">6 posisi kerja, S1 &amp; S2, 4 proyek, sertifikasi dan pelatihan.</span>
                                 </span>
-                                <span class="text-[10px] text-neutral-500 mt-0.5">6 Posisi kerja, S1 & S2, 4 Proyek, Sertifikasi & Pelatihan</span>
                             </button>
                             <button type="button" @click="loadDemoData('english'); openDemoMenu = false"
-                                    class="w-full text-left px-3 py-2 hover:bg-emerald-50/70 flex flex-col border-t border-neutral-100 cursor-pointer transition-colors">
-                                <span class="font-semibold text-emerald-800 flex items-center justify-between">
-                                    <span>Demo English ATS 🇬🇧</span>
-                                    <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono font-medium">Standar Global</span>
+                                    class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-neutral-50 cursor-pointer">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-[10px] font-semibold text-neutral-500">EN</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-semibold text-neutral-800">Demo English ATS</span>
+                                        <span class="rounded-md bg-neutral-100 px-1.5 py-0.5 font-mono text-[9px] font-medium text-neutral-500">Global</span>
+                                    </span>
+                                    <span class="mt-0.5 block text-[10px] leading-relaxed text-neutral-500">Resume Bahasa Inggris dengan action verbs berbobot.</span>
                                 </span>
-                                <span class="text-[10px] text-neutral-500 mt-0.5">Resume Bahasa Inggris dengan action verbs berbobot</span>
                             </button>
                         </div>
                     </div>
 
                     {{-- ATS Score Button (Minimalist Pill) --}}
                     <button type="button" @click="showAtsAuditModal = true"
-                            class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-md border border-neutral-200/90 hover:border-neutral-300 bg-white text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
+                            class="h-8 inline-flex items-center gap-1.5 px-2 sm:px-2.5 rounded-md border border-neutral-200/90 hover:border-neutral-300 bg-white text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
                             title="Buka laporan audit skor ATS">
                         <span class="w-1.5 h-1.5 rounded-full" :class="atsScore >= 80 ? 'bg-emerald-500' : (atsScore >= 50 ? 'bg-amber-500' : 'bg-rose-500')"></span>
-                        <span>ATS <strong class="text-neutral-900 font-semibold" x-text="atsScore + '%'"></strong></span>
+                        <span><span class="hidden sm:inline">ATS </span><strong class="text-neutral-900 font-semibold" x-text="atsScore + '%'"></strong></span>
                     </button>
 
                     {{-- Primary CTA: Unduh PDF --}}
                     <button type="button" @click="triggerDownloadPdf()"
-                            class="h-8 px-3.5 inline-flex items-center text-xs font-medium text-white bg-neutral-900 hover:bg-neutral-800 rounded-md transition-colors cursor-pointer shadow-xs">
+                            class="h-8 px-2.5 sm:px-3.5 inline-flex items-center text-xs font-medium text-white bg-neutral-900 hover:bg-neutral-800 rounded-md transition-colors cursor-pointer shadow-xs">
                         Unduh PDF
                     </button>
                 </div>
@@ -161,103 +318,153 @@
             {{-- ----------------------------------------------------------------- --}}
             {{-- PANEL KIRI: Sidebar Ramping & Rapih (Fixed Width 380-410px)       --}}
             {{-- ----------------------------------------------------------------- --}}
-            <aside class="no-print print:hidden w-full lg:w-[380px] xl:w-[420px] shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
+            <aside class="cv-sidebar no-print print:hidden w-full lg:w-[380px] xl:w-[420px] shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
                    :class="mobileTab === 'form' ? 'block' : 'hidden lg:flex'"
                    @input.debounce.100ms="checkPageOverflow()"
                    @change="checkPageOverflow()">
                 
-                {{-- Sidebar Header: Quick Tools (Impor, Ekspor, Reset) --}}
-                <div class="sticky top-0 z-10 px-4 py-2 border-b border-neutral-100 bg-white/95 backdrop-blur-xs flex items-center justify-between text-[11px] text-neutral-500 font-medium shrink-0">
-                    <span class="text-neutral-400 uppercase tracking-wider text-[10px] font-semibold">Formulir CV</span>
-                    <div class="flex items-center gap-2">
-                        <label class="hover:text-neutral-900 cursor-pointer transition-colors" title="Impor file .json">
-                            <span>Impor</span>
+                {{-- Sidebar Header: Compact Quick Tools & Progress --}}
+                <div class="sticky top-0 z-10 px-4 py-2.5 border-b border-neutral-200/80 bg-white/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Formulir CV</span>
+                            <span class="text-[10px] font-mono text-neutral-400 shrink-0" x-text="sidebarFilledCount + '/' + sidebarTotalCount + ' bagian'"></span>
+                        </div>
+                        <div class="mt-1.5 h-1 w-full rounded-full bg-neutral-100 overflow-hidden">
+                            <div class="h-full rounded-full bg-neutral-900 transition-all duration-300"
+                                 :style="'width: ' + sidebarProgressPercent + '%'"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-0.5 p-0.5 rounded-lg border border-neutral-200/90 bg-neutral-50/80 shrink-0">
+                        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-neutral-600 hover:text-neutral-900 hover:bg-white hover:shadow-2xs cursor-pointer transition-all"
+                               title="Impor file .json" aria-label="Impor file JSON">
+                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+                            </svg>
+                            <span class="hidden sm:inline">Impor</span>
                             <input type="file" accept=".json" @change="importJson($event)" class="hidden">
                         </label>
-                        <span class="text-neutral-300">•</span>
-                        <button type="button" @click="exportJson()" class="hover:text-neutral-900 cursor-pointer transition-colors" title="Unduh backup .json">
-                            Ekspor
+                        <button type="button" @click="exportJson()"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-neutral-600 hover:text-neutral-900 hover:bg-white hover:shadow-2xs cursor-pointer transition-all"
+                                title="Unduh backup .json" aria-label="Ekspor backup JSON">
+                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21V9m0 0l-4 4m4-4l4 4M4 5h16" />
+                            </svg>
+                            <span class="hidden sm:inline">Ekspor</span>
                         </button>
-                        <span class="text-neutral-300">•</span>
-                        <button type="button" @click="resetForm()" class="text-neutral-400 hover:text-rose-600 cursor-pointer transition-colors">
-                            Reset
+                        <button type="button" @click="resetForm()"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-white hover:shadow-2xs cursor-pointer transition-all"
+                                title="Kosongkan formulir" aria-label="Kosongkan formulir">
+                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.6 9a7 7 0 0111.8-2.6L20 9M18.4 15a7 7 0 01-11.8 2.6L4 15" />
+                            </svg>
+                            <span class="hidden sm:inline">Reset</span>
                         </button>
                     </div>
                 </div>
 
-                {{-- Global AI / ATS Auto-Translation Bar --}}
-                <div class="px-4 py-2 bg-neutral-50/90 border-b border-neutral-200/80 shrink-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2 h-2 rounded-full shrink-0" :class="docLanguage === 'en' ? 'bg-blue-600' : 'bg-emerald-600'"></span>
-                            <div class="min-w-0">
-                                <span class="text-xs font-semibold text-neutral-800 block leading-tight truncate">
-                                    Bahasa: <span class="font-bold text-neutral-900" x-text="docLanguage === 'en' ? 'English (ATS)' : 'Indonesia'"></span>
-                                </span>
+                {{-- Global AI / ATS Auto-Translation Card --}}
+                <div class="px-3.5 pt-3 shrink-0">
+                    <div class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-3 py-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0" :class="docLanguage === 'en' ? 'bg-blue-600' : 'bg-emerald-600'"></span>
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400 leading-tight">Bahasa Dokumen</span>
+                                    <span class="text-xs font-semibold text-neutral-800 block leading-tight truncate"
+                                          x-text="docLanguage === 'en' ? 'English (ATS)' : 'Bahasa Indonesia'"></span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 ml-auto">
+                                <template x-if="(hasIndonesianBackup || docLanguage === 'en') && !isTranslating">
+                                    <button type="button" @click="restoreOriginalIndonesian()"
+                                            class="inline-flex items-center gap-1 px-2 py-1.5 bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-300 rounded-md text-[10px] font-semibold transition-all cursor-pointer shadow-2xs"
+                                            title="Kembalikan seluruh isi CV ke Bahasa Indonesia">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v1" />
+                                        </svg>
+                                        <span>Balik ke ID</span>
+                                    </button>
+                                </template>
+
+                                {{-- Translate CTA --}}
+                                <button type="button" @click="translateAllToEnglish()" :disabled="isTranslating"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                                        :class="docLanguage === 'en' ? 'bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-300/80' : 'bg-neutral-900 hover:bg-neutral-800 text-white'"
+                                        title="Terjemahkan seluruh formulir ke Bahasa Inggris standar ATS menggunakan Google Gemini AI">
+                                    <template x-if="!isTranslating">
+                                        <span class="flex items-center gap-1.5">
+                                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                            </svg>
+                                            <span x-text="docLanguage === 'en' ? 'Re-Translate' : 'Auto EN (AI)'"></span>
+                                        </span>
+                                    </template>
+                                    <template x-if="isTranslating">
+                                        <span class="flex items-center gap-1.5">
+                                            <svg class="animate-spin w-3 h-3 text-current" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                            </svg>
+                                            <span>Proses...</span>
+                                        </span>
+                                    </template>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            {{-- Tombol Balik ke Bahasa Indonesia jika saat ini English atau ada cadangan --}}
-                            <template x-if="(hasIndonesianBackup || docLanguage === 'en') && !isTranslating">
-                                <button type="button" @click="restoreOriginalIndonesian()"
-                                        class="px-2.5 py-1 bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-300 rounded-md text-[11px] font-semibold transition-all cursor-pointer shadow-2xs flex items-center gap-1"
-                                        title="Kembalikan seluruh isi CV ke Bahasa Indonesia">
-                                    <span>↩️</span>
-                                    <span>Balik ke ID</span>
-                                </button>
-                            </template>
-
-                            {{-- Translate CTA --}}
-                            <button type="button" @click="translateAllToEnglish()" :disabled="isTranslating"
-                                    class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer shadow-2xs flex items-center gap-1.5 disabled:opacity-50"
-                                    :class="docLanguage === 'en' ? 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border border-neutral-300/80' : 'bg-neutral-900 hover:bg-neutral-800 text-white'"
-                                    title="Terjemahkan seluruh formulir ke Bahasa Inggris standar ATS menggunakan Google Gemini AI">
-                                <template x-if="!isTranslating">
-                                    <span class="flex items-center gap-1">
-                                        <span class="text-amber-400 text-xs">✨</span>
-                                        <span x-text="docLanguage === 'en' ? 'Re-Translate' : 'Auto EN (AI)'"></span>
-                                    </span>
-                                </template>
-                                <template x-if="isTranslating">
-                                    <span class="flex items-center gap-1.5">
-                                        <svg class="animate-spin w-3 h-3 text-current" fill="none" viewBox="0 0 24 24">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                                        </svg>
-                                        <span>Proses...</span>
-                                    </span>
-                                </template>
-                            </button>
+                        {{-- Progress Status Toast / Subtext when translating --}}
+                        <div x-show="isTranslating" x-cloak class="mt-2 pt-2 border-t border-neutral-200/70 flex items-center justify-between text-[10px] text-blue-700 font-medium">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping shrink-0"></span>
+                                <span class="truncate" x-text="translationProgressText"></span>
+                            </div>
+                            <span class="text-[9px] text-neutral-400 font-mono shrink-0">Gemini AI</span>
                         </div>
-                    </div>
-
-                    {{-- Progress Status Toast / Subtext when translating --}}
-                    <div x-show="isTranslating" x-cloak class="mt-1.5 pt-1.5 border-t border-neutral-200/60 flex items-center justify-between text-[11px] text-blue-700 font-medium">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
-                            <span x-text="translationProgressText"></span>
-                        </div>
-                        <span class="text-[10px] text-neutral-400 font-mono">Gemini AI</span>
                     </div>
                 </div>
 
                 {{-- Accordion Sections (Ramping & Rapih, Scrollable dengan Bottom Space) --}}
-                <div class="divide-y divide-neutral-100 flex-1 pb-24">
+                <div class="divide-y divide-neutral-100 flex-1 pb-24 pt-2">
                     
                     {{-- 1. SECTION: DATA DIRI & KONTAK --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'personal' ? '' : 'personal')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">01</span>
-                                <span class="text-xs font-semibold text-neutral-900">Informasi Pribadi</span>
+                                :aria-expanded="activeSection === 'personal'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'personal' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'personal' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">01</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'personal' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Informasi Pribadi</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'personal' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('personal') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'personal' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'personal'" x-collapse>
-                            <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
                                 {{-- Foto Profil --}}
                                 <div x-show="supportsPhoto" x-cloak
                                      class="bg-white rounded-lg border border-neutral-200/90 p-3 shadow-2xs">
@@ -282,7 +489,7 @@
                                                 </button>
                                             </template>
                                         </div>
-                                        <label class="inline-flex items-center gap-1 px-2.5 py-1 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200/90 rounded text-[11px] font-medium text-neutral-700 cursor-pointer transition-colors shadow-2xs">
+                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200/90 rounded-lg text-[11px] font-medium text-neutral-700 cursor-pointer transition-colors shadow-2xs">
                                             <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
                                             </svg>
@@ -305,7 +512,7 @@
                                         <div class="mt-3 space-y-3">
                                             {{-- Bentuk Foto --}}
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-600 mb-1.5">Bentuk Foto</label>
+                                                <label class="block text-[11px] font-semibold text-neutral-600 mb-1.5">Bentuk Foto</label>
                                                 <div class="flex items-center gap-1.5">
                                                     <template x-for="shape in ['circle', 'rounded', 'square']" :key="shape">
                                                         <button type="button"
@@ -330,7 +537,7 @@
                                             {{-- Ukuran Foto (px) --}}
                                             <div>
                                                 <div class="flex items-center justify-between mb-1.5">
-                                                    <label class="block text-[10px] font-medium text-neutral-600">Ukuran Foto</label>
+                                                    <label class="block text-[11px] font-semibold text-neutral-600">Ukuran Foto</label>
                                                     <span class="text-[10px] font-mono font-semibold text-neutral-700" x-text="getEffectivePhotoSize() + 'px'"></span>
                                                 </div>
                                                 <div class="flex items-center gap-2">
@@ -349,65 +556,65 @@
 
                                 {{-- Identitas --}}
                                 <div class="space-y-3">
-                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Identitas</span>
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Identitas</span>
                                     <div class="space-y-3">
                                         <div>
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Lengkap</label>
                                             <input type="text" x-model="cv.personal.fullName" placeholder="misal: Budi Pratama, S.Kom"
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                   class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Target Posisi / Jabatan</label>
                                             <input type="text" x-model="cv.personal.jobTitle" placeholder="misal: Full Stack Developer"
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                   class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                         </div>
                                     </div>
                                 </div>
 
                                 {{-- Kontak --}}
                                 <div class="space-y-3">
-                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Kontak</span>
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Kontak</span>
                                     <div class="space-y-3">
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">Email</label>
                                                 <input type="email" x-model="cv.personal.email" placeholder="nama@email.com"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                       class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                             </div>
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nomor Telepon</label>
                                                 <input type="text" x-model="cv.personal.phone" placeholder="+62 812-xxxx"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                       class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                             </div>
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Domisili</label>
                                             <input type="text" x-model="cv.personal.location" placeholder="Jakarta, Indonesia"
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                   class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                         </div>
                                     </div>
                                 </div>
 
                                 {{-- Tautan & Sosial --}}
                                 <div class="space-y-3">
-                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-500">Tautan & Sosial</span>
+                                    <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Tautan & Sosial</span>
                                     <div class="space-y-3">
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">LinkedIn</label>
                                                 <input type="text" x-model="cv.personal.linkedin" placeholder="linkedin.com/in/user"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                       class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                             </div>
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">GitHub / Portofolio</label>
                                                 <input type="text" x-model="cv.personal.github" placeholder="github.com/user"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                       class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                             </div>
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Website Pribadi</label>
                                             <input type="text" x-model="cv.personal.website" placeholder="namadomain.com"
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1.5 px-2 bg-white text-neutral-900 placeholder:text-neutral-400">
+                                                   class="w-full min-h-[36px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors">
                                         </div>
                                     </div>
                                 </div>
@@ -418,19 +625,42 @@
                     {{-- 2. SECTION: RINGKASAN PROFIL (SUMMARY) --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'summary' ? '' : 'summary')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">02</span>
-                                <span class="text-xs font-semibold text-neutral-900">Ringkasan Profil</span>
+                                :aria-expanded="activeSection === 'summary'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'summary' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'summary' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">02</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'summary' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Ringkasan Profil</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'summary' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('summary') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'summary' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'summary'" x-collapse>
-                            <div class="p-3.5 space-y-2 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
                                 <textarea x-model="cv.personal.summary" rows="4"
                                           placeholder="Tuliskan pengalaman, bidang keahlian utama, dan pencapaian terbesarmu..."
-                                          class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 p-2 bg-white text-neutral-900 placeholder:text-neutral-400"></textarea>
+                                          class="w-full text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 p-2.5 bg-white text-neutral-900 placeholder:text-neutral-400 transition-colors"></textarea>
                                 
                                 <div class="flex items-center justify-between text-[10px] text-neutral-400">
                                     <span>Gunakan formula: <em>Tahun + Keahlian + Metrik</em>.</span>
@@ -443,71 +673,102 @@
                     {{-- 3. SECTION: PENGALAMAN KERJA (EXPERIENCES) --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'experience' ? '' : 'experience')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">03</span>
-                                <span class="text-xs font-semibold text-neutral-900">Pengalaman Kerja</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + cv.experiences.length + ')'"></span>
+                                :aria-expanded="activeSection === 'experience'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'experience' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'experience' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">03</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'experience' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Pengalaman Kerja</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'experience' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + cv.experiences.length + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('experience') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'experience' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'experience'" x-collapse>
-                            <div class="p-3.5 space-y-3 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
                                 <div class="flex items-center justify-between">
                                     <button type="button" @click="showActionVerbsModal = true"
-                                            class="text-[11px] text-neutral-500 hover:text-neutral-900 font-medium underline cursor-pointer">
-                                        Kamus Kata Kerja Aktif →
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-200/80 bg-white hover:bg-neutral-100 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer shadow-2xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                        </svg>
+                                        Kamus Kata Kerja Aktif
+                                        <span aria-hidden="true">→</span>
                                     </button>
                                 </div>
 
+                                <x-sidebar-empty show="(cv.experiences || []).length === 0"
+                                                 title="Belum ada pengalaman kerja."
+                                                 description="Tambahkan posisi dan pencapaian agar ATS menilai relevansi pengalamanmu." />
+
                                 <template x-for="(exp, expIdx) in cv.experiences" :key="exp.id || expIdx">
-                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-md space-y-2.5">
-                                        <div class="flex items-center justify-between pb-1.5 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-xs font-medium text-neutral-800" x-text="'Pekerjaan #' + (expIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Pekerjaan #' + (expIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveExperience(expIdx, -1)" :disabled="expIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveExperience(expIdx, 1)" :disabled="expIdx === cv.experiences.length - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
 
                                             <button type="button" @click="removeExperience(expIdx)"
-                                                    class="text-[11px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                                    class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
 
                                         <div class="space-y-2">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Posisi</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Posisi</label>
                                                 <input type="text" x-model="exp.position" placeholder="Frontend Developer"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Perusahaan</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Perusahaan</label>
                                                 <input type="text" x-model="exp.company" placeholder="PT Maju Bersama"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                         </div>
 
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Mulai</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Mulai</label>
                                                 <input type="text" x-model="exp.startDate" placeholder="Jan 2022"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Selesai</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Selesai</label>
                                                 <input type="text" x-model="exp.endDate" :disabled="exp.isCurrent" placeholder="Des 2023"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white disabled:bg-neutral-100 disabled:text-neutral-400">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed">
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Lokasi</label>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Lokasi</label>
                                             <input type="text" x-model="exp.location" placeholder="Jakarta (Remote)"
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                   class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                         </div>
 
                                         <div class="flex items-center gap-1.5 pt-0.5">
@@ -517,17 +778,17 @@
 
                                         {{-- Bullet Points --}}
                                         <div class="space-y-1.5 pt-1 border-t border-neutral-100">
-                                            <label class="block text-[10px] font-medium text-neutral-500">Poin Pencapaian</label>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Poin Pencapaian</label>
                                             <template x-for="(bullet, bIdx) in exp.bullets" :key="bIdx">
                                                 <div class="flex items-center gap-1.5">
                                                     <span class="text-neutral-300 text-[10px]">•</span>
                                                     <input type="text" x-model="exp.bullets[bIdx]" placeholder="Pencapaian & dampak..."
-                                                           class="flex-1 text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                           class="flex-1 min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                     <button type="button" @click="removeBullet(expIdx, bIdx)" class="text-neutral-400 hover:text-rose-600 text-xs px-1 cursor-pointer">✕</button>
                                                 </div>
                                             </template>
                                             <button type="button" @click="addBullet(expIdx)"
-                                                    class="text-[11px] text-neutral-600 hover:text-neutral-900 font-medium cursor-pointer pt-0.5">
+                                                    class="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer pt-0.5">
                                                 + Tambah Poin
                                             </button>
                                         </div>
@@ -535,7 +796,7 @@
                                 </template>
 
                                 <button type="button" @click="addExperience()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Pengalaman
                                 </button>
                             </div>
@@ -545,73 +806,100 @@
                     {{-- 4. SECTION: PENDIDIKAN (EDUCATIONS) --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'education' ? '' : 'education')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">04</span>
-                                <span class="text-xs font-semibold text-neutral-900">Riwayat Pendidikan</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + cv.educations.length + ')'"></span>
+                                :aria-expanded="activeSection === 'education'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'education' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'education' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4L2 9l10 5 10-5-10-5zM5 12.5V17c0 1.657 3.134 3 7 3s7-1.343 7-3v-4.5" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">04</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'education' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Riwayat Pendidikan</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'education' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + cv.educations.length + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('education') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'education' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'education'" x-collapse>
-                            <div class="p-3.5 space-y-3 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <x-sidebar-empty show="(cv.educations || []).length === 0"
+                                                 title="Belum ada riwayat pendidikan."
+                                                 description="Cantumkan institusi dan gelar terakhir untuk melengkapi kualifikasi." />
+
                                 <template x-for="(edu, eduIdx) in cv.educations" :key="edu.id || eduIdx">
-                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-md space-y-2.5">
-                                        <div class="flex items-center justify-between pb-1.5 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-xs font-medium text-neutral-800" x-text="'Pendidikan #' + (eduIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Pendidikan #' + (eduIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveEducation(eduIdx, -1)" :disabled="eduIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveEducation(eduIdx, 1)" :disabled="eduIdx === cv.educations.length - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
 
-                                            <button type="button" @click="removeEducation(eduIdx)" class="text-[11px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                            <button type="button" @click="removeEducation(eduIdx)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
 
                                         <div class="space-y-2">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Institusi / Universitas</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Institusi / Universitas</label>
                                                 <input type="text" x-model="edu.institution" placeholder="Universitas Indonesia"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Gelar & Jurusan</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Gelar & Jurusan</label>
                                                 <input type="text" x-model="edu.degree" placeholder="S1 Teknik Informatika"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Alamat Lengkap / Lokasi Institusi</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Alamat Lengkap / Lokasi Institusi</label>
                                                 <input type="text" x-model="edu.location" placeholder="Kebayoran Lama Selatan, Kebayoran Lama, KOTA ADM. JAKARTA SELATAN, DKI JAKARTA"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                         </div>
 
                                         <div class="grid grid-cols-3 gap-2">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Mulai</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Mulai</label>
                                                 <input type="text" x-model="edu.startDate" placeholder="2018"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Lulus</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Lulus</label>
                                                 <input type="text" x-model="edu.endDate" placeholder="2022"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">IPK</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">IPK</label>
                                                 <input type="text" x-model="edu.gpa" placeholder="3.80"
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                         </div>
                                     </div>
                                 </template>
 
                                 <button type="button" @click="addEducation()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Pendidikan
                                 </button>
                             </div>
@@ -621,60 +909,101 @@
                     {{-- 5. SECTION: SKILLS / KEAHLIAN --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'skills' ? '' : 'skills')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">05</span>
-                                <span class="text-xs font-semibold text-neutral-900">Keahlian & Keterampilan</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + (cv.skills?.categories?.length || 0) + ')'"></span>
+                                :aria-expanded="activeSection === 'skills'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'skills' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'skills' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">05</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'skills' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Keahlian & Keterampilan</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'skills' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + (cv.skills?.categories?.length || 0) + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('skills') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'skills' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'skills'" x-collapse>
-                            <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
-                                <p class="text-[10px] leading-snug text-neutral-500">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <p class="rounded-lg border border-neutral-200/70 bg-white/70 px-3 py-2 text-[11px] leading-relaxed text-neutral-500">
                                     Buat kategori keahlian sesuai kebutuhanmu, misal Bahasa Pemrograman, Frameworks, atau Tools.
                                     Kosongkan judul untuk memakai label default bahasa dokumen. Tekan Enter, klik di luar, atau pisahkan dengan koma.
                                 </p>
 
                                 <template x-for="(category, catIdx) in (cv.skills?.categories || [])" :key="category.id">
-                                    <div class="p-2.5 bg-white border border-neutral-200 rounded-md space-y-2">
-                                        <div class="flex items-center gap-1.5">
-                                            <input type="text" x-model="category.title" :placeholder="skillCategoryTitle(category)"
-                                                   title="Judul kategori (kosongkan untuk label default)"
-                                                   class="flex-1 min-w-0 text-[11px] font-semibold text-neutral-800 rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white placeholder:text-neutral-400">
-                                            <div class="flex items-center gap-1 text-[10px] text-neutral-400 shrink-0">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-3 shadow-2xs">
+                                        <div class="flex items-start gap-2">
+                                            <div class="flex flex-col rounded-md border border-neutral-200/80 bg-neutral-50 overflow-hidden shrink-0">
                                                 <button type="button" @click="moveSkillCategory(catIdx, -1)" :disabled="catIdx === 0"
-                                                        class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                        class="w-5 h-4 inline-flex items-center justify-center text-[10px] text-neutral-500 hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer"
+                                                        title="Naik">↑</button>
                                                 <button type="button" @click="moveSkillCategory(catIdx, 1)" :disabled="catIdx === (cv.skills?.categories?.length || 1) - 1"
-                                                        class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                        class="w-5 h-4 inline-flex items-center justify-center text-[10px] text-neutral-500 hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer border-t border-neutral-200/80"
+                                                        title="Turun">↓</button>
                                             </div>
+
+                                            <div class="flex-1 min-w-0">
+                                                <span class="block text-[9px] font-mono uppercase tracking-wider text-neutral-400 mb-1" x-text="'Kategori ' + (catIdx + 1)"></span>
+                                                <input type="text" x-model="category.title" :placeholder="skillCategoryTitle(category)"
+                                                       title="Judul kategori (kosongkan untuk label default)"
+                                                       class="w-full text-xs font-semibold text-neutral-900 rounded-md border border-transparent hover:border-neutral-200 focus:border-neutral-900 focus:bg-white focus:ring-2 focus:ring-neutral-900/5 bg-transparent px-1.5 py-0.5 transition-colors placeholder:text-neutral-400 placeholder:font-normal">
+                                            </div>
+
                                             <button type="button" @click="removeSkillCategory(category.id)"
-                                                    class="text-[10px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
-                                                    title="Hapus kategori">Hapus</button>
+                                                    class="w-7 h-7 inline-flex items-center justify-center rounded-md text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                                                    title="Hapus kategori" aria-label="Hapus kategori">
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
                                         </div>
-                                        <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-neutral-50 border border-neutral-200 rounded-md min-h-[34px]">
+
+                                        <div class="flex flex-wrap items-center gap-1.5 p-2 bg-neutral-50/80 border border-neutral-200/80 rounded-lg min-h-[40px] focus-within:border-neutral-400 transition-colors">
                                             <template x-for="(skill, sIdx) in category.items" :key="sIdx">
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 text-[11px] font-medium text-neutral-800">
+                                                <span class="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-md bg-white border border-neutral-200/80 text-[11px] font-medium text-neutral-700 shadow-2xs">
                                                     <span x-text="skill"></span>
-                                                    <button type="button" @click="removeSkillTag(category.id, sIdx)" class="text-neutral-400 hover:text-neutral-900 cursor-pointer">✕</button>
+                                                    <button type="button" @click="removeSkillTag(category.id, sIdx)"
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                            title="Hapus keahlian" aria-label="Hapus keahlian">×</button>
                                                 </span>
                                             </template>
                                             <input type="text" @keydown.enter.prevent="addSkillTag(category.id, $event)" @blur="addSkillTag(category.id, $event)"
                                                    placeholder="Contoh: PHP, Excel, SOP"
-                                                   class="flex-1 min-w-[90px] bg-transparent border-none text-xs focus:ring-0 p-0 text-neutral-800 placeholder:text-neutral-400">
+                                                   class="flex-1 min-w-[100px] bg-transparent border-none text-xs focus:ring-0 p-0.5 text-neutral-800 placeholder:text-neutral-400">
                                         </div>
                                     </div>
                                 </template>
 
-                                <p x-show="(cv.skills?.categories?.length || 0) === 0"
-                                   class="text-center text-[11px] text-neutral-400 py-2">
-                                    Belum ada kategori keahlian.
-                                </p>
+                                <div x-show="(cv.skills?.categories?.length || 0) === 0"
+                                     class="rounded-lg border border-dashed border-neutral-300 bg-white/60 px-4 py-5 text-center">
+                                    <p class="text-[11px] font-medium text-neutral-500">Belum ada kategori keahlian.</p>
+                                    <p class="text-[10px] text-neutral-400 mt-0.5">Tambahkan kategori seperti Bahasa Pemrograman, Tools, atau Metode.</p>
+                                </div>
 
                                 <button type="button" @click="addSkillCategory()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
-                                    + Tambah Kategori Keahlian
+                                        class="w-full py-2 inline-flex items-center justify-center gap-1.5 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
+                                    </svg>
+                                    Tambah Kategori Keahlian
                                 </button>
                             </div>
                         </div>
@@ -683,62 +1012,89 @@
                     {{-- 6. SECTION: PROYEK UNGGULAN --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'projects' ? '' : 'projects')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">06</span>
-                                <span class="text-xs font-semibold text-neutral-900">Proyek Portofolio</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + cv.projects.length + ')'"></span>
+                                :aria-expanded="activeSection === 'projects'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'projects' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'projects' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">06</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'projects' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Proyek Portofolio</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'projects' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + cv.projects.length + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('projects') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'projects' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'projects'" x-collapse>
-                            <div class="p-3.5 space-y-3 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <x-sidebar-empty show="(cv.projects || []).length === 0"
+                                                 title="Belum ada proyek."
+                                                 description="Tambahkan proyek relevan untuk menunjukkan hasil kerja dan teknologi yang kamu kuasai." />
+
                                 <template x-for="(proj, projIdx) in cv.projects" :key="proj.id || projIdx">
-                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-md space-y-2">
-                                        <div class="flex items-center justify-between pb-1.5 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-xs font-medium text-neutral-800" x-text="'Proyek #' + (projIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Proyek #' + (projIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveProject(projIdx, -1)" :disabled="projIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveProject(projIdx, 1)" :disabled="projIdx === cv.projects.length - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
 
-                                            <button type="button" @click="removeProject(projIdx)" class="text-[11px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                            <button type="button" @click="removeProject(projIdx)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
 
                                         <div class="space-y-2">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Nama Proyek</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Proyek</label>
                                                 <input type="text" x-model="proj.name" placeholder="misal: Mobile E-Commerce" 
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Peran / Role</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Peran / Role</label>
                                                 <input type="text" x-model="proj.role" placeholder="misal: Lead Backend Developer" 
-                                                       class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Link Demo / Repo</label>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Link Demo / Repo</label>
                                             <input type="text" x-model="proj.link" placeholder="github.com/user/project" 
-                                                   class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white">
+                                                   class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                         </div>
 
                                         <div>
-                                            <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Deskripsi Singkat</label>
+                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Deskripsi Singkat</label>
                                             <textarea x-model="proj.description" rows="2" placeholder="Masalah yang diselesaikan & teknologi..." 
-                                                      class="w-full text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 p-1.5 bg-white"></textarea>
+                                                      class="w-full text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 p-2.5 bg-white transition-colors"></textarea>
                                         </div>
                                     </div>
                                 </template>
 
                                 <button type="button" @click="addProject()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Proyek
                                 </button>
                             </div>
@@ -748,59 +1104,86 @@
                     {{-- 7. SECTION: SERTIFIKASI --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'certifications' ? '' : 'certifications')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">07</span>
-                                <span class="text-xs font-semibold text-neutral-900">Sertifikasi & Lisensi</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + cv.certifications.length + ')'"></span>
+                                :aria-expanded="activeSection === 'certifications'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'certifications' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'certifications' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">07</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'certifications' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Sertifikasi & Lisensi</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'certifications' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + cv.certifications.length + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('certifications') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'certifications' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'certifications'" x-collapse>
-                            <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <x-sidebar-empty show="(cv.certifications || []).length === 0"
+                                                 title="Belum ada sertifikasi."
+                                                 description="Tambahkan sertifikasi atau lisensi untuk memperkuat kredibilitas profesionalmu." />
+
                                 <template x-for="(cert, cIdx) in cv.certifications" :key="cert.id || cIdx">
-                                    <div class="p-2.5 bg-white border border-neutral-200 rounded-md space-y-1.5">
-                                        <div class="flex items-center justify-between pb-1 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-[11px] font-medium text-neutral-700" x-text="'Sertifikat #' + (cIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Sertifikat #' + (cIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveCertification(cIdx, -1)" :disabled="cIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveCertification(cIdx, 1)" :disabled="cIdx === cv.certifications.length - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
-                                            <button type="button" @click="removeCertification(cIdx)" class="text-[10px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                            <button type="button" @click="removeCertification(cIdx)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
                                         <div class="space-y-1.5">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Program Sertifikasi</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Program Sertifikasi</label>
                                                 <input type="text" x-model="cert.name" placeholder="Contoh: AWS Certified Solutions Architect"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div class="grid grid-cols-2 gap-1.5">
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Lembaga Sertifikasi</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Lembaga Sertifikasi</label>
                                                     <input type="text" x-model="cert.issuer" placeholder="Contoh: Amazon Web Services"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Nilai (apabila ada)</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nilai (apabila ada)</label>
                                                     <input type="text" x-model="cert.score" placeholder="Contoh: 920/1000, Grade A"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                             </div>
                                             <div class="grid grid-cols-2 gap-1.5">
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Tanggal Dikeluarkan</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tanggal Dikeluarkan</label>
                                                     <input type="text" x-model="cert.issueDate" placeholder="Bln/Thn (e.g. Jan 2024)"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Tanggal Berakhir</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tanggal Berakhir</label>
                                                     <input type="text" x-model="cert.expiryDate" placeholder="Bln/Thn / Seumur Hidup"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                             </div>
                                         </div>
@@ -808,7 +1191,7 @@
                                 </template>
                                 
                                 <button type="button" @click="addCertification()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Sertifikat
                                 </button>
                             </div>
@@ -818,83 +1201,110 @@
                     {{-- 8. SECTION: PELATIHAN & SEMINAR --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'trainings' ? '' : 'trainings')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">08</span>
-                                <span class="text-xs font-semibold text-neutral-900">Pelatihan & Seminar</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + (cv.trainings?.length || 0) + ')'"></span>
+                                :aria-expanded="activeSection === 'trainings'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'trainings' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'trainings' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">08</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'trainings' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Pelatihan & Seminar</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'trainings' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + (cv.trainings?.length || 0) + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('trainings') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'trainings' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'trainings'" x-collapse>
-                            <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <x-sidebar-empty show="(cv.trainings || []).length === 0"
+                                                 title="Belum ada pelatihan."
+                                                 description="Tambahkan pelatihan, seminar, atau bootcamp yang relevan dengan target posisimu." />
+
                                 <template x-for="(train, tIdx) in (cv.trainings || [])" :key="train.id || tIdx">
-                                    <div class="p-2.5 bg-white border border-neutral-200 rounded-md space-y-2">
-                                        <div class="flex items-center justify-between pb-1 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-[11px] font-medium text-neutral-700" x-text="'Pelatihan #' + (tIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Pelatihan #' + (tIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveTraining(tIdx, -1)" :disabled="tIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveTraining(tIdx, 1)" :disabled="tIdx === (cv.trainings?.length || 1) - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
-                                            <button type="button" @click="removeTraining(tIdx)" class="text-[10px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                            <button type="button" @click="removeTraining(tIdx)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
 
                                         <div class="space-y-1.5">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Lembaga Pelatihan</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Lembaga Pelatihan</label>
                                                 <input type="text" x-model="train.institution" placeholder="Contoh: Balai Latihan Kerja / DTS Kominfo"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Program Pelatihan</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Program Pelatihan</label>
                                                 <input type="text" x-model="train.title" placeholder="Contoh: Full Stack Web Development"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div class="grid grid-cols-2 gap-1.5">
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Kejuruan</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Kejuruan</label>
                                                     <input type="text" x-model="train.field" placeholder="Contoh: Teknologi Informasi"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Sub Kejuruan</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Sub Kejuruan</label>
                                                     <input type="text" x-model="train.subField" placeholder="Contoh: Web Developer"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Lokasi (Alamat)</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Lokasi (Alamat)</label>
                                                 <input type="text" x-model="train.location" placeholder="Contoh: Jakarta Selatan / Online"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div class="grid grid-cols-2 gap-1.5">
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Tanggal Mulai</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tanggal Mulai</label>
                                                     <input type="text" x-model="train.startDate" placeholder="Bln/Thn (e.g. Jan 2024)"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Tanggal Akhir</label>
+                                                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tanggal Akhir</label>
                                                     <input type="text" x-model="train.endDate" placeholder="Bln/Thn (e.g. Mar 2024)"
-                                                           class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Deskripsi</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Deskripsi</label>
                                                 <textarea x-model="train.description" rows="2" placeholder="Uraian materi pelatihan, proyek akhir, atau kompetensi yang diraih..."
-                                                          class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full"></textarea>
+                                                          class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors"></textarea>
                                             </div>
                                         </div>
                                     </div>
                                 </template>
                                 
                                 <button type="button" @click="addTraining()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Pelatihan / Seminar
                                 </button>
                             </div>
@@ -904,47 +1314,74 @@
                     {{-- 9. SECTION: BAHASA YANG DIKUASAI --}}
                     <div>
                         <button type="button" @click="activeSection = (activeSection === 'languages' ? '' : 'languages')"
-                                class="w-full px-4 py-2.5 bg-white hover:bg-neutral-50 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-neutral-100">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono text-neutral-400">09</span>
-                                <span class="text-xs font-semibold text-neutral-900">Bahasa yang Dikuasai</span>
-                                <span class="text-[10px] text-neutral-400 font-normal" x-text="'(' + (cv.languages?.length || 0) + ')'"></span>
+                                :aria-expanded="activeSection === 'languages'"
+                                class="group relative w-full px-4 py-2.5 bg-white hover:bg-neutral-50/80 aria-expanded:bg-neutral-50/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-neutral-100">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-0.5 rounded-r-full bg-neutral-900 transition-opacity duration-200"
+                                  :class="activeSection === 'languages' ? 'opacity-100' : 'opacity-0'"></span>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200"
+                                      :class="activeSection === 'languages' ? 'bg-neutral-900 text-white shadow-2xs' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200/80'">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-mono leading-none text-neutral-400 mb-1">09</span>
+                                    <span class="block text-xs font-semibold truncate transition-colors"
+                                          :class="activeSection === 'languages' ? 'text-neutral-900' : 'text-neutral-700 group-hover:text-neutral-900'">Bahasa yang Dikuasai</span>
+                                </div>
                             </div>
-                            <span class="text-xs text-neutral-400 font-mono" x-text="activeSection === 'languages' ? '−' : '+'"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-mono text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-full" x-text="'(' + (cv.languages?.length || 0) + ')'"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors"
+                                      :class="isSidebarSectionFilled('languages') ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white border-neutral-200 text-transparent'">
+                                    <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-neutral-400 transition-all duration-200 group-hover:text-neutral-600"
+                                     :class="activeSection === 'languages' ? 'rotate-180 text-neutral-700' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
                         </button>
 
                         <div x-show="activeSection === 'languages'" x-collapse>
-                            <div class="p-3.5 space-y-2.5 bg-neutral-50/50">
+                            <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <x-sidebar-empty show="(cv.languages || []).length === 0"
+                                                 title="Belum ada bahasa yang dicantumkan."
+                                                 description="Tambahkan bahasa dan tingkat kemahiran untuk melengkapi profilmu." />
+
                                 <template x-for="(lang, lIdx) in (cv.languages || [])" :key="lang.id || lIdx">
-                                    <div class="p-2.5 bg-white border border-neutral-200 rounded-md space-y-2">
-                                        <div class="flex items-center justify-between pb-1 border-b border-neutral-100">
+                                    <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
+                                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100">
                                             <div class="flex items-center gap-1.5">
-                                                <span class="text-[11px] font-medium text-neutral-700" x-text="'Bahasa #' + (lIdx + 1)"></span>
-                                                <div class="flex items-center gap-1 text-[10px] text-neutral-400">
+                                                <span class="text-[11px] font-semibold text-neutral-800" x-text="'Bahasa #' + (lIdx + 1)"></span>
+                                                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-md border border-neutral-200/80 bg-neutral-50 text-[10px] text-neutral-400">
                                                     <button type="button" @click="moveLanguage(lIdx, -1)" :disabled="lIdx === 0"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Naik">↑</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Naik">↑</button>
                                                     <button type="button" @click="moveLanguage(lIdx, 1)" :disabled="lIdx === (cv.languages?.length || 1) - 1"
-                                                            class="hover:text-neutral-900 disabled:opacity-20 cursor-pointer" title="Turun">↓</button>
+                                                            class="w-4 h-4 inline-flex items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer" title="Turun">↓</button>
                                                 </div>
                                             </div>
-                                            <button type="button" @click="removeLanguage(lIdx)" class="text-[10px] text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer">Hapus</button>
+                                            <button type="button" @click="removeLanguage(lIdx)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Hapus</button>
                                         </div>
 
                                         <div class="space-y-1.5">
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Nama Bahasa</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Bahasa</label>
                                                 <input type="text" x-model="lang.name" list="suggested-languages-list" placeholder="Contoh: Bahasa Indonesia / English / Mandarin"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Tingkat Kemahiran</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tingkat Kemahiran</label>
                                                 <input type="text" x-model="lang.level" list="suggested-levels-list" placeholder="Contoh: Penutur Asli / Tingkat Kerja Profesional / Fasih"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-medium text-neutral-500 mb-0.5">Keterangan / Skor Tes (Opsional)</label>
+                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Keterangan / Skor Tes (Opsional)</label>
                                                 <input type="text" x-model="lang.info" placeholder="Contoh: TOEFL ITP: 600 / IELTS 7.5 / JLPT N2"
-                                                       class="text-xs rounded-md border border-neutral-200 focus:border-neutral-900 focus:ring-0 py-1 px-2 bg-white w-full">
+                                                       class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
                                             </div>
                                         </div>
                                     </div>
@@ -970,7 +1407,7 @@
                                 </datalist>
 
                                 <button type="button" @click="addLanguage()"
-                                        class="w-full py-1.5 bg-white hover:bg-neutral-50 border border-neutral-200 rounded-md text-xs font-medium text-neutral-700 transition-colors cursor-pointer">
+                                        class="w-full py-2 bg-transparent hover:bg-white border border-dashed border-neutral-300 hover:border-neutral-400 rounded-lg text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer">
                                     + Tambah Bahasa
                                 </button>
                             </div>
@@ -978,6 +1415,8 @@
                     </div>
 
                 </div>
+
+                <div class="no-print h-[calc(4.75rem+env(safe-area-inset-bottom))] shrink-0 lg:hidden"></div>
             </aside>
 
             {{-- ----------------------------------------------------------------- --}}
@@ -988,51 +1427,89 @@
                      :class="mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'">
                 
                 {{-- Fixed Control Bar (Never scrolls, never overlaps document) --}}
-                <div class="no-print h-10 px-4 sm:px-6 bg-white border-b border-neutral-200 flex items-center justify-between text-xs text-neutral-600 shrink-0 z-10">
-                    <div class="flex items-center gap-2">
-                        <span class="font-medium text-neutral-700 text-[11px]">Format A4</span>
-                        <span class="text-neutral-300">•</span>
-                        <span class="text-xs font-semibold text-neutral-800" x-text="totalPages + ' Halaman'"></span>
+                <div class="no-print flex h-11 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 text-xs text-neutral-600 sm:px-6 z-10">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-700">
+                            <svg class="h-3.5 w-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3h7l5 5v13H7V3zm7 0v5h5" />
+                            </svg>
+                            Format A4
+                        </span>
+                        <span class="h-3.5 w-px bg-neutral-200"></span>
+                        <span class="truncate text-xs font-semibold text-neutral-800" x-text="totalPages + ' Halaman'"></span>
                         <template x-if="totalPages === 1">
-                            <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">1 Lembar (Standar)</span>
+                            <span class="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                1 Lembar (Standar)
+                            </span>
                         </template>
                         <template x-if="totalPages > 1">
-                            <span class="text-[10px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60" x-text="'Multi-Page (' + totalPages + ' Lembar)'"></span>
+                            <span class="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                <span class="h-1.5 w-1.5 rounded-full bg-neutral-900"></span>
+                                <span x-text="'Multi-Page (' + totalPages + ' Lembar)'"></span>
+                            </span>
                         </template>
+                        <span class="hidden max-w-[190px] truncate text-[10px] text-neutral-400 md:inline" x-text="selectedTemplateLabel"></span>
                     </div>
 
-                    <div class="flex items-center gap-1.5 font-mono text-[11px]">
-                        <button type="button" @click="zoomLevel = Math.max(50, zoomLevel - 10)" 
+                    <div class="flex shrink-0 items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5">
+                        <button type="button" @click="zoomLevel = Math.max(50, zoomLevel - 10)"
                                 :disabled="zoomLevel <= 50"
-                                :class="zoomLevel <= 50 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100'"
-                                class="w-6 h-6 rounded flex items-center justify-center text-neutral-700 font-bold transition-colors" title="Perkecil Tampilan Layar (Zoom Out)">−</button>
-                        <span class="w-10 text-center font-semibold text-neutral-800 select-none" x-text="zoomLevel + '%'"></span>
-                        <button type="button" @click="zoomLevel = Math.min(150, zoomLevel + 10)" 
+                                :class="zoomLevel <= 50 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
+                                class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
+                                title="Perkecil Tampilan Layar (Zoom Out)" aria-label="Perkecil tampilan">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
+                            </svg>
+                        </button>
+                        <span class="w-10 select-none text-center font-mono text-[11px] font-semibold tabular-nums text-neutral-800" x-text="zoomLevel + '%'"></span>
+                        <button type="button" @click="zoomLevel = Math.min(150, zoomLevel + 10)"
                                 :disabled="zoomLevel >= 150"
-                                :class="zoomLevel >= 150 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100'"
-                                class="w-6 h-6 rounded flex items-center justify-center text-neutral-700 font-bold transition-colors" title="Perbesar Tampilan Layar (Zoom In)">+</button>
-                        <button type="button" @click="zoomLevel = 100" 
-                                :class="zoomLevel !== 100 ? 'text-blue-600 font-semibold hover:text-blue-800' : 'text-neutral-400 hover:text-neutral-700'"
-                                class="ml-1 text-[11px] cursor-pointer font-sans transition-colors" title="Kembalikan ke 100%">Reset</button>
+                                :class="zoomLevel >= 150 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
+                                class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
+                                title="Perbesar Tampilan Layar (Zoom In)" aria-label="Perbesar tampilan">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
+                            </svg>
+                        </button>
+                        <span class="mx-0.5 h-4 w-px bg-neutral-200"></span>
+                        <button type="button" @click="zoomLevel = 100"
+                                :class="zoomLevel !== 100 ? 'text-neutral-900 hover:bg-white' : 'text-neutral-400 hover:text-neutral-700'"
+                                class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-medium transition-colors"
+                                title="Kembalikan ke 100%">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
+                            </svg>
+                            <span class="hidden sm:inline">Reset</span>
+                        </button>
                     </div>
                 </div>
 
                 {{-- Scrollable Canvas Area (Penuh, Bersih, Lembar Dokumen A4) --}}
-                <div class="preview-canvas flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-start relative overscroll-contain">
+                <div class="preview-canvas flex-1 overflow-y-auto custom-scrollbar px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:p-8 flex flex-col items-center justify-start relative overscroll-contain">
                     
                     {{-- Dynamic Multi-Page Information Banner --}}
                     <div x-show="totalPages > 1 && !isMultiPageDismissed" x-cloak
-                         class="no-print max-w-2xl w-full mb-4 px-3.5 py-2.5 rounded-lg bg-blue-50/90 border border-blue-200 text-blue-900 text-xs flex items-center justify-between gap-3 shadow-2xs">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                            <span>CV Anda saat ini terdiri dari <strong x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
+                         class="no-print mb-4 flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-neutral-200 bg-white/95 px-4 py-3 text-xs text-neutral-700 shadow-xs backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex min-w-0 items-start gap-3 sm:items-center">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-500">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M4.93 19h14.14a2 2 0 001.72-3L13.72 4a2 2 0 00-3.44 0L3.2 16a2 2 0 001.73 3z" />
+                                </svg>
+                            </span>
+                            <span class="leading-relaxed">CV Anda saat ini terdiri dari <strong class="font-semibold text-neutral-900" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" @click="docFontSize = 'doc-size-sm'" class="text-[11px] font-medium text-blue-700 hover:text-blue-900 bg-white px-2 py-1 rounded border border-blue-200 shadow-2xs cursor-pointer">
+                        <div class="flex shrink-0 items-center justify-end gap-1.5">
+                            <button type="button" @click="docFontSize = 'doc-size-sm'"
+                                    class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
                                 Padatkan (10pt)
                             </button>
-                            <button type="button" @click="isMultiPageDismissed = true" class="text-[11px] text-blue-400 hover:text-blue-700 cursor-pointer" title="Sembunyikan pesan">
-                                ✕
+                            <button type="button" @click="isMultiPageDismissed = true"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
+                                    title="Sembunyikan pesan" aria-label="Sembunyikan pesan multi-page">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -1060,14 +1537,14 @@
                         <template x-for="p in (totalPages - 1)" :key="p">
                             <div class="no-print absolute inset-x-[-1px] pointer-events-none z-20 -translate-y-1/2"
                                  :style="'top: ' + (p * 297) + 'mm'">
-                                <div class="w-full h-8 bg-neutral-100/95 border-y border-neutral-300/90 shadow-xs flex items-center justify-between px-5">
-                                    <span class="text-[10px] font-mono font-medium text-neutral-600 bg-white px-2 py-0.5 rounded shadow-2xs border border-neutral-200"
+                                <div class="flex h-7 w-full items-center justify-between gap-2 border-y border-neutral-200/90 bg-neutral-100/95 px-4 shadow-2xs">
+                                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-medium text-neutral-500 shadow-2xs"
                                           x-text="(docLanguage === 'en' ? 'End of Page ' : 'Akhir Lembar ') + p"></span>
-                                    <span class="text-[9px] font-sans font-medium text-neutral-400 uppercase tracking-widest hidden sm:inline"
+                                    <span class="hidden rounded-full border border-neutral-200/80 bg-white/90 px-2.5 py-0.5 text-[8px] font-sans font-semibold uppercase tracking-[0.16em] text-neutral-400 sm:inline"
                                           x-text="docLanguage === 'en' ? 'A4 PAGE BREAK' : 'PEMISAH HALAMAN A4'">
                                         Pemisah Halaman A4
                                     </span>
-                                    <span class="text-[10px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded shadow-2xs border border-blue-200"
+                                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-semibold text-neutral-700 shadow-2xs"
                                           x-text="(docLanguage === 'en' ? 'Start of Page ' : 'Awal Lembar ') + (p + 1)"></span>
                                 </div>
                             </div>
@@ -1141,237 +1618,335 @@
         {{-- ================================================================= --}}
         {{-- MODAL: BANK KATA KERJA AKTIF (ACTION VERBS) --}}
         {{-- ================================================================= --}}
-        <div x-show="showActionVerbsModal" x-cloak class="relative z-50 no-print">
-            <div class="fixed inset-0 bg-neutral-950/40 backdrop-blur-xs transition-opacity" @click="showActionVerbsModal = false"></div>
-            <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
-                <div class="w-full max-w-lg bg-white rounded-xl shadow-xl border border-neutral-200 p-6 space-y-4" @click.away="showActionVerbsModal = false">
-                    <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
-                        <div>
-                            <h3 class="text-sm font-semibold text-neutral-900">Kata Kerja Kuat (Action Verbs)</h3>
-                            <p class="text-xs text-neutral-500 mt-0.5">Gunakan kata kerja aktif berikut pada poin pencapaian kerja.</p>
-                        </div>
-                        <button type="button" @click="showActionVerbsModal = false" class="text-neutral-400 hover:text-neutral-700 text-sm cursor-pointer">✕</button>
+        <x-cv-modal show="showActionVerbsModal" max-width="max-w-lg">
+            <div class="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-semibold text-neutral-900">Kata Kerja Kuat (Action Verbs)</h3>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Gunakan kata kerja aktif berikut pada poin pencapaian kerja.</p>
                     </div>
+                </div>
+                <button type="button" @click="showActionVerbsModal = false" aria-label="Tutup modal kata kerja"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
 
-                    <div class="space-y-3.5 text-xs">
-                        <div>
-                            <h4 class="font-medium text-neutral-600 uppercase tracking-wide text-[10px] mb-1.5">Teknis & Rekayasa</h4>
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Merancang (Designed)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Membangun (Built)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengembangkan (Developed)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengoptimalkan (Optimized)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengintegrasikan (Integrated)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengotomatisasi (Automated)</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 class="font-medium text-neutral-600 uppercase tracking-wide text-[10px] mb-1.5">Kepemimpinan & Manajemen</h4>
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Memimpin (Led)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengoordinasikan (Coordinated)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengarahkan (Directed)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mendelegasikan (Delegated)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Membimbing (Mentored)</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 class="font-medium text-neutral-600 uppercase tracking-wide text-[10px] mb-1.5">Hasil & Pertumbuhan</h4>
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Meningkatkan (Increased)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mengurangi (Reduced)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Memaksimalkan (Maximized)</span>
-                                <span class="px-2 py-1 rounded bg-neutral-100 text-neutral-800">Mencapai (Attained)</span>
-                            </div>
-                        </div>
+            <div class="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+                <div>
+                    <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Teknis &amp; Rekayasa</h4>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Merancang (Designed)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Membangun (Built)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengembangkan (Developed)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengoptimalkan (Optimized)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengintegrasikan (Integrated)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengotomatisasi (Automated)</span>
                     </div>
+                </div>
 
-                    <div class="pt-3 border-t border-neutral-100 flex justify-end">
-                        <button type="button" @click="showActionVerbsModal = false" class="px-3.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-xs rounded-md cursor-pointer">
-                            Tutup
-                        </button>
+                <div>
+                    <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Kepemimpinan &amp; Manajemen</h4>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Memimpin (Led)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengoordinasikan (Coordinated)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengarahkan (Directed)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mendelegasikan (Delegated)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Membimbing (Mentored)</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Hasil &amp; Pertumbuhan</h4>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Meningkatkan (Increased)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengurangi (Reduced)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Memaksimalkan (Maximized)</span>
+                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mencapai (Attained)</span>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:justify-between sm:px-6">
+                <span class="hidden text-[11px] text-neutral-400 sm:inline">Awali setiap poin dengan kata kerja aktif.</span>
+                <button type="button" @click="showActionVerbsModal = false"
+                        class="h-8 rounded-lg bg-neutral-900 px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </x-cv-modal>
 
         {{-- ================================================================= --}}
         {{-- MODAL: AUDIT KELAYAKAN ATS & CHECKLIST REKOMENDASI --}}
         {{-- ================================================================= --}}
-        <div x-show="showAtsAuditModal" x-cloak class="relative z-50 no-print">
-            <div class="fixed inset-0 bg-neutral-950/40 backdrop-blur-xs transition-opacity" @click="showAtsAuditModal = false"></div>
-            <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
-                <div class="w-full max-w-xl bg-white rounded-xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[85vh]" @click.away="showAtsAuditModal = false">
-                    
-                    {{-- Modal Header --}}
-                    <div class="p-5 border-b border-neutral-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm bg-neutral-100 text-neutral-900"
-                                 x-text="atsScore + '%'"></div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-sm font-semibold text-neutral-900">Audit Skor ATS</h3>
-                                    <span class="text-[11px] font-medium text-neutral-500" x-text="'(' + atsBadge.label + ')'"></span>
-                                </div>
-                                <p class="text-xs text-neutral-400 mt-0.5">Pemeriksaan struktur dokumen, kelengkapan kontak, dan kata kerja aktif.</p>
+        <x-cv-modal show="showAtsAuditModal" max-width="max-w-xl">
+            <div class="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50">
+                        <span class="text-sm font-bold leading-none text-neutral-900" x-text="atsScore"></span>
+                        <span class="mt-1 text-[8px] font-semibold uppercase tracking-wider text-neutral-400">Skor</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm font-semibold text-neutral-900">Audit Skor ATS</h3>
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                                <span class="h-1.5 w-1.5 rounded-full" :class="atsBadge.bg"></span>
+                                <span x-text="atsBadge.label"></span>
+                            </span>
+                        </div>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Pemeriksaan struktur dokumen, kelengkapan kontak, dan kata kerja aktif.</p>
+                    </div>
+                </div>
+                <button type="button" @click="showAtsAuditModal = false" aria-label="Tutup audit ATS"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="custom-scrollbar flex-1 space-y-3 overflow-y-auto px-5 py-5 sm:px-6">
+                <template x-for="(cat, cIdx) in atsAudit.categories" :key="cIdx">
+                    <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                        <div class="border-b border-neutral-100 bg-neutral-50/70 px-4 py-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="text-xs font-semibold text-neutral-800" x-text="cat.name"></span>
+                                <span class="font-mono text-[10px] font-medium text-neutral-500" x-text="cat.earned + ' / ' + cat.max + ' poin'"></span>
+                            </div>
+                            <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-neutral-200/80">
+                                <div class="h-full rounded-full transition-all duration-300"
+                                     :class="cat.pct >= 100 ? 'bg-emerald-500' : 'bg-neutral-900'"
+                                     :style="'width: ' + cat.pct + '%'"></div>
                             </div>
                         </div>
-                        <button type="button" @click="showAtsAuditModal = false" class="text-neutral-400 hover:text-neutral-700 text-sm cursor-pointer p-1">✕</button>
-                    </div>
 
-                    {{-- Modal Body --}}
-                    <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 text-xs">
-                        <template x-for="(cat, cIdx) in atsAudit.categories" :key="cIdx">
-                            <div class="p-3.5 bg-neutral-50 border border-neutral-200/80 rounded-lg space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-medium text-neutral-900 text-xs" x-text="cat.name"></span>
-                                    <span class="text-neutral-500 text-[11px]" x-text="cat.earned + ' / ' + cat.max + ' poin'"></span>
-                                </div>
-
-                                {{-- Category Progress Bar --}}
-                                <div class="w-full h-1 bg-neutral-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-neutral-900 rounded-full transition-all duration-300"
-                                         :style="'width: ' + cat.pct + '%'"></div>
-                                </div>
-
-                                {{-- Items --}}
-                                <div class="space-y-1.5 pt-1">
-                                    <template x-for="(item, iIdx) in cat.items" :key="iIdx">
-                                        <div class="flex items-start justify-between gap-3 p-2 bg-white rounded border border-neutral-200/60">
-                                            <div class="flex items-start gap-2">
-                                                <span class="text-[11px] mt-0.5" :class="item.passed ? 'text-emerald-600' : 'text-neutral-400'" x-text="item.passed ? '✓' : '—'"></span>
-                                                <div>
-                                                    <span class="font-medium text-neutral-800 block text-xs" x-text="item.title"></span>
-                                                    <span class="text-[11px] text-neutral-400" x-text="item.tip"></span>
-                                                </div>
-                                            </div>
-
-                                            <template x-if="!item.passed">
-                                                <button type="button" @click="jumpToSection(item.section)"
-                                                        class="shrink-0 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 underline cursor-pointer">
-                                                    Perbaiki
-                                                </button>
-                                            </template>
+                        <div class="divide-y divide-neutral-100">
+                            <template x-for="(item, iIdx) in cat.items" :key="iIdx">
+                                <div class="flex items-start justify-between gap-3 px-4 py-2.5">
+                                    <div class="flex min-w-0 items-start gap-2.5">
+                                        <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                                              :class="item.passed ? 'border-emerald-200 bg-emerald-50 text-emerald-600' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">
+                                            <svg x-show="item.passed" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            <svg x-show="!item.passed" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14" />
+                                            </svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <span class="block text-xs font-medium text-neutral-800" x-text="item.title"></span>
+                                            <span class="mt-0.5 block text-[11px] leading-relaxed text-neutral-400" x-text="item.tip"></span>
                                         </div>
+                                    </div>
+
+                                    <template x-if="!item.passed">
+                                        <button type="button" @click="jumpToSection(item.section)"
+                                                class="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                                            Perbaiki
+                                        </button>
                                     </template>
                                 </div>
-                            </div>
-                        </template>
+                            </template>
+                        </div>
                     </div>
-
-                    {{-- Modal Footer --}}
-                    <div class="p-4 bg-neutral-50 border-t border-neutral-100 flex items-center justify-between">
-                        <span class="text-[11px] text-neutral-400">Target skor minimal yang disarankan: <strong>80%+</strong>.</span>
-                        <button type="button" @click="showAtsAuditModal = false"
-                                class="px-3.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-xs rounded-md cursor-pointer">
-                            Selesai
-                        </button>
-                    </div>
-
-                </div>
+                </template>
             </div>
-        </div>
+
+            <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
+                <span class="text-[11px] text-neutral-400">Target skor minimal yang disarankan: <strong class="font-semibold text-neutral-600">80%+</strong>.</span>
+                <button type="button" @click="showAtsAuditModal = false"
+                        class="h-8 shrink-0 rounded-lg bg-neutral-900 px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 cursor-pointer">
+                    Selesai
+                </button>
+            </div>
+        </x-cv-modal>
 
         {{-- ================================================================= --}}
         {{-- MODAL: PANDUAN UNDUH PDF BERSIH STANDAR ATS --}}
         {{-- ================================================================= --}}
-        <div x-show="showPrintGuideModal" x-cloak class="relative z-50 no-print">
-            <div class="fixed inset-0 bg-neutral-950/40 backdrop-blur-xs transition-opacity" @click="showPrintGuideModal = false"></div>
-            <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
-                <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden flex flex-col" @click.away="showPrintGuideModal = false">
-                    
-                    {{-- Header --}}
-                    <div class="p-5 border-b border-neutral-100 flex items-start justify-between bg-gradient-to-r from-neutral-50 to-white">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-neutral-900 text-white flex items-center justify-center text-lg shadow-sm">
-                                📄
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-semibold text-neutral-900">Tips Unduh PDF Bersih Standar ATS</h3>
-                                <p class="text-xs text-neutral-500 mt-0.5">Hilangkan tanggal, jam, judul & link localhost secara permanen.</p>
-                            </div>
-                        </div>
-                        <button type="button" @click="showPrintGuideModal = false" class="text-neutral-400 hover:text-neutral-700 text-sm cursor-pointer p-1">✕</button>
+        <x-cv-modal show="showPrintGuideModal" max-width="max-w-lg">
+            <div class="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3h7l5 5v13H7V3zm7 0v5h5M9 13h6M9 17h6" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-semibold text-neutral-900">Tips Unduh PDF Bersih Standar ATS</h3>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Hilangkan tanggal, jam, judul &amp; link localhost secara permanen.</p>
                     </div>
+                </div>
+                <button type="button" @click="showPrintGuideModal = false" aria-label="Tutup panduan cetak"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
 
-                    {{-- Body --}}
-                    <div class="p-6 space-y-4 text-xs">
-                        <div class="bg-blue-50/80 border border-blue-200/80 rounded-xl p-4 text-blue-900 space-y-2.5">
-                            <div class="flex items-center gap-2 font-semibold text-xs text-blue-950">
-                                <span class="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold">1</span>
-                                <span>Saat dialog cetak browser terbuka:</span>
-                            </div>
-                            <div class="pl-7 space-y-2 text-xs text-neutral-700">
-                                <p>
-                                    Pilih tujuan: <strong class="text-neutral-900 font-semibold">Simpan sebagai PDF (Save as PDF)</strong>.
-                                </p>
-                                <p>
-                                    Buka menu <strong class="text-neutral-900 font-semibold">Setelan lainnya</strong> (<em>More settings</em>), lalu:
-                                </p>
-                                <div class="p-2.5 bg-white rounded-lg border border-blue-200 flex items-center gap-2.5 shadow-2xs">
-                                    <span class="w-4 h-4 rounded border-2 border-rose-500 flex items-center justify-center text-rose-500 font-bold text-[11px]">✕</span>
-                                    <span class="font-medium text-neutral-900">Hapus centang (Uncheck) pada opsi <u>"Header dan footer"</u></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-2.5 p-3 rounded-lg bg-neutral-50 border border-neutral-200/70 text-neutral-600">
-                            <span class="text-base shrink-0">💡</span>
-                            <p class="text-[11px] leading-relaxed">
-                                <strong>Penting:</strong> Google Chrome dan Edge akan <strong>mengingat setelan ini selamanya</strong>. Pada unduhan berikutnya, PDF Anda akan otomatis bersih tanpa tanggal, nama, atau link localhost!
-                            </p>
-                        </div>
-
-                        <div class="flex items-center gap-2 pt-1">
-                            <input type="checkbox" id="dontShowPrintGuideCheckbox"
-                                   :checked="dontShowPrintGuide"
-                                   @change="toggleDontShowPrintGuide()"
-                                   class="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900 cursor-pointer">
-                            <label for="dontShowPrintGuideCheckbox" class="text-xs text-neutral-600 select-none cursor-pointer">
-                                Jangan tampilkan tips ini lagi (Langsung buka dialog cetak)
-                            </label>
+            <div class="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+                <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                    <div class="flex items-center gap-2.5 border-b border-neutral-100 bg-neutral-50/70 px-4 py-3">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[10px] font-bold text-white">1</span>
+                        <span class="text-xs font-semibold text-neutral-800">Saat dialog cetak browser terbuka</span>
+                    </div>
+                    <div class="space-y-3 px-4 py-4 text-xs leading-relaxed text-neutral-600">
+                        <p>Pilih tujuan <strong class="font-semibold text-neutral-800">Simpan sebagai PDF (Save as PDF)</strong>.</p>
+                        <p>Buka menu <strong class="font-semibold text-neutral-800">Setelan lainnya (More settings)</strong>, lalu hilangkan centang opsi berikut:</p>
+                        <div class="flex items-start gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5">
+                            <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-rose-200 bg-white text-rose-500">
+                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </span>
+                            <span class="min-w-0">
+                                <strong class="block text-[11px] font-semibold text-neutral-800">Hapus centang pada opsi "Header dan footer"</strong>
+                                <span class="mt-0.5 block text-[11px] leading-relaxed text-neutral-500">Agar tanggal, URL, dan nomor halaman tidak ikut tercetak.</span>
+                            </span>
                         </div>
                     </div>
+                </div>
 
-                    {{-- Footer Actions --}}
-                    <div class="p-4 bg-neutral-50 border-t border-neutral-100 flex items-center justify-between">
-                        <button type="button" @click="showPrintGuideModal = false"
-                                class="px-3.5 py-2 text-xs font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 rounded-lg transition-colors cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="button" @click="showPrintGuideModal = false; printCv()"
-                                class="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white font-medium text-xs rounded-lg transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
-                            <span>Lanjutkan Cetak / Unduh PDF</span>
-                            <span>→</span>
-                        </button>
+                <div class="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3.5 py-3 text-[11px] leading-relaxed text-neutral-600">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p><strong class="font-semibold text-neutral-800">Penting:</strong> Google Chrome dan Edge akan <strong class="font-semibold text-neutral-800">mengingat setelan ini</strong>. Pada unduhan berikutnya, PDF Anda otomatis bersih tanpa tanggal, nama, atau link localhost.</p>
+                </div>
+
+                <label for="dontShowPrintGuideCheckbox" class="flex cursor-pointer items-start gap-2.5 rounded-lg px-0.5 py-0.5">
+                    <input type="checkbox" id="dontShowPrintGuideCheckbox"
+                           :checked="dontShowPrintGuide"
+                           @change="toggleDontShowPrintGuide()"
+                           class="mt-0.5 h-4 w-4 cursor-pointer rounded border-neutral-300 accent-neutral-900">
+                    <span class="text-[11px] leading-relaxed text-neutral-600">Jangan tampilkan tips ini lagi (langsung buka dialog cetak)</span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
+                <button type="button" @click="showPrintGuideModal = false"
+                        class="h-8 rounded-lg px-3 text-[11px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200/60 hover:text-neutral-900 cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" @click="showPrintGuideModal = false; printCv()"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2M6 14h12v7H6v-7z" />
+                    </svg>
+                    <span>Lanjutkan Cetak / Unduh PDF</span>
+                </button>
+            </div>
+        </x-cv-modal>
+
+        {{-- ================================================================= --}}
+        {{-- MODAL: KONFIRMASI AKSI CUSTOM --}}
+        {{-- ================================================================= --}}
+        <x-cv-modal show="confirmDialog.open" max-width="max-w-md" close="cancelConfirm()">
+            <div class="p-5 sm:p-6">
+                <div class="flex items-start gap-3.5">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                          :class="confirmDialog.tone === 'danger' ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-neutral-200 bg-neutral-50 text-neutral-700'">
+                        <svg x-show="confirmDialog.tone === 'danger'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3" />
+                        </svg>
+                        <svg x-show="confirmDialog.tone !== 'danger'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h3 class="text-sm font-semibold text-neutral-900" x-text="confirmDialog.title"></h3>
+                        <p class="mt-1.5 text-xs leading-relaxed text-neutral-500" x-text="confirmDialog.message"></p>
                     </div>
-
                 </div>
             </div>
+            <div class="flex items-center justify-end gap-2 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
+                <button type="button" @click="cancelConfirm()"
+                        class="h-8 rounded-lg border border-neutral-200 bg-white px-3 text-[11px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer"
+                        x-text="confirmDialog.cancelText"></button>
+                <button type="button" @click="acceptConfirm()"
+                        :class="confirmDialog.tone === 'danger' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-neutral-900 hover:bg-neutral-800'"
+                        class="h-8 rounded-lg px-3.5 text-[11px] font-semibold text-white shadow-xs transition-colors cursor-pointer"
+                        x-text="confirmDialog.confirmText"></button>
+            </div>
+        </x-cv-modal>
+
+        {{-- ================================================================= --}}
+        {{-- NOTIFIKASI TOAST --}}
+        {{-- ================================================================= --}}
+        <div class="no-print pointer-events-none fixed right-4 top-4 z-[80] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5" aria-live="polite">
+            <template x-for="toast in toasts" :key="toast.id">
+                <div x-transition.opacity.duration.150ms
+                     class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-neutral-950/10"
+                     :class="toast.tone === 'success' ? 'border-emerald-200/80' : (toast.tone === 'error' ? 'border-rose-200/80' : (toast.tone === 'warning' ? 'border-amber-200/80' : 'border-neutral-200'))">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                          :class="toast.tone === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-600' : (toast.tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-600' : (toast.tone === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-600' : 'border-neutral-200 bg-neutral-50 text-neutral-600'))">
+                        <svg x-show="toast.tone === 'success'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <svg x-show="toast.tone === 'error'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <svg x-show="toast.tone === 'warning'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 9v4m0 4h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+                        </svg>
+                        <svg x-show="toast.tone === 'info'" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11v5m0-8h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0 flex-1 pt-0.5">
+                        <p class="text-xs font-semibold text-neutral-900" x-text="toast.title"></p>
+                        <p class="mt-0.5 text-[11px] leading-relaxed text-neutral-500" x-text="toast.message"></p>
+                    </div>
+                    <button type="button" @click="dismissToast(toast.id)"
+                            class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-neutral-300 transition-colors hover:bg-neutral-100 hover:text-neutral-600 cursor-pointer"
+                            aria-label="Tutup notifikasi">
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </template>
         </div>
 
         {{-- ================================================================= --}}
         {{-- MOBILE STICKY BOTTOM SWITCH BAR --}}
         {{-- ================================================================= --}}
-        <div class="mobile-tab-bar no-print lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-neutral-200 px-4 py-2 flex items-center justify-between gap-3">
-            <div class="flex items-center p-1 bg-neutral-100 rounded-md flex-1">
+        <div class="mobile-tab-bar no-print lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-neutral-200/90 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] backdrop-blur-xs">
+            <div class="grid flex-1 grid-cols-2 gap-0.5 rounded-xl bg-neutral-100 p-1">
                 <button type="button" @click="mobileTab = 'form'"
-                        :class="mobileTab === 'form' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium'"
-                        class="flex-1 py-1.5 text-xs text-center rounded transition-all cursor-pointer">
+                        :aria-pressed="mobileTab === 'form'"
+                        :class="mobileTab === 'form' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium hover:text-neutral-700'"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] transition-all cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM8 9h8M8 13h8M8 17h5" />
+                    </svg>
                     Editor Form
                 </button>
                 <button type="button" @click="mobileTab = 'preview'"
-                        :class="mobileTab === 'preview' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium'"
-                        class="flex-1 py-1.5 text-xs text-center rounded transition-all cursor-pointer">
+                        :aria-pressed="mobileTab === 'preview'"
+                        :class="mobileTab === 'preview' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium hover:text-neutral-700'"
+                        class="inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] transition-all cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z" />
+                    </svg>
                     Pratinjau A4
                 </button>
             </div>
 
             <button type="button" @click="triggerDownloadPdf()"
-                    class="px-3 py-2 text-xs font-medium text-white bg-neutral-900 hover:bg-neutral-800 rounded-md cursor-pointer">
-                Cetak
+                    class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-3.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2M6 14h12v7H6v-7z" />
+                </svg>
+                <span>Cetak</span>
             </button>
         </div>
 
