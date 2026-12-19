@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Cv;
 
+use App\Actions\Cv\RefineCvTextAction;
 use App\Http\Controllers\Controller;
 use App\Models\Cv;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ final class ShowCvEditorController extends Controller
     /**
      * Menampilkan halaman editor pembuatan CV interaktif (100% Privacy-First & Client-Side).
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, RefineCvTextAction $refineAction): Response
     {
         $seededCv = null;
         $seedSlug = $request->query('seed');
@@ -50,6 +51,7 @@ final class ShowCvEditorController extends Controller
 
         $response = response()->view('cv-editor', [
             'seededCv' => $seededCv,
+            'cvAiEnabled' => $refineAction->isAvailable(),
         ]);
 
         if ($seededCv !== null) {

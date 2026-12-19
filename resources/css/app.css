@@ -17,6 +17,10 @@
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 /* Document Font Family Rules (Guaranteed Cascade across all child elements) */
 #cv-sheet.font-inter, #cv-sheet.font-inter *:not(.font-mono) { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important; }
 #cv-sheet.font-roboto, #cv-sheet.font-roboto *:not(.font-mono) { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; }
@@ -90,6 +94,68 @@
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+}
+
+/* Opening splash screen */
+#bikincv-intro {
+    animation: bikincv-intro-out 420ms cubic-bezier(0.4, 0, 0.2, 1) 1150ms forwards;
+}
+
+.bikincv-intro-grid {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 78%);
+}
+
+.bikincv-intro-content {
+    animation: bikincv-intro-content-in 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bikincv-intro-progress {
+    animation: bikincv-intro-progress 900ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+html.bikincv-intro-skip #bikincv-intro {
+    display: none !important;
+}
+
+@keyframes bikincv-intro-content-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes bikincv-intro-progress {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes bikincv-intro-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #bikincv-intro {
+        display: none !important;
+    }
 }
 
 /* ATS Print Styling: Multi-page & Single-page Responsive PDF Generation */

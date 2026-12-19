@@ -1,5 +1,6 @@
 ﻿import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
+import { createCvRefineState, cvRefineMethods } from './cv-refine.js';
 
 Alpine.plugin(collapse);
 
@@ -806,6 +807,8 @@ const ACCENT_COLOR_LABELS = {
 // Component Alpine: cvEditor (100% Privacy-First, Client-Side Only)
 window.cvEditor = function () {
     return {
+        ...createCvRefineState(window.__BIKINCV_AI_ENABLED__ === true),
+
         // State Dokumen
         cv: JSON.parse(JSON.stringify(DEFAULT_CV_DATA)),
         cvTitle: 'Resume Saya',
@@ -909,7 +912,7 @@ window.cvEditor = function () {
             }
         },
 
-        showToast(message, tone = 'success', title = '') {
+        showToast(message, tone = 'success', title = '', action = null) {
             const defaultTitles = {
                 success: 'Berhasil',
                 error: 'Terjadi kesalahan',
@@ -927,9 +930,18 @@ window.cvEditor = function () {
                 message,
                 tone,
                 title: title || defaultTitles[tone] || defaultTitles.info,
+                action,
             });
 
-            setTimeout(() => this.dismissToast(id), 4200);
+            setTimeout(() => this.dismissToast(id), action ? 12000 : 4200);
+        },
+
+        runToastAction(toast) {
+            const action = toast?.action;
+            this.dismissToast(toast?.id);
+            if (action && typeof action.handler === 'function') {
+                action.handler.call(this);
+            }
         },
 
         dismissToast(id) {
@@ -1180,6 +1192,10 @@ window.cvEditor = function () {
 
             // Initial overflow check
             setTimeout(() => this.checkPageOverflow(), 500);
+
+            if (this.cvAiEnabled) {
+                this.refreshRefineQuota();
+            }
         },
 
         // Autosave ke LocalStorage
@@ -2264,9 +2280,38 @@ window.cvEditor = function () {
                     this.mobileTab = previousTab;
                 }, 500);
             }, 60);
-        }
+        },
+
+        ...cvRefineMethods
     };
 };
+
+function initBikincvIntro() {
+    const intro = document.getElementById('bikincv-intro');
+
+    if (!intro) {
+        return;
+    }
+
+    const removeIntro = () => intro.remove();
+
+    if (document.documentElement.classList.contains('bikincv-intro-skip')
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        removeIntro();
+
+        return;
+    }
+
+    intro.addEventListener('animationend', (event) => {
+        if (event.target === intro && event.animationName === 'bikincv-intro-out') {
+            removeIntro();
+        }
+    });
+
+    window.setTimeout(removeIntro, 2200);
+}
+
+initBikincvIntro();
 
 window.Alpine = Alpine;
 Alpine.start();

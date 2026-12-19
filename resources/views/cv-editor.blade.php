@@ -1,5 +1,8 @@
 ﻿<x-layouts.app>
-    <script>window.__BIKINCV_SEED__ = @json($seededCv ?? null);</script>
+    <script>
+        window.__BIKINCV_SEED__ = @json($seededCv ?? null);
+        window.__BIKINCV_AI_ENABLED__ = @json((bool) ($cvAiEnabled ?? false));
+    </script>
     @php
         $styleTemplateGroups = [
             [
@@ -666,6 +669,27 @@
                                     <span>Gunakan formula: <em>Tahun + Keahlian + Metrik</em>.</span>
                                     <span x-text="(cv.personal.summary ? cv.personal.summary.length : 0) + ' karakter'"></span>
                                 </div>
+
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" @click="openLocalRefine('summary')"
+                                            :disabled="refine.loading || !cv.personal.summary || !cv.personal.summary.trim()"
+                                            class="inline-flex items-center gap-1.5 rounded-md border border-neutral-200/80 bg-white px-2 py-1.5 text-[10px] font-semibold text-neutral-600 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            title="Rapikan typo dan format dengan Hunspell lokal tanpa AI">
+                                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 12l2-2m0 0l7-7 7 7M7 12l2 2m8-8l5 5m-5-5l-5 5" />
+                                        </svg>
+                                        Rapikan
+                                    </button>
+                                    <button type="button" @click="openAiRefine('summary')"
+                                            :disabled="!cvAiEnabled || refine.loading || !cv.personal.summary || !cv.personal.summary.trim()"
+                                            class="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            :title="cvAiEnabled ? 'Koreksi kalimat ringkasan dengan AI dan tinjau setiap saran' : 'Koreksi AI belum dikonfigurasi'">
+                                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                        </svg>
+                                        Poles AI
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -707,7 +731,7 @@
 
                         <div x-show="activeSection === 'experience'" x-collapse>
                             <div class="p-4 space-y-3 bg-neutral-50/60">
-                                <div class="flex items-center justify-between">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
                                     <button type="button" @click="showActionVerbsModal = true"
                                             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-200/80 bg-white hover:bg-neutral-100 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer shadow-2xs">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -716,6 +740,21 @@
                                         Kamus Kata Kerja Aktif
                                         <span aria-hidden="true">→</span>
                                     </button>
+
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" @click="openLocalRefine('experience.section')"
+                                                :disabled="refine.loading || !(cv.experiences || []).some(exp => (exp.bullets || []).some(bullet => bullet && bullet.trim()))"
+                                                class="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-white px-2 py-1.5 text-[10px] font-semibold text-neutral-600 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                title="Rapikan typo semua poin pengalaman dengan Hunspell lokal tanpa AI">
+                                            Rapikan Typo
+                                        </button>
+                                        <button type="button" @click="openAiRefine('experience.section')"
+                                                :disabled="!cvAiEnabled || refine.loading || !(cv.experiences || []).some(exp => (exp.bullets || []).some(bullet => bullet && bullet.trim()))"
+                                                class="inline-flex items-center gap-1 rounded-md bg-neutral-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                :title="cvAiEnabled ? 'Koreksi semua poin pengalaman dengan AI' : 'Koreksi AI belum dikonfigurasi'">
+                                            Poles Bagian
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <x-sidebar-empty show="(cv.experiences || []).length === 0"
@@ -784,6 +823,14 @@
                                                     <span class="text-neutral-300 text-[10px]">•</span>
                                                     <input type="text" x-model="exp.bullets[bIdx]" placeholder="Pencapaian & dampak..."
                                                            class="flex-1 min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
+                                                    <button type="button" @click="openAiRefine('experience.bullet', { expIdx, bIdx })"
+                                                            :disabled="!cvAiEnabled || refine.loading || !bullet || !bullet.trim()"
+                                                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                            :title="cvAiEnabled ? 'Poles poin ini dengan AI' : 'Koreksi AI belum dikonfigurasi'">
+                                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                                        </svg>
+                                                    </button>
                                                     <button type="button" @click="removeBullet(expIdx, bIdx)" class="text-neutral-400 hover:text-rose-600 text-xs px-1 cursor-pointer">✕</button>
                                                 </div>
                                             </template>
@@ -1046,6 +1093,21 @@
 
                         <div x-show="activeSection === 'projects'" x-collapse>
                             <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    <button type="button" @click="openLocalRefine('projects.section')"
+                                            :disabled="refine.loading || !(cv.projects || []).some(project => project.description && project.description.trim())"
+                                            class="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-white px-2 py-1.5 text-[10px] font-semibold text-neutral-600 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            title="Rapikan typo semua deskripsi proyek dengan Hunspell lokal tanpa AI">
+                                        Rapikan Typo
+                                    </button>
+                                    <button type="button" @click="openAiRefine('projects.section')"
+                                            :disabled="!cvAiEnabled || refine.loading || !(cv.projects || []).some(project => project.description && project.description.trim())"
+                                            class="inline-flex items-center gap-1 rounded-md bg-neutral-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            :title="cvAiEnabled ? 'Koreksi semua deskripsi proyek dengan AI' : 'Koreksi AI belum dikonfigurasi'">
+                                        Poles Bagian
+                                    </button>
+                                </div>
+
                                 <x-sidebar-empty show="(cv.projects || []).length === 0"
                                                  title="Belum ada proyek."
                                                  description="Tambahkan proyek relevan untuk menunjukkan hasil kerja dan teknologi yang kamu kuasai." />
@@ -1086,7 +1148,19 @@
                                         </div>
 
                                         <div>
-                                            <label class="block text-[11px] font-medium text-neutral-600 mb-1">Deskripsi Singkat</label>
+                                            <div class="mb-1 flex items-center justify-between gap-2">
+                                                <label class="block text-[11px] font-medium text-neutral-600">Deskripsi Singkat</label>
+                                                <div class="flex items-center gap-1">
+                                                    <button type="button" @click="openLocalRefine('project.description', { projIdx })"
+                                                            :disabled="refine.loading || !proj.description || !proj.description.trim()"
+                                                            class="inline-flex items-center rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                                title="Rapikan typo dan format dengan Hunspell lokal tanpa AI">Rapikan</button>
+                                                    <button type="button" @click="openAiRefine('project.description', { projIdx })"
+                                                            :disabled="!cvAiEnabled || refine.loading || !proj.description || !proj.description.trim()"
+                                                            class="inline-flex items-center rounded bg-neutral-900 px-1.5 py-0.5 text-[9px] font-semibold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                            :title="cvAiEnabled ? 'Poles deskripsi proyek dengan AI' : 'Koreksi AI belum dikonfigurasi'">Poles AI</button>
+                                                </div>
+                                            </div>
                                             <textarea x-model="proj.description" rows="2" placeholder="Masalah yang diselesaikan & teknologi..." 
                                                       class="w-full text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 p-2.5 bg-white transition-colors"></textarea>
                                         </div>
@@ -1235,6 +1309,21 @@
 
                         <div x-show="activeSection === 'trainings'" x-collapse>
                             <div class="p-4 space-y-3 bg-neutral-50/60">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                    <button type="button" @click="openLocalRefine('trainings.section')"
+                                            :disabled="refine.loading || !(cv.trainings || []).some(training => training.description && training.description.trim())"
+                                            class="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-white px-2 py-1.5 text-[10px] font-semibold text-neutral-600 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            title="Rapikan typo semua deskripsi pelatihan dengan Hunspell lokal tanpa AI">
+                                        Rapikan Typo
+                                    </button>
+                                    <button type="button" @click="openAiRefine('trainings.section')"
+                                            :disabled="!cvAiEnabled || refine.loading || !(cv.trainings || []).some(training => training.description && training.description.trim())"
+                                            class="inline-flex items-center gap-1 rounded-md bg-neutral-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                            :title="cvAiEnabled ? 'Koreksi semua deskripsi pelatihan dengan AI' : 'Koreksi AI belum dikonfigurasi'">
+                                        Poles Bagian
+                                    </button>
+                                </div>
+
                                 <x-sidebar-empty show="(cv.trainings || []).length === 0"
                                                  title="Belum ada pelatihan."
                                                  description="Tambahkan pelatihan, seminar, atau bootcamp yang relevan dengan target posisimu." />
@@ -1295,7 +1384,19 @@
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="block text-[11px] font-medium text-neutral-600 mb-1">Deskripsi</label>
+                                                <div class="mb-1 flex items-center justify-between gap-2">
+                                                    <label class="block text-[11px] font-medium text-neutral-600">Deskripsi</label>
+                                                    <div class="flex items-center gap-1">
+                                                        <button type="button" @click="openLocalRefine('training.description', { trainIdx: tIdx })"
+                                                                :disabled="refine.loading || !train.description || !train.description.trim()"
+                                                                class="inline-flex items-center rounded border border-neutral-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                            title="Rapikan typo dan format dengan Hunspell lokal tanpa AI">Rapikan</button>
+                                                        <button type="button" @click="openAiRefine('training.description', { trainIdx: tIdx })"
+                                                                :disabled="!cvAiEnabled || refine.loading || !train.description || !train.description.trim()"
+                                                                class="inline-flex items-center rounded bg-neutral-900 px-1.5 py-0.5 text-[9px] font-semibold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                                :title="cvAiEnabled ? 'Poles deskripsi pelatihan dengan AI' : 'Koreksi AI belum dikonfigurasi'">Poles AI</button>
+                                                    </div>
+                                                </div>
                                                 <textarea x-model="train.description" rows="2" placeholder="Uraian materi pelatihan, proyek akhir, atau kompetensi yang diraih..."
                                                           class="w-full min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors"></textarea>
                                             </div>
@@ -1847,6 +1948,162 @@
         </x-cv-modal>
 
         {{-- ================================================================= --}}
+        {{-- MODAL: REVIEW SARAN KOREKSI LOKAL / AI (HYBRID) --}}
+        {{-- ================================================================= --}}
+        <x-cv-modal show="refine.open" max-width="max-w-3xl" close="closeRefineModal()">
+            <div class="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm font-semibold text-neutral-900" x-text="refine.scopeLabel || 'Review Koreksi'"></h3>
+                            <span class="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-600"
+                                  x-text="refine.mode === 'ai' ? 'Cloudflare Workers AI' : 'Lokal · Hunspell'"></span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] leading-relaxed text-neutral-500">Tinjau setiap perubahan sebelum diterapkan ke CV.</p>
+                    </div>
+                </div>
+                <button type="button" @click="closeRefineModal()" :disabled="refine.loading" aria-label="Tutup review koreksi"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                <div class="rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-2.5 text-[11px] leading-relaxed text-neutral-500">
+                    <template x-if="refine.mode === 'ai'">
+                        <span>Hanya field yang dipilih yang dikirim ke Cloudflare Workers AI untuk dikoreksi. BikinCV tidak menyimpan teks CV di server, dan saran tidak diterapkan tanpa persetujuanmu.</span>
+                    </template>
+                    <template x-if="refine.mode !== 'ai'">
+                        <span>Koreksi ejaan dikerjakan lokal di server BikinCV dengan Hunspell + aturan PHP, tanpa memanggil AI dan tanpa memakai kuota.</span>
+                    </template>
+                </div>
+
+                <div x-show="refine.loading" class="flex flex-col items-center justify-center gap-3 py-10 text-center">
+                    <svg class="h-6 w-6 animate-spin text-neutral-500" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <div>
+                        <p class="text-xs font-semibold text-neutral-900" x-text="refine.mode === 'ai' ? 'Menyiapkan saran koreksi AI...' : 'Merapikan typo dan format...'"></p>
+                        <p class="mt-1 text-[11px] text-neutral-500" x-text="refine.mode === 'ai' ? 'Teks terpilih sedang diproses. Jangan tutup jendela ini.' : 'Proses lokal berlangsung cepat tanpa kuota AI.'"></p>
+                    </div>
+                </div>
+
+                <div x-show="!refine.loading && refine.error" class="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[11px] leading-relaxed text-rose-700">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span x-text="refine.error"></span>
+                </div>
+
+                <div x-show="!refine.loading && !refine.error && refineTotalSuggestions() === 0" class="flex flex-col items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 px-5 py-9 text-center">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                    <p class="text-xs font-semibold text-neutral-800">Tidak ada perubahan</p>
+                    <p class="max-w-md text-[11px] leading-relaxed text-neutral-500" x-text="refine.statusMessage || 'Tidak ada perubahan yang disarankan untuk teks ini.'"></p>
+                </div>
+
+                <div x-show="!refine.loading && refineTotalSuggestions() > 0" class="space-y-4">
+                    <template x-for="target in refine.responseTargets" :key="target.key">
+                        <div x-show="refineTargetHasSuggestions(target)" class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="h-1.5 w-1.5 rounded-full bg-neutral-400"></span>
+                                <h4 class="text-[11px] font-semibold text-neutral-700" x-text="refineTargetLabel(target.key)"></h4>
+                            </div>
+
+                            <template x-for="(segment, segIdx) in target.segments" :key="target.key + ':' + (segment.id || ('fixed-' + segIdx))">
+                                <div x-show="segment.type === 'suggestion'" class="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-2xs">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                                                  :class="segment.source === 'hunspell' ? 'border-teal-200 bg-teal-50 text-teal-700' : (segment.source === 'local' ? 'border-sky-200 bg-sky-50 text-sky-700' : 'border-neutral-200 bg-neutral-50 text-neutral-700')"
+                                                  x-text="refineKindLabel(segment)"></span>
+                                            <span class="text-[10px] text-neutral-400"
+                                                  x-text="refineDecisionFor(segment.id) === 'accepted' ? 'Disetujui' : (refineDecisionFor(segment.id) === 'rejected' ? 'Ditolak' : 'Belum dipilih')"></span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" @click="setRefineDecision(segment.id, 'accepted')"
+                                                    :aria-pressed="refineDecisionFor(segment.id) === 'accepted'"
+                                                    class="inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-[10px] font-semibold transition-colors cursor-pointer"
+                                                    :class="refineDecisionFor(segment.id) === 'accepted' ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'">
+                                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Setuju
+                                            </button>
+                                            <button type="button" @click="setRefineDecision(segment.id, 'rejected')"
+                                                    :aria-pressed="refineDecisionFor(segment.id) === 'rejected'"
+                                                    class="inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-[10px] font-semibold transition-colors cursor-pointer"
+                                                    :class="refineDecisionFor(segment.id) === 'rejected' ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'">
+                                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                                Tolak
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-2.5 whitespace-pre-wrap rounded-lg border border-neutral-100 bg-neutral-50/70 px-3 py-2.5 text-xs leading-relaxed text-neutral-600">
+                                        <template x-for="(part, pIdx) in segment.diff" :key="pIdx">
+                                            <span x-text="part.text"
+                                                  :class="part.type === 'del' ? 'bg-rose-50 text-rose-700 line-through decoration-rose-300' : (part.type === 'ins' ? 'rounded bg-emerald-50 text-emerald-800 no-underline' : '')"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div x-show="!refine.loading" class="border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0 space-y-1">
+                        <p class="text-[10px] text-neutral-500"
+                           x-show="refineTotalSuggestions() > 0"
+                           x-text="refineAcceptedCount() + ' disetujui · ' + refinePendingCount() + ' menunggu · ' + refineRejectedCount() + ' ditolak'"></p>
+                        <p class="text-[10px] text-neutral-500"
+                           x-show="refine.mode === 'ai' && refine.quota"
+                           x-text="refine.quota ? ('Sisa kuota gratis: ' + refine.quota.remaining.chars + ' karakter · Reset ' + refine.quota.reset_label) : ''"></p>
+                        <p class="text-[10px] text-neutral-400" x-show="refine.mode !== 'ai'">Hunspell lokal · tidak memakai kuota AI.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" @click="acceptAllRefineSuggestions()"
+                                x-show="refineTotalSuggestions() > 0"
+                                class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[10px] font-semibold text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                            Setujui Semua
+                        </button>
+                        <button type="button" @click="rejectAllRefineSuggestions()"
+                                x-show="refineTotalSuggestions() > 0"
+                                class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[10px] font-semibold text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                            Tolak Semua
+                        </button>
+                        <button type="button" @click="closeRefineModal()"
+                                class="h-8 rounded-lg px-2.5 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200/60 hover:text-neutral-900 cursor-pointer">
+                            Tutup
+                        </button>
+                        <button type="button" @click="applyRefineChanges()"
+                                x-show="refineTotalSuggestions() > 0"
+                                :disabled="refineAcceptedCount() === 0"
+                                class="h-8 rounded-lg bg-neutral-900 px-3.5 text-[10px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer">
+                            Terapkan Perubahan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </x-cv-modal>
+
+        {{-- ================================================================= --}}
         {{-- MODAL: KONFIRMASI AKSI CUSTOM --}}
         {{-- ================================================================= --}}
         <x-cv-modal show="confirmDialog.open" max-width="max-w-md" close="cancelConfirm()">
@@ -1904,6 +2161,9 @@
                     <div class="min-w-0 flex-1 pt-0.5">
                         <p class="text-xs font-semibold text-neutral-900" x-text="toast.title"></p>
                         <p class="mt-0.5 text-[11px] leading-relaxed text-neutral-500" x-text="toast.message"></p>
+                        <button type="button" x-show="toast.action" @click="runToastAction(toast)"
+                                class="mt-1.5 inline-flex items-center rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer"
+                                x-text="toast.action ? toast.action.label : ''"></button>
                     </div>
                     <button type="button" @click="dismissToast(toast.id)"
                             class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-neutral-300 transition-colors hover:bg-neutral-100 hover:text-neutral-600 cursor-pointer"

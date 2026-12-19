@@ -44,6 +44,7 @@ Mayoritas pelamar kerja gugur pada tahap seleksi awal perusahaan karena format C
 | **Reaktivitas UI** | [Alpine.js](https://alpinejs.dev) | `^3.17.5` (`+ @alpinejs/collapse`) | Two-way data binding (`cvEditor()`), pengelolaan 9 seksi, autosave, dan kalkulasi ATS. |
 | **Asset Bundler** | [Vite](https://vitejs.dev) | `^8.0.0` (`laravel-vite-plugin ^3.1`) | Bundling CSS & JavaScript modern ke `public/build/`. |
 | **AI Translator** | [Google Gemini API](https://ai.google.dev) | Default `gemini-3-flash-preview` | Terjemahan batch CV Indonesia ➔ Inggris standar ATS (dengan fallback client-side). |
+| **AI Refiner** | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) | Default `@cf/zai-org/glm-4.7-flash` | Koreksi ejaan, tata bahasa, dan kejelasan kalimat CV dengan review hybrid dan kuota publik. |
 | **Database** | [SQLite](https://www.sqlite.org) / MySQL | Default SQLite | Menyimpan skema tabel `cvs` dan menjalankan data seeder demo (`DemoCvSeeder`, `MultiPageCvSeeder`). |
 | **Testing & Linting** | [PHPUnit](https://phpunit.de) & Pint | PHPUnit `^12.5.12`, Pint `^1.27` | Pengujian fitur otomatis ([CvTest.php](tests/Feature/CvTest.php)) dan format kode standar Laravel. |
 
@@ -55,6 +56,9 @@ Mayoritas pelamar kerja gugur pada tahap seleksi awal perusahaan karena format C
 | :--- | :--- | :--- | :--- |
 | `GET /` | `cv.editor` | `ShowCvEditorController` | Menampilkan halaman utama split-screen CV Editor. |
 | `POST /cv/translate-ai` | `cv.translate.ai` | `AiTranslateCvController` | Proxy terjemahan single-text atau batch CV ke Google Gemini API (`throttle:30,1`). |
+| `POST /cv/normalize-text` | `cv.normalize-text` | `NormalizeCvTextController` | Normalisasi typo/format lokal dengan aturan PHP + Hunspell CLI, tanpa AI dan tanpa kuota. |
+| `POST /cv/refine-ai` | `cv.refine-ai` | `RefineCvTextController` | Koreksi kalimat/paragraf via Cloudflare Workers AI dengan saran yang dapat ditinjau. |
+| `GET /cv/refine-ai/quota` | `cv.refine-ai.quota` | `ShowCvRefineQuotaController` | Menampilkan sisa kuota gratis pengguna dan status ketersediaan fitur. |
 | `GET /login`, `/register`, `/dashboard`, `/cv/save` | — | `Route::redirect(..., '/')` | Rute warisan dialihkan langsung ke editor utama (*Privacy-First*). |
 
 ---
@@ -100,11 +104,21 @@ Formulir input di panel kiri menggunakan akordion bernomor dengan tombol urutan 
 - **`↩️ Balik ke ID`**: Sebelum menerjemahkan, aplikasi menyimpan snapshot cadangan di `LocalStorage` (`bikincv_id_backup`) sehingga pengguna bisa membatalkan terjemahan dan kembali ke versi Bahasa Indonesia kapan saja.
 - **Fallback Otomatis**: Jika `GEMINI_API_KEY` belum diisi atau API gagal/limit, sistem otomatis memakai fallback translator client-side.
 
-### 4. Audit Skor ATS Real-Time
+### 4. Koreksi Typo Lokal & Poles AI dengan Review Hybrid
+- **Rapikan Typo (Lokal · PHP + Hunspell)**: Memperbaiki typo terkurasi, spasi, tanda baca ganda, dan kapitalisasi awal kalimat, lalu memeriksa kata yang tidak dikenal dengan **Hunspell CLI** + kamus Indonesia `id_ID` melalui `POST /cv/normalize-text`. Tanpa memanggil AI dan tanpa memotong kuota. Contoh: `memimpn → memimpin`, `hola → halo`. Jika Hunspell tidak terpasang atau gagal, otomatis fallback ke aturan PHP lokal.
+- **Poles AI (Cloudflare Workers AI)**: Mengoreksi ringkasan, poin pengalaman, deskripsi proyek, dan deskripsi pelatihan melalui `POST /cv/refine-ai`. Default provider/model adalah Cloudflare Workers AI `@cf/zai-org/glm-4.7-flash` (dapat diganti lewat env).
+- **Deteksi Lokal Konservatif**: Hunspell hanya memeriksa kata minimal 4 huruf di luar peta typo terkurasi; token angka/email/URL/telepon, singkatan ALL CAPS, kata mixed-case (`JavaScript`), nama yang diawali huruf kapital di tengah kalimat, dan `preserve_words` dilewati. Satu saran pertama yang mempertahankan huruf awal dipilih, lalu tetap masuk modal review untuk disetujui/ditolak.
+- **Hybrid Review**: Typo lokal tampil per kata/frasa, sedangkan saran AI tampil per kalimat/bullet/paragraf dengan diff tingkat kata. Semua saran berstatus belum dipilih sampai pengguna menekan **Setuju**/**Tolak** atau **Setujui Semua**/**Tolak Semua**, lalu **Terapkan Perubahan**.
+- **Aman dari Timpaan**: Sebelum diterapkan, teks target dicek ulang terhadap snapshot; jika sudah berubah, penerapan diblokir. Setelah diterapkan, toast menyediakan aksi **Urungkan** satu langkah.
+- **Kuota Gratis Default**: 6.000 karakter, 30 field, dan 6 operasi per IP per hari; 3 operasi per menit; budget global 400.000 karakter per hari; reset pukul 00.00 UTC (07.00 WIB). Semua batas dapat diubah melalui env/`config/cv_ai.php` tanpa migration tambahan (memakai cache/lock yang sudah ada).
+- **Privasi & Keamanan**: Hanya field terpilih yang dikirim ke Cloudflare; data kontak/identitas tidak ikut dikirim. Teks CV, prompt, respons mentah, dan API key tidak ditulis ke log. IP kuota disimpan sebagai HMAC-SHA256, route baru tetap dilindungi CSRF, dan kegagalan provider mengembalikan kuota per-IP (budget global tetap dihitung konservatif).
+- **Disclosure Provider**: Modal AI menjelaskan bahwa field terpilih diproses Cloudflare Workers AI. Model GLM-4.7-Flash berstatus *Zero data retention* di Cloudflare; fitur Auto EN memakai Gemini dengan ketentuan privasi terpisah.
+
+### 5. Audit Skor ATS Real-Time
 - Evaluasi langsung skor kelayakan dokumen (`0–100%`) dari 5 kategori: Data Diri & Kontak (25 poin), Ringkasan Profil (15 poin), Pengalaman Kerja & Aksi (30 poin), Pendidikan (15 poin), dan Keahlian (15 poin).
 - Dilengkapi tombol **"Perbaiki"** pada modal audit untuk melompat langsung ke seksi formulir yang masih kurang.
 
-### 5. Portabilitas, Autosave & 3 Preset Demo
+### 6. Portabilitas, Autosave & 3 Preset Demo
 - **Autosave `LocalStorage`**: Menyimpan draf aktif (`bikincv_draft`), cadangan Bahasa Indonesia (`bikincv_id_backup`), dan preferensi tips cetak PDF (`bikincv_hide_print_tips`) secara otomatis di browser.
 - **Ekspor & Impor JSON**: Unduh seluruh isi CV sebagai file `.json` cadangan offline dan muat kembali kapan saja.
 - **3 Preset Data Demo**:
@@ -166,6 +180,32 @@ GEMINI_API_KEY=isi_api_key_gemini_anda
 GEMINI_MODEL=gemini-3-flash-preview
 ```
 
+#### Konfigurasi Opsional Koreksi AI (`.env`)
+Fitur **Poles AI** aktif jika `AI_REFINE_ENABLED=true` dan kredensial Cloudflare tersedia. Jika belum diisi, tombol AI otomatis dinonaktifkan dan endpoint mengembalikan `503` tanpa memanggil provider; koreksi lokal tetap berfungsi.
+```dotenv
+AI_REFINE_ENABLED=true
+AI_REFINE_PROVIDER=cloudflare
+CLOUDFLARE_ACCOUNT_ID=isi_account_id_cloudflare_anda
+CLOUDFLARE_AI_API_TOKEN=isi_api_token_cloudflare_anda
+CLOUDFLARE_REFINE_MODEL=@cf/zai-org/glm-4.7-flash
+```
+Batas kuota dapat disesuaikan lewat `AI_REFINE_DAILY_CHARS_PER_IP`, `AI_REFINE_DAILY_FIELDS_PER_IP`, `AI_REFINE_DAILY_REQUESTS_PER_IP`, `AI_REFINE_MINUTE_REQUESTS_PER_IP`, `AI_REFINE_GLOBAL_DAILY_CHARS`, `AI_REFINE_MAX_FIELD_CHARS`, `AI_REFINE_MAX_CHARS_PER_OPERATION`, serta konfigurasi batch/timeout di `config/cv_ai.php`. Baris lengkap tersedia di `.env.example`.
+
+#### Konfigurasi Local Hunspell untuk Rapikan
+Tombol **Rapikan** memakai normalizer PHP + Hunspell CLI dan tidak memerlukan akun/API AI. Default path di `config/cv_spellcheck.php`:
+- Binary: `storage/app/hunspell/bin/hunspell.exe` (Windows) atau `hunspell` (Linux/macOS)
+- Kamus: prefix `storage/app/hunspell/dict/id_ID` dengan file `id_ID.aff` + `id_ID.dic`
+
+Path dapat dioverride lewat `.env`:
+```dotenv
+CV_SPELLCHECK_ENABLED=true
+HUNSPELL_BINARY=
+HUNSPELL_DICTIONARY=
+HUNSPELL_TIMEOUT_SECONDS=5
+HUNSPELL_MAX_WORDS=1000
+```
+Di Linux/Ubuntu, misalnya: `sudo apt install hunspell hunspell-id`, lalu set `HUNSPELL_BINARY=/usr/bin/hunspell` dan `HUNSPELL_DICTIONARY=/usr/share/hunspell/id_ID`. Di Windows, letakkan `hunspell.exe` beserta DLL runtime MinGW/UCRT dan kamus `id_ID.aff`/`id_ID.dic` di folder default atau path env. Runtime Hunspell berlisensi MPL/LGPL/GPL dan kamus Indonesia memiliki lisensi tersendiri; sertakan file lisensi saat mendistribusikan deployment. File runtime di `storage/app/hunspell/` tidak di-commit dan harus disiapkan di server. Jika binary/kamus tidak tersedia atau proses gagal, endpoint tetap mengembalikan saran dari peta typo + aturan format PHP.
+
 #### Database & Seeder (SQLite Default)
 ```powershell
 # Buat file SQLite jika belum ada (Windows PowerShell)
@@ -192,8 +232,11 @@ Aplikasi dapat diakses di **[http://localhost:8000](http://localhost:8000)**.
 ## 🧪 Pengujian Otomatis & Standar Kode
 
 ```bash
-# Menjalankan seluruh test suite (9 tests pada tests/Feature/CvTest.php)
+# Menjalankan seluruh test suite (PHPUnit)
 php artisan test --compact
+
+# Memverifikasi sintaks JavaScript
+node --check resources/js/app.js; node --check resources/js/cv-refine.js
 
 # Memformat kode PHP menggunakan Laravel Pint
 vendor\bin\pint --dirty --format agent
@@ -206,7 +249,7 @@ vendor\bin\pint --dirty --format agent
 ```text
 BikinCV/
 ├── app/
-│   ├── Actions/Cv/                   # Action warisan (SaveCvAction, DuplicateCvAction, DeleteCvAction)
+│   ├── Actions/Cv/                   # Action CV termasuk NormalizeCvTextAction, RefineCvTextAction, provider AI, & Spellcheck Hunspell
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── Auth/                 # Controller auth warisan (rute saat ini di-redirect ke /)
@@ -217,7 +260,10 @@ BikinCV/
 │   │   └── Requests/                 # Form Requests
 │   └── Models/                       # Eloquent Model (Cv, User)
 ├── config/
-│   └── services.php                  # Konfigurasi third-party termasuk Google Gemini ('gemini')
+│   ├── cv_ai.php                      # Flag, model, batas kuota, batch, dan timeout koreksi AI
+│   ├── cv_spellcheck.php              # Path binary/kamus Hunspell, timeout, & batas kata lokal
+│   ├── cv_typo_map.php                # Peta typo terkurasi & kata yang dipertahankan
+│   └── services.php                   # Konfigurasi third-party termasuk Gemini ('gemini') dan Cloudflare ('cloudflare')
 ├── database/
 │   ├── migrations/                   # Skema tabel database (users, cache, jobs, cvs)
 │   └── seeders/                      # DatabaseSeeder, DemoCvSeeder, MultiPageCvSeeder
@@ -226,7 +272,8 @@ BikinCV/
 │   ├── css/
 │   │   └── app.css                   # Konfigurasi Tailwind v4, font rules, & stylesheet @media print A4
 │   ├── js/
-│   │   └── app.js                    # Store Alpine.js cvEditor(), 3 preset demo, I18N, translasi, multi-page shim, & audit ATS
+│   │   ├── app.js                    # Store Alpine.js cvEditor(), 3 preset demo, I18N, translasi, multi-page shim, & audit ATS
+│   │   └── cv-refine.js              # State/method koreksi hybrid, diff kata, stale-check, kuota, & undo
 │   └── views/
 │       ├── components/
 │       │   └── cv-templates/         # 12 Template CV ATS
@@ -248,8 +295,8 @@ BikinCV/
 ├── routes/
 │   └── web.php                       # Definisi rute web
 └── tests/
-    └── Feature/
-        └── CvTest.php                # Automated Feature Tests (9 tests)
+    ├── Feature/                      # CvTest, CvRefineTest, CvNormalizeTextTest, ShowCvEditorSeedTest
+    └── Unit/                         # CvTextNormalizerTest, CvTextSegmenterTest, HunspellSuggestionParserTest
 ```
 
 ---
