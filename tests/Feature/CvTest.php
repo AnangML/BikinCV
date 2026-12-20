@@ -677,5 +677,18 @@ final class CvTest extends TestCase
         $this->assertStringContainsString('Alat AI &amp; Bahasa', $content);
         $this->assertStringContainsString('showShortcutsPopover', $content);
         $this->assertStringContainsString('Pintasan Keyboard', $content);
+        $this->assertStringContainsString('@click.stop="if (showStylePanel && stylePanelTab === \'template\')', $content);
+        $this->assertStringContainsString('startSidebarResize($event)', $content);
+        $this->assertStringContainsString('resetSidebarWidth()', $content);
+        $this->assertStringContainsString('templateFilter', $content);
+        $this->assertStringContainsString('Unggulan Foto', $content);
+        $this->assertStringContainsString('cv-page-break-bar', $content);
+        $this->assertStringContainsString('toast-progress-bar', $content);
+        $this->assertStringContainsString('Bulat', $content);
+        $this->assertStringContainsString('Tumpul', $content);
+        $this->assertStringContainsString('Kotak', $content);
+        $this->assertStringContainsString('bikincv-intro-doc', $content);
+        $this->assertStringContainsString('bikincv-intro-scan', $content);
+        $this->assertStringContainsString('bikincv-intro-badge', $content);
     }
 }

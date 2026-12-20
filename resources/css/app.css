@@ -132,6 +132,45 @@
         0 36px 80px -24px rgba(0, 0, 0, 0.5);
 }
 
+.preview-canvas-studio-dark .cv-page-break-bar {
+    background-color: #18181b;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.preview-canvas-studio-dark .cv-page-break-pill {
+    background-color: #27272a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #d4d4d8;
+}
+
+@media (min-width: 1024px) {
+    .cv-sidebar {
+        width: var(--cv-sidebar-w, 380px);
+    }
+}
+
+@media (min-width: 1280px) {
+    .cv-sidebar {
+        width: var(--cv-sidebar-w, 420px);
+    }
+}
+
+@keyframes bikincv-toast-countdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.toast-progress-bar {
+    transform-origin: left center;
+    animation-name: bikincv-toast-countdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
 .a4-sheet-paper {
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.05),
@@ -144,14 +183,56 @@
     #cv-sheet .cv-section-slot[data-cv-section],
     #cv-sheet header {
         position: relative;
-        border-radius: 6px;
-        transition: outline-color 140ms ease, background-color 140ms ease;
+        border-radius: 10px;
     }
 
-    #cv-sheet .cv-section-slot[data-cv-section]:hover,
-    #cv-sheet header:hover {
-        outline: 1.5px dashed rgba(24, 24, 27, 0.22);
-        outline-offset: 4px;
+    #cv-sheet .cv-section-slot[data-cv-section]:has(> section, > div)::before {
+        content: '';
+        position: absolute;
+        inset: -8px -14px;
+        border-radius: 10px;
+        border: 1.5px dashed transparent;
+        background-color: transparent;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 280ms ease, border-color 280ms ease, background-color 280ms ease;
+        z-index: 1;
+    }
+
+    #cv-sheet [data-template-id="dual"] .cv-section-slot[data-cv-section]:has(> section, > div)::before {
+        inset: -6px -10px;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:has(> section, > div)[data-active-section="true"]::before {
+        opacity: 1;
+        border: 1.5px dashed rgba(24, 24, 27, 0.28);
+        background-color: transparent;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:has(> section, > div):not([data-hover-muted="true"]):hover {
+        cursor: pointer;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:has(> section, > div):not([data-hover-muted="true"]):hover::before {
+        opacity: 1;
+        border: 1.5px dashed rgba(24, 24, 27, 0.28);
+        background-color: transparent;
+    }
+
+    #cv-sheet header {
+        outline: 1.5px dashed transparent;
+        outline-offset: 10px;
+        transition: outline-color 280ms ease;
+    }
+
+    #cv-sheet header[data-active-section="true"] {
+        outline: 1.5px dashed rgba(24, 24, 27, 0.28);
+        outline-offset: 10px;
+    }
+
+    #cv-sheet header:not([data-hover-muted="true"]):hover {
+        outline: 1.5px dashed rgba(24, 24, 27, 0.3);
+        outline-offset: 10px;
         cursor: pointer;
     }
 
@@ -159,8 +240,8 @@
     #cv-sheet header::after {
         content: attr(data-edit-label);
         position: absolute;
-        top: -12px;
-        right: 0;
+        top: -17px;
+        right: -8px;
         padding: 2px 7px;
         border-radius: 9999px;
         background-color: #18181b;
@@ -172,10 +253,16 @@
         line-height: 1.4;
         white-space: nowrap;
         opacity: 0;
+        visibility: hidden;
         transform: translateY(2px);
-        transition: opacity 140ms ease, transform 140ms ease;
+        transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
         pointer-events: none;
         z-index: 15;
+    }
+
+    #cv-sheet header::after {
+        top: -20px;
+        right: 0;
     }
 
     #cv-sheet .cv-section-slot[data-cv-section]:not([data-edit-label])::after,
@@ -183,16 +270,11 @@
         display: none;
     }
 
-    #cv-sheet .cv-section-slot[data-cv-section]:hover::after,
-    #cv-sheet header:hover::after {
+    #cv-sheet .cv-section-slot[data-cv-section]:not([data-hover-muted="true"]):hover::after,
+    #cv-sheet header:not([data-hover-muted="true"]):hover::after {
         opacity: 1;
+        visibility: visible;
         transform: translateY(0);
-    }
-
-    #cv-sheet .cv-section-slot[data-active-section="true"],
-    #cv-sheet header[data-active-section="true"] {
-        box-shadow: -3px 0 0 0 rgba(24, 24, 27, 0.28);
-        background-color: rgba(24, 24, 27, 0.015);
     }
 }
 
@@ -220,7 +302,11 @@
 
 /* Opening splash screen */
 #bikincv-intro {
-    animation: bikincv-intro-out 300ms cubic-bezier(0.4, 0, 0.2, 1) 520ms forwards;
+    animation: bikincv-intro-out 420ms cubic-bezier(0.4, 0, 0.2, 1) 2500ms forwards;
+}
+
+#bikincv-intro.bikincv-intro-leaving {
+    animation: bikincv-intro-out 180ms ease-out forwards !important;
 }
 
 .bikincv-intro-grid {
@@ -230,18 +316,167 @@
     background-size: 56px 56px;
     -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 78%);
     mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 78%);
+    animation: bikincv-grid-drift 14s linear infinite;
 }
 
-.bikincv-intro-content {
-    animation: bikincv-intro-content-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.bikincv-intro-orb-1 {
+    animation: bikincv-orb-float-1 6s ease-in-out infinite alternate;
+}
+
+.bikincv-intro-orb-2 {
+    animation: bikincv-orb-float-2 7s ease-in-out infinite alternate;
+}
+
+.bikincv-intro-orb-3 {
+    animation: bikincv-orb-pulse 4s ease-in-out infinite alternate;
+}
+
+.bikincv-intro-doc {
+    animation: bikincv-doc-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bikincv-doc-line {
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    animation: bikincv-doc-line-in 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 200ms) forwards;
+}
+
+.bikincv-doc-pill {
+    transform: scale(0.6);
+    opacity: 0;
+    animation: bikincv-doc-pill-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 200ms) forwards;
+}
+
+.bikincv-intro-scan {
+    opacity: 0;
+    transform: translateY(-20px);
+    animation: bikincv-scan-sweep 950ms cubic-bezier(0.45, 0, 0.55, 1) 950ms forwards;
+}
+
+.bikincv-intro-badge {
+    transform: scale(0);
+    opacity: 0;
+    animation: bikincv-badge-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 1780ms forwards;
+}
+
+.bikincv-intro-brand {
+    animation: bikincv-intro-content-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+.bikincv-intro-text {
+    animation: bikincv-intro-content-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
 }
 
 .bikincv-intro-progress {
-    animation: bikincv-intro-progress 460ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    animation: bikincv-intro-progress 2280ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
 }
 
 html.bikincv-intro-skip #bikincv-intro {
     display: none !important;
+}
+
+@keyframes bikincv-grid-drift {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(56px, 56px, 0);
+    }
+}
+
+@keyframes bikincv-orb-float-1 {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(28px, 22px, 0) scale(1.08);
+    }
+}
+
+@keyframes bikincv-orb-float-2 {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(-24px, -20px, 0) scale(1.06);
+    }
+}
+
+@keyframes bikincv-orb-pulse {
+    from {
+        opacity: 0.55;
+        transform: translate(-50%, -50%) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+}
+
+@keyframes bikincv-doc-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes bikincv-doc-line-in {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes bikincv-doc-pill-in {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes bikincv-scan-sweep {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    18% {
+        opacity: 1;
+    }
+    82% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(118px);
+    }
+}
+
+@keyframes bikincv-badge-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.14);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 @keyframes bikincv-intro-content-in {

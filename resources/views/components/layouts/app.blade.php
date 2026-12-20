@@ -35,28 +35,69 @@
 <body class="h-full font-sans antialiased text-neutral-800 bg-neutral-100 selection:bg-neutral-900 selection:text-white">
     <div id="bikincv-intro" class="no-print fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden bg-neutral-950 text-white" role="status" aria-live="polite" aria-label="Memuat BikinCV" title="Klik untuk langsung masuk">
         <div class="bikincv-intro-grid pointer-events-none absolute inset-0"></div>
-        <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-300/10 blur-3xl"></div>
+        <div class="bikincv-intro-orb-1 pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"></div>
+        <div class="bikincv-intro-orb-2 pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="bikincv-intro-orb-3 pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-300/12 blur-3xl"></div>
 
-        <div class="bikincv-intro-content relative flex flex-col items-center px-6 text-center">
-            <div class="mb-5 flex items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-neutral-950 shadow-[0_12px_40px_-12px_rgba(255,255,255,0.55)]">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <div class="relative flex flex-col items-center px-6 text-center">
+            {{-- Animated Mini A4 CV Card with Live ATS Scan --}}
+            <div class="bikincv-intro-doc-stage relative mb-7">
+                <div class="bikincv-intro-doc relative h-[118px] w-[90px] overflow-hidden rounded-xl border border-white/15 bg-white/[0.06] p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md">
+                    {{-- Header skeleton --}}
+                    <div class="flex items-center gap-2 pb-2.5 border-b border-white/10">
+                        <span class="bikincv-doc-pill h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-200 to-indigo-300" style="--delay: 220ms;"></span>
+                        <div class="flex-1 space-y-1.5">
+                            <span class="bikincv-doc-line block h-1.5 w-full rounded-full bg-white/85" style="--delay: 300ms;"></span>
+                            <span class="bikincv-doc-line block h-1 w-2/3 rounded-full bg-white/35" style="--delay: 380ms;"></span>
+                        </div>
+                    </div>
+
+                    {{-- Summary skeleton --}}
+                    <div class="mt-2.5 space-y-1.5">
+                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/35" style="--delay: 470ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-4/5 rounded-full bg-white/25" style="--delay: 550ms;"></span>
+                    </div>
+
+                    {{-- Experience skeleton --}}
+                    <div class="mt-3 space-y-1.5">
+                        <span class="bikincv-doc-line block h-1 w-1/3 rounded-full bg-sky-300/70" style="--delay: 640ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/40" style="--delay: 730ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-11/12 rounded-full bg-white/25" style="--delay: 810ms;"></span>
+                    </div>
+
+                    {{-- Skills pills --}}
+                    <div class="mt-3 flex items-center gap-1">
+                        <span class="bikincv-doc-pill h-2 w-5 rounded-full bg-white/25" style="--delay: 900ms;"></span>
+                        <span class="bikincv-doc-pill h-2 w-6 rounded-full bg-indigo-300/40" style="--delay: 970ms;"></span>
+                        <span class="bikincv-doc-pill h-2 w-4 rounded-full bg-emerald-300/35" style="--delay: 1040ms;"></span>
+                    </div>
+
+                    {{-- Sweeping ATS Scan Beam --}}
+                    <div class="bikincv-intro-scan pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-emerald-300/0 via-emerald-300/20 to-emerald-300/0">
+                        <div class="h-px w-full bg-gradient-to-r from-transparent via-emerald-300/90 to-transparent shadow-[0_0_12px_rgba(110,231,183,0.9)]"></div>
+                    </div>
+                </div>
+
+                {{-- Popping ATS Verified Badge --}}
+                <span class="bikincv-intro-badge absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-neutral-950 bg-emerald-400 text-neutral-950 shadow-[0_0_24px_rgba(52,211,153,0.65)]">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 </span>
+            </div>
+
+            <div class="bikincv-intro-brand mb-2 flex items-center gap-2.5">
                 <span class="text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">Bikin<span class="font-light text-white/45">CV</span></span>
             </div>
 
-            <p class="mb-2 text-[10px] font-semibold uppercase tracking-[0.32em] text-white/40">ATS-Friendly CV Builder</p>
-            <p class="text-xs text-white/55 sm:text-sm">Menyiapkan ruang kerja CV Anda...</p>
+            <p class="bikincv-intro-text mb-1.5 text-[10px] font-semibold uppercase tracking-[0.32em] text-white/45">ATS-Friendly CV Builder</p>
+            <p class="bikincv-intro-text text-xs text-white/60 sm:text-sm">Menyiapkan 12 template &amp; ruang kerja ATS...</p>
 
-            <div class="mt-7 h-1 w-44 overflow-hidden rounded-full bg-white/10 sm:w-52">
-                <div class="bikincv-intro-progress h-full w-full origin-left rounded-full bg-linear-to-r from-white via-sky-200 to-indigo-300"></div>
+            <div class="relative mt-7 h-1 w-48 overflow-hidden rounded-full bg-white/10 sm:w-56">
+                <div class="bikincv-intro-progress relative h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-400 via-sky-300 to-emerald-300 shadow-[0_0_14px_rgba(125,211,252,0.75)]"></div>
             </div>
 
-            <p class="mt-4 text-[10px] tracking-wide text-white/35">Privasi aman · Data tersimpan di browser</p>
+            <p class="bikincv-intro-text mt-4 text-[10px] tracking-wide text-white/35">Privasi aman · Data tersimpan di browser · Klik untuk lewati</p>
         </div>
     </div>
 

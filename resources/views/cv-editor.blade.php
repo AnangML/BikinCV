@@ -6,25 +6,27 @@
     @php
         $styleTemplateGroups = [
             [
+                'key' => 'ats',
                 'label' => 'Klasik & Korporat (1 Kolom · Foto Opsional)',
                 'items' => [
-                    ['id' => 'classic', 'label' => 'The Classic Executive'],
-                    ['id' => 'modern', 'label' => 'Modern Minimalist'],
-                    ['id' => 'tech', 'label' => 'Tech & Engineering'],
-                    ['id' => 'compact', 'label' => 'Compact One-Pager'],
-                    ['id' => 'academic', 'label' => 'Academic & Ivy League'],
-                    ['id' => 'nordic', 'label' => 'The Nordic Clean'],
-                    ['id' => 'finance', 'label' => 'Finance & Wall Street'],
-                    ['id' => 'corporate', 'label' => 'Corporate Enterprise'],
+                    ['id' => 'classic', 'label' => 'The Classic Executive', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => '1 Kolom'],
+                    ['id' => 'modern', 'label' => 'Modern Minimalist', 'groupKey' => 'ats', 'photoFeatured' => true, 'badge' => '1 Kolom · Foto'],
+                    ['id' => 'tech', 'label' => 'Tech & Engineering', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => '1 Kolom'],
+                    ['id' => 'compact', 'label' => 'Compact One-Pager', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => 'Padat'],
+                    ['id' => 'academic', 'label' => 'Academic & Ivy League', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => 'Akademik'],
+                    ['id' => 'nordic', 'label' => 'The Nordic Clean', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => 'Minimalis'],
+                    ['id' => 'finance', 'label' => 'Finance & Wall Street', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => '1 Kolom'],
+                    ['id' => 'corporate', 'label' => 'Corporate Enterprise', 'groupKey' => 'ats', 'photoFeatured' => false, 'badge' => 'Korporat'],
                 ],
             ],
             [
+                'key' => 'modern',
                 'label' => 'Modern, 2 Kolom & Kreatif (Foto Opsional)',
                 'items' => [
-                    ['id' => 'dual', 'label' => 'The Modern Two-Column (Foto)'],
-                    ['id' => 'swiss', 'label' => 'The Swiss International (Timeline)'],
-                    ['id' => 'bold', 'label' => 'The Bold Header (Foto & Banner)'],
-                    ['id' => 'editorial', 'label' => 'The Editorial / Modern Creative'],
+                    ['id' => 'dual', 'label' => 'The Modern Two-Column (Foto)', 'groupKey' => 'modern', 'photoFeatured' => true, 'badge' => '2 Kolom · Foto'],
+                    ['id' => 'swiss', 'label' => 'The Swiss International (Timeline)', 'groupKey' => 'modern', 'photoFeatured' => false, 'badge' => 'Timeline'],
+                    ['id' => 'bold', 'label' => 'The Bold Header (Foto & Banner)', 'groupKey' => 'modern', 'photoFeatured' => true, 'badge' => 'Banner · Foto'],
+                    ['id' => 'editorial', 'label' => 'The Editorial / Modern Creative', 'groupKey' => 'modern', 'photoFeatured' => true, 'badge' => 'Editorial · Foto'],
                 ],
             ],
         ];
@@ -170,9 +172,35 @@
                                     <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Template</h4>
                                     <span class="truncate text-[10px] font-medium text-neutral-500" x-text="selectedTemplateLabel"></span>
                                 </div>
+                                <div class="mb-3 flex flex-wrap gap-1.5">
+                                    <button type="button" @click="templateFilter = 'all'"
+                                            :aria-pressed="templateFilter === 'all'"
+                                            :class="templateFilter === 'all' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
+                                            class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer">
+                                        Semua (12)
+                                    </button>
+                                    <button type="button" @click="templateFilter = 'ats'"
+                                            :aria-pressed="templateFilter === 'ats'"
+                                            :class="templateFilter === 'ats' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
+                                            class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer">
+                                        1 Kolom ATS (8)
+                                    </button>
+                                    <button type="button" @click="templateFilter = 'modern'"
+                                            :aria-pressed="templateFilter === 'modern'"
+                                            :class="templateFilter === 'modern' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
+                                            class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer">
+                                        Modern &amp; Kreatif (4)
+                                    </button>
+                                    <button type="button" @click="templateFilter = 'photo'"
+                                            :aria-pressed="templateFilter === 'photo'"
+                                            :class="templateFilter === 'photo' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'"
+                                            class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors cursor-pointer">
+                                        Unggulan Foto (4)
+                                    </button>
+                                </div>
                                 <div class="space-y-3">
                                     @foreach ($styleTemplateGroups as $group)
-                                        <div>
+                                        <div x-show="templateFilter === 'all' || templateFilter === '{{ $group['key'] }}' || templateFilter === 'photo'">
                                             <div class="mb-1.5 flex items-center gap-1.5 text-[10px] font-medium text-neutral-500">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
                                                 <span>{{ $group['label'] }}</span>
@@ -180,11 +208,15 @@
                                             <div class="grid grid-cols-2 gap-2">
                                                 @foreach ($group['items'] as $template)
                                                     <button type="button" @click="selectedTemplate = '{{ $template['id'] }}'"
+                                                            x-show="templateFilter === 'all' || templateFilter === '{{ $template['groupKey'] }}' || (templateFilter === 'photo' && {{ $template['photoFeatured'] ? 'true' : 'false' }})"
                                                             :aria-pressed="selectedTemplate === '{{ $template['id'] }}'"
                                                             :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
                                                             class="flex min-h-[60px] items-center gap-2.5 rounded-lg border p-2 text-left text-[11px] font-medium leading-snug transition-all cursor-pointer">
                                                         <x-template-wireframe :id="$template['id']" />
-                                                        <span class="min-w-0 flex-1">{!! $template['label'] !!}</span>
+                                                        <span class="min-w-0 flex-1">
+                                                            <span class="block">{!! $template['label'] !!}</span>
+                                                            <span class="mt-1 inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 text-[9px] font-medium text-neutral-500">{{ $template['badge'] }}</span>
+                                                        </span>
                                                         <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors"
                                                               :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-transparent'">
                                                             <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -434,7 +466,8 @@
             {{-- ----------------------------------------------------------------- --}}
             {{-- PANEL KIRI: Sidebar Ramping & Rapih (Fixed Width 380-410px)       --}}
             {{-- ----------------------------------------------------------------- --}}
-            <aside class="cv-sidebar no-print print:hidden w-full lg:w-[380px] xl:w-[420px] shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
+            <aside class="cv-sidebar no-print print:hidden w-full shrink-0 bg-white border-r border-neutral-200 overflow-y-auto custom-scrollbar flex flex-col h-full overscroll-contain"
+                   :style="sidebarWidth ? ('--cv-sidebar-w: ' + sidebarWidth + 'px') : ''"
                    :class="isFocusPreview ? 'hidden' : (mobileTab === 'form' ? 'block' : 'hidden lg:flex')"
                    @input.debounce.100ms="checkPageOverflow()"
                    @change="checkPageOverflow()">
@@ -702,24 +735,31 @@
                                             {{-- Bentuk Foto --}}
                                             <div>
                                                 <label class="block text-[11px] font-semibold text-neutral-600 mb-1.5">Bentuk Foto</label>
-                                                <div class="flex items-start gap-1.5">
-                                                    <template x-for="shape in ['circle', 'rounded', 'square']" :key="shape">
-                                                        <button type="button"
-                                                                @click="cv.personal.photoShape = shape"
-                                                                :class="cv.personal.photoShape === shape
-                                                                    ? 'ring-2 ring-neutral-900 ring-offset-1 shadow-xs'
-                                                                    : 'hover:bg-neutral-100'"
-                                                                class="p-1.5 bg-white border border-neutral-200 rounded transition-all cursor-pointer"
-                                                                :title="shape === 'circle' ? 'Lingkaran' : (shape === 'rounded' ? 'Kotak Tumpul' : 'Kotak')">
-                                                            <div class="w-6 h-6 border-2 border-neutral-300 flex items-center justify-center"
-                                                                 :class="shape === 'circle' ? 'rounded-full' : (shape === 'rounded' ? 'rounded-lg' : 'rounded-none')"
-                                                                 :style="shape === 'circle' ? 'background: #e5e7eb; clip-path: circle(40% at 50% 50%)' : ''">
-                                                                <svg x-show="shape === 'rounded'" class="w-3 h-3 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
-                                                                </svg>
-                                                            </div>
-                                                        </button>
-                                                    </template>
+                                                <div class="grid grid-cols-3 gap-1.5">
+                                                    <button type="button" @click="cv.personal.photoShape = 'circle'"
+                                                            title="Lingkaran"
+                                                            :aria-pressed="cv.personal.photoShape === 'circle'"
+                                                            :class="cv.personal.photoShape === 'circle' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70'"
+                                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-all cursor-pointer">
+                                                        <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-current/40 bg-current/10"></span>
+                                                        <span>Bulat</span>
+                                                    </button>
+                                                    <button type="button" @click="cv.personal.photoShape = 'rounded'"
+                                                            title="Kotak Tumpul"
+                                                            :aria-pressed="cv.personal.photoShape === 'rounded'"
+                                                            :class="cv.personal.photoShape === 'rounded' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70'"
+                                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-all cursor-pointer">
+                                                        <span class="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-current/40 bg-current/10"></span>
+                                                        <span>Tumpul</span>
+                                                    </button>
+                                                    <button type="button" @click="cv.personal.photoShape = 'square'"
+                                                            title="Kotak"
+                                                            :aria-pressed="cv.personal.photoShape === 'square'"
+                                                            :class="cv.personal.photoShape === 'square' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70'"
+                                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-all cursor-pointer">
+                                                        <span class="h-3.5 w-3.5 shrink-0 rounded-none border border-current/40 bg-current/10"></span>
+                                                        <span>Kotak</span>
+                                                    </button>
                                                 </div>
                                             </div>
 
@@ -744,9 +784,9 @@
                                         </div>
 
                                 {{-- Identitas --}}
-                                <div class="space-y-3">
+                                <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
                                     <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Identitas</span>
-                                    <div class="space-y-3">
+                                    <div class="space-y-2.5">
                                         <div>
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Nama Lengkap</label>
                                             <input type="text" x-model="cv.personal.fullName" placeholder="misal: Budi Pratama, S.Kom"
@@ -761,9 +801,9 @@
                                 </div>
 
                                 {{-- Kontak --}}
-                                <div class="space-y-3">
+                                <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
                                     <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Kontak</span>
-                                    <div class="space-y-3">
+                                    <div class="space-y-2.5">
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">Email</label>
@@ -785,9 +825,9 @@
                                 </div>
 
                                 {{-- Tautan & Sosial --}}
-                                <div class="space-y-3">
+                                <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
                                     <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Tautan & Sosial</span>
-                                    <div class="space-y-3">
+                                    <div class="space-y-2.5">
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">LinkedIn</label>
@@ -1833,6 +1873,19 @@
                 <div class="no-print h-[calc(4.75rem+env(safe-area-inset-bottom))] shrink-0 lg:hidden"></div>
             </aside>
 
+            {{-- Resizable Split Pane Divider (Desktop Only) --}}
+            <div x-show="!isFocusPreview"
+                 @mousedown.prevent="startSidebarResize($event)"
+                 @dblclick="resetSidebarWidth()"
+                 :class="isResizingSidebar ? 'bg-neutral-900/15' : 'hover:bg-neutral-300/60'"
+                 class="no-print hidden lg:flex w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-transparent transition-colors group/resizer select-none"
+                 role="separator"
+                 aria-orientation="vertical"
+                 title="Geser untuk mengubah lebar panel · Klik ganda untuk reset">
+                <span :class="isResizingSidebar ? 'bg-neutral-900 h-10' : 'bg-neutral-300 group-hover/resizer:bg-neutral-500 h-7'"
+                      class="w-0.5 rounded-full transition-all"></span>
+            </div>
+
             {{-- ----------------------------------------------------------------- --}}
             {{-- ----------------------------------------------------------------- --}}
             {{-- PANEL KANAN: Canvas Dokumen A4 Realistis (Live Preview)           --}}
@@ -1871,9 +1924,15 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                                 </svg>
                             </button>
-                            <button type="button" @click="showStylePanel = true; stylePanelTab = 'template'"
-                                    class="max-w-[140px] truncate px-1.5 text-[10px] font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer"
-                                    x-text="selectedTemplateLabel" title="Klik untuk melihat semua template"></button>
+                            <button type="button" @click.stop="if (showStylePanel && stylePanelTab === 'template') { showStylePanel = false; } else { stylePanelTab = 'template'; showStylePanel = true; }"
+                                    :aria-expanded="showStylePanel && stylePanelTab === 'template'"
+                                    class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900 cursor-pointer"
+                                    title="Klik untuk melihat semua template">
+                                <span class="max-w-[140px] truncate xl:max-w-[165px]" x-text="selectedTemplateLabel"></span>
+                                <svg class="h-2.5 w-2.5 shrink-0 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
                             <button type="button" @click="cycleTemplate(1)"
                                     class="inline-flex h-6 w-6 items-center justify-center rounded-md text-neutral-500 hover:bg-white hover:text-neutral-900 transition-colors cursor-pointer"
                                     title="Template berikutnya" aria-label="Template berikutnya">
@@ -1977,26 +2036,31 @@
                     
                     {{-- Dynamic Multi-Page Information Banner --}}
                     <div x-show="totalPages > 1 && !isMultiPageDismissed" x-cloak
-                         class="no-print mb-4 flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-neutral-200 bg-white/95 px-4 py-3 text-xs text-neutral-700 shadow-xs backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between">
+                         :class="previewBackdrop === 'dark' ? 'border-zinc-700/80 bg-zinc-900/95 text-zinc-200' : 'border-neutral-200 bg-white/95 text-neutral-700'"
+                         class="no-print mb-4 flex w-full max-w-2xl flex-col gap-3 rounded-xl border px-4 py-3 text-xs shadow-xs backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex min-w-0 items-start gap-3 sm:items-center">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-500">
+                            <span :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-400' : 'border-neutral-200 bg-neutral-50 text-neutral-500'"
+                                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M4.93 19h14.14a2 2 0 001.72-3L13.72 4a2 2 0 00-3.44 0L3.2 16a2 2 0 001.73 3z" />
                                 </svg>
                             </span>
-                            <span class="leading-relaxed">CV Anda saat ini terdiri dari <strong class="font-semibold text-neutral-900" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
+                            <span class="leading-relaxed">CV Anda saat ini terdiri dari <strong :class="previewBackdrop === 'dark' ? 'text-white' : 'text-neutral-900'" class="font-semibold" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
                         </div>
                         <div class="flex shrink-0 items-center justify-end gap-1.5">
                             <button type="button" @click="docDensity = 'density-compact'" x-show="docDensity !== 'density-compact'"
-                                    class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                                    :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900'"
+                                    class="h-8 rounded-lg border px-2.5 text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
                                 Padatkan Spasi
                             </button>
                             <button type="button" @click="docFontSize = 'doc-size-sm'"
-                                    class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                                    :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900'"
+                                    class="h-8 rounded-lg border px-2.5 text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
                                 Padatkan (10pt)
                             </button>
                             <button type="button" @click="isMultiPageDismissed = true"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
+                                    :class="previewBackdrop === 'dark' ? 'text-zinc-400 hover:bg-zinc-800 hover:text-white' : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700'"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer"
                                     title="Sembunyikan pesan" aria-label="Sembunyikan pesan multi-page">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -2029,14 +2093,14 @@
                         <template x-for="p in (totalPages - 1)" :key="p">
                             <div class="no-print absolute inset-x-[-1px] pointer-events-none z-20 -translate-y-1/2"
                                  :style="'top: ' + (p * 297) + 'mm'">
-                                <div class="flex h-7 w-full items-center justify-between gap-2 border-y border-neutral-200/90 bg-neutral-100/95 px-4 shadow-2xs">
-                                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-medium text-neutral-500 shadow-2xs"
+                                <div class="cv-page-break-bar flex h-7 w-full items-center justify-between gap-2 border-y border-neutral-200/90 bg-neutral-100/95 px-4 shadow-2xs transition-colors duration-200">
+                                    <span class="cv-page-break-pill rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-medium text-neutral-500 shadow-2xs transition-colors duration-200"
                                           x-text="(docLanguage === 'en' ? 'End of Page ' : 'Akhir Lembar ') + p"></span>
-                                    <span class="hidden rounded-full border border-neutral-200/80 bg-white/90 px-2.5 py-0.5 text-[8px] font-sans font-semibold uppercase tracking-[0.16em] text-neutral-400 sm:inline"
+                                    <span class="cv-page-break-pill hidden rounded-full border border-neutral-200/80 bg-white/90 px-2.5 py-0.5 text-[8px] font-sans font-semibold uppercase tracking-[0.16em] text-neutral-400 sm:inline transition-colors duration-200"
                                           x-text="docLanguage === 'en' ? 'A4 PAGE BREAK' : 'PEMISAH HALAMAN A4'">
                                         Pemisah Halaman A4
                                     </span>
-                                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-semibold text-neutral-700 shadow-2xs"
+                                    <span class="cv-page-break-pill rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[9px] font-semibold text-neutral-700 shadow-2xs transition-colors duration-200"
                                           x-text="(docLanguage === 'en' ? 'Start of Page ' : 'Awal Lembar ') + (p + 1)"></span>
                                 </div>
                             </div>
@@ -2745,7 +2809,7 @@
         <div class="no-print pointer-events-none fixed right-4 top-4 z-[80] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5" aria-live="polite">
             <template x-for="toast in toasts" :key="toast.id">
                 <div x-transition.opacity.duration.150ms
-                     class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-neutral-950/10"
+                     class="relative overflow-hidden pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-neutral-950/10"
                      :class="toast.tone === 'success' ? 'border-emerald-200/80' : (toast.tone === 'error' ? 'border-rose-200/80' : (toast.tone === 'warning' ? 'border-amber-200/80' : 'border-neutral-200'))">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
                           :class="toast.tone === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-600' : (toast.tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-600' : (toast.tone === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-600' : 'border-neutral-200 bg-neutral-50 text-neutral-600'))">
@@ -2776,6 +2840,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
+                    <span class="toast-progress-bar absolute inset-x-0 bottom-0 h-0.5"
+                          :class="toast.tone === 'success' ? 'bg-emerald-500/80' : (toast.tone === 'error' ? 'bg-rose-500/80' : (toast.tone === 'warning' ? 'bg-amber-500/80' : 'bg-neutral-900/60'))"
+                          :style="'animation-duration: ' + (toast.duration || 4200) + 'ms'"></span>
                 </div>
             </template>
         </div>

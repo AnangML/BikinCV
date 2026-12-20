@@ -889,10 +889,18 @@ window.cvEditor = function () {
         hasManualZoom: false,
         isFocusPreview: false,
         stylePanelTab: 'template',
+        templateFilter: 'all',
+        sidebarWidth: (() => {
+            const n = Number(localStorage.getItem('bikincv_sidebar_width'));
+            return Number.isFinite(n) && n >= 340 && n <= 560 ? n : null;
+        })(),
+        isResizingSidebar: false,
         sidebarToolTab: 'refine',
         showSidebarTools: false,
         previewBackdrop: localStorage.getItem('bikincv_preview_backdrop') === 'dark' ? 'dark' : 'light',
         collapsedCards: {},
+        _previewSpotlightTimer: null,
+        _previewHoverMuteTimer: null,
         isAutosaved: false,
         saveStatusText: 'Draft tersimpan di browser',
         lastSavedTime: '',
@@ -1055,14 +1063,30 @@ window.cvEditor = function () {
 
             const slot = event.target.closest('.cv-section-slot[data-cv-section]');
             if (slot && sheet.contains(slot)) {
+                this.mutePreviewHoverAfterClick(slot);
                 this.openSection(slot.dataset.cvSection);
                 return;
             }
 
             const header = event.target.closest('header');
             if (header && sheet.contains(header)) {
+                this.mutePreviewHoverAfterClick(header);
                 this.openSection('personal');
             }
+        },
+
+        mutePreviewHoverAfterClick(element, delayMs = 2200) {
+            if (!element) return;
+
+            window.clearTimeout(this._previewHoverMuteTimer);
+            this._previewHoverMuteTimer = window.setTimeout(() => {
+                if (typeof element.matches === 'function' && element.matches(':hover')) {
+                    element.setAttribute('data-hover-muted', 'true');
+                    element.addEventListener('mouseleave', () => {
+                        element.removeAttribute('data-hover-muted');
+                    }, { once: true });
+                }
+            }, delayMs);
         },
 
         togglePreviewBackdrop() {
@@ -1071,6 +1095,46 @@ window.cvEditor = function () {
                 localStorage.setItem('bikincv_preview_backdrop', this.previewBackdrop);
             } catch {
                 // ignore storage quota errors for UI preference
+            }
+        },
+
+        startSidebarResize() {
+            if (window.innerWidth < 1024) return;
+
+            this.isResizingSidebar = true;
+            document.body.style.userSelect = 'none';
+            document.body.style.cursor = 'col-resize';
+
+            const onMouseMove = (e) => {
+                const nextWidth = Math.min(560, Math.max(340, Math.round(e.clientX)));
+                this.sidebarWidth = nextWidth;
+            };
+
+            const onMouseUp = () => {
+                window.removeEventListener('mousemove', onMouseMove);
+                this.isResizingSidebar = false;
+                document.body.style.userSelect = '';
+                document.body.style.cursor = '';
+
+                if (this.sidebarWidth !== null) {
+                    try {
+                        localStorage.setItem('bikincv_sidebar_width', String(this.sidebarWidth));
+                    } catch {
+                        // ignore storage quota errors for UI preference
+                    }
+                }
+            };
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp, { once: true });
+        },
+
+        resetSidebarWidth() {
+            this.sidebarWidth = null;
+            try {
+                localStorage.removeItem('bikincv_sidebar_width');
+            } catch {
+                // ignore storage errors
             }
         },
 
@@ -1099,9 +1163,11 @@ window.cvEditor = function () {
                 .join(' · ');
         },
 
-        syncPreviewActiveSpotlight() {
+        syncPreviewActiveSpotlight(autoFadeMs = 2200) {
             const sheet = document.getElementById('cv-sheet');
             if (!sheet) return;
+
+            window.clearTimeout(this._previewSpotlightTimer);
 
             sheet.querySelectorAll('[data-active-section]').forEach(el => {
                 el.removeAttribute('data-active-section');
@@ -1117,12 +1183,21 @@ window.cvEditor = function () {
                 if (header) {
                     header.setAttribute('data-active-section', 'true');
                 }
-                return;
+            } else {
+                activeContainer
+                    .querySelectorAll(`.cv-section-slot[data-cv-section="${this.activeSection}"]`)
+                    .forEach(slot => slot.setAttribute('data-active-section', 'true'));
             }
 
-            activeContainer
-                .querySelectorAll(`.cv-section-slot[data-cv-section="${this.activeSection}"]`)
-                .forEach(slot => slot.setAttribute('data-active-section', 'true'));
+            if (autoFadeMs > 0) {
+                this._previewSpotlightTimer = window.setTimeout(() => {
+                    const currentSheet = document.getElementById('cv-sheet');
+                    if (!currentSheet) return;
+                    currentSheet.querySelectorAll('[data-active-section]').forEach(el => {
+                        el.removeAttribute('data-active-section');
+                    });
+                }, autoFadeMs);
+            }
         },
 
         get summaryLengthMeta() {
@@ -1277,6 +1352,7 @@ window.cvEditor = function () {
                 this.toasts.shift();
             }
 
+            const duration = action ? 12000 : 4200;
             const id = ++this.toastCounter;
             this.toasts.push({
                 id,
@@ -1284,9 +1360,10 @@ window.cvEditor = function () {
                 tone,
                 title: title || defaultTitles[tone] || defaultTitles.info,
                 action,
+                duration,
             });
 
-            setTimeout(() => this.dismissToast(id), action ? 12000 : 4200);
+            setTimeout(() => this.dismissToast(id), duration);
         },
 
         runToastAction(toast) {
@@ -1677,7 +1754,6 @@ window.cvEditor = function () {
             this.$nextTick(() => {
                 this.stampPreviewEditLabels();
                 this.applySectionOrder();
-                this.syncPreviewActiveSpotlight();
             });
             setTimeout(() => this.checkPageOverflow(), 500);
 
@@ -2912,7 +2988,22 @@ function initBikincvIntro() {
         return;
     }
 
-    const removeIntro = () => intro.remove();
+    let removed = false;
+    const removeIntro = () => {
+        if (removed) {
+            return;
+        }
+        removed = true;
+        intro.remove();
+    };
+
+    const dismissIntro = () => {
+        if (removed) {
+            return;
+        }
+        intro.classList.add('bikincv-intro-leaving');
+        window.setTimeout(removeIntro, 180);
+    };
 
     if (document.documentElement.classList.contains('bikincv-intro-skip')
         || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -2921,7 +3012,7 @@ function initBikincvIntro() {
         return;
     }
 
-    intro.addEventListener('click', removeIntro, { once: true });
+    intro.addEventListener('click', dismissIntro, { once: true });
 
     intro.addEventListener('animationend', (event) => {
         if (event.target === intro && event.animationName === 'bikincv-intro-out') {
@@ -2929,7 +3020,7 @@ function initBikincvIntro() {
         }
     });
 
-    window.setTimeout(removeIntro, 1100);
+    window.setTimeout(removeIntro, 3400);
 }
 
 initBikincvIntro();
