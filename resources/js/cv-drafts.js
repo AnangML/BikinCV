@@ -7,6 +7,10 @@ export function createCvDraftsState() {
         drafts: [],
         activeDraftId: null,
         showDraftsModal: false,
+        _isApplyingDraft: false,
+        _draftApplyToken: 0,
+        editingDraftId: null,
+        editingDraftTitle: '',
     };
 }
 
@@ -109,19 +113,22 @@ export const cvDraftsMethods = {
         return { activeId: initial.id, drafts: [initial] };
     },
 
-    syncActiveDraftRecord() {
+    syncActiveDraftRecord(touchTimestamp = true) {
         if (!Array.isArray(this.drafts)) {
             this.drafts = [];
         }
 
-        const record = this.buildDraftRecordFromState(this.activeDraftId);
-        const index = this.drafts.findIndex(d => d.id === record.id);
+        const existingIndex = this.drafts.findIndex(d => d.id === this.activeDraftId);
+        const existing = existingIndex >= 0 ? this.drafts[existingIndex] : null;
+        const record = this.buildDraftRecordFromState(existing ? existing.id : this.activeDraftId, {
+            updatedAt: (!touchTimestamp && existing?.updatedAt) ? existing.updatedAt : new Date().toISOString(),
+            seedSlug: existing?.seedSlug ?? null,
+        });
 
-        if (index >= 0) {
-            record.seedSlug = this.drafts[index].seedSlug || null;
-            this.drafts[index] = record;
+        if (existingIndex >= 0) {
+            this.drafts.splice(existingIndex, 1, record);
         } else {
-            this.drafts.unshift(record);
+            this.drafts = [record, ...this.drafts];
         }
 
         this.activeDraftId = record.id;
@@ -173,6 +180,10 @@ export const cvDraftsMethods = {
             return;
         }
 
+        this._draftApplyToken = (this._draftApplyToken || 0) + 1;
+        const token = this._draftApplyToken;
+        this._isApplyingDraft = true;
+
         this.activeDraftId = draft.id;
         this.cv = this.normalizeCvState(cloneJson(draft.cv));
         this.cvTitle = draft.title || 'Resume Saya';
@@ -184,14 +195,31 @@ export const cvDraftsMethods = {
         this.accentColor = draft.accentColor || '#111827';
         this.sectionOrder = Array.isArray(draft.sectionOrder) ? [...draft.sectionOrder] : null;
         this.keywordMatchResult = null;
+        this.collapsedCards = {};
 
-        this.$nextTick(() => {
-            this.applySectionOrder();
-            this.checkPageOverflow();
-        });
+        const finishApply = () => {
+            if (this._draftApplyToken === token) {
+                this._isApplyingDraft = false;
+            }
+            if (typeof this.applySectionOrder === 'function') {
+                this.applySectionOrder();
+            }
+            if (typeof this.syncPreviewActiveSpotlight === 'function') {
+                this.syncPreviewActiveSpotlight();
+            }
+            if (typeof this.checkPageOverflow === 'function') {
+                this.checkPageOverflow();
+            }
+        };
+
+        if (typeof this.$nextTick === 'function') {
+            this.$nextTick(finishApply);
+        } else {
+            finishApply();
+        }
     },
 
-    get sortedDrafts() {
+    getSortedDrafts() {
         if (!Array.isArray(this.drafts)) {
             return [];
         }
@@ -203,7 +231,98 @@ export const cvDraftsMethods = {
         });
     },
 
+    openDraftsModal() {
+        this.syncActiveDraftRecord(false);
+        this.cancelRenameDraft();
+        this.showDraftsModal = true;
+    },
+
+    closeDraftsModal() {
+        if (!this.showDraftsModal) {
+            return;
+        }
+        if (this.confirmDialog?.open) {
+            return;
+        }
+        if (this.editingDraftId) {
+            this.cancelRenameDraft();
+            return;
+        }
+        this.showDraftsModal = false;
+    },
+
+    startRenameDraft(draft) {
+        if (!draft) {
+            return;
+        }
+
+        this.editingDraftId = draft.id;
+        this.editingDraftTitle = draft.title || 'Resume Saya';
+
+        if (typeof this.$nextTick === 'function') {
+            this.$nextTick(() => {
+                const input = document.querySelector('[data-draft-rename-input]');
+                if (input && typeof input.focus === 'function') {
+                    input.focus();
+                    if (typeof input.select === 'function') {
+                        input.select();
+                    }
+                }
+            });
+        }
+    },
+
+    cancelRenameDraft() {
+        this.editingDraftId = null;
+        this.editingDraftTitle = '';
+    },
+
+    commitRenameDraft() {
+        if (!this.editingDraftId) {
+            return;
+        }
+
+        const index = this.drafts.findIndex(d => d.id === this.editingDraftId);
+        if (index < 0) {
+            this.cancelRenameDraft();
+            return;
+        }
+
+        const cleanTitle = String(this.editingDraftTitle || '').trim() || 'Resume Saya';
+        const updated = {
+            ...this.drafts[index],
+            title: cleanTitle,
+            updatedAt: new Date().toISOString(),
+        };
+
+        this.drafts.splice(index, 1, updated);
+
+        if (updated.id === this.activeDraftId) {
+            this._draftApplyToken = (this._draftApplyToken || 0) + 1;
+            const token = this._draftApplyToken;
+            this._isApplyingDraft = true;
+            this.cvTitle = cleanTitle;
+
+            const release = () => {
+                if (this._draftApplyToken === token) {
+                    this._isApplyingDraft = false;
+                }
+            };
+            if (typeof this.$nextTick === 'function') {
+                this.$nextTick(release);
+            } else {
+                release();
+            }
+        }
+
+        this.cancelRenameDraft();
+        this.persistDraftsStore();
+        this.showToast('Nama draft diperbarui.', 'success', 'Tersimpan');
+    },
+
     switchDraft(draftId) {
+        this.cancelRenameDraft();
+
         if (draftId === this.activeDraftId) {
             this.showDraftsModal = false;
             return;
@@ -214,7 +333,7 @@ export const cvDraftsMethods = {
             return;
         }
 
-        this.syncActiveDraftRecord();
+        this.syncActiveDraftRecord(false);
         this.applyDraftRecord(target);
         this.persistDraftsStore();
         this.showDraftsModal = false;
@@ -227,7 +346,17 @@ export const cvDraftsMethods = {
             return;
         }
 
-        this.syncActiveDraftRecord();
+        this.cancelRenameDraft();
+        this.syncActiveDraftRecord(false);
+
+        const existingTitles = new Set(this.drafts.map(d => String(d.title || '').trim()));
+        let counter = this.drafts.length + 1;
+        let nextTitle = `CV Baru ${counter}`;
+        while (existingTitles.has(nextTitle)) {
+            counter += 1;
+            nextTitle = `CV Baru ${counter}`;
+        }
+
         const emptyCv = {
             personal: {
                 fullName: '',
@@ -253,14 +382,14 @@ export const cvDraftsMethods = {
         };
 
         const newDraft = this.buildDraftRecordFromState(null, {
-            title: `CV Baru ${this.drafts.length + 1}`,
+            title: nextTitle,
             cv: emptyCv,
             docLanguage: 'id',
             sectionOrder: null,
             docDensity: 'density-normal',
         });
 
-        this.drafts.unshift(newDraft);
+        this.drafts = [newDraft, ...this.drafts];
         this.applyDraftRecord(newDraft);
         this.activeSection = 'personal';
         this.persistDraftsStore();
@@ -274,14 +403,22 @@ export const cvDraftsMethods = {
             return;
         }
 
-        this.syncActiveDraftRecord();
+        this.cancelRenameDraft();
+        this.syncActiveDraftRecord(false);
         const sourceId = draftId || this.activeDraftId;
         const source = this.drafts.find(d => d.id === sourceId);
         if (!source) {
             return;
         }
 
-        const copyTitle = `${source.title} (Salinan)`;
+        const existingTitles = new Set(this.drafts.map(d => String(d.title || '').trim()));
+        let copyTitle = `${source.title} (Salinan)`;
+        let counter = 2;
+        while (existingTitles.has(copyTitle)) {
+            copyTitle = `${source.title} (Salinan ${counter})`;
+            counter += 1;
+        }
+
         const copy = this.buildDraftRecordFromState(null, {
             ...cloneJson(source),
             id: null,
@@ -290,7 +427,7 @@ export const cvDraftsMethods = {
             updatedAt: new Date().toISOString(),
         });
 
-        this.drafts.unshift(copy);
+        this.drafts = [copy, ...this.drafts];
         this.applyDraftRecord(copy);
         this.persistDraftsStore();
         this.showToast(`Draft diduplikasi sebagai "${copy.title}".`, 'success', 'Duplikasi berhasil');
@@ -314,11 +451,16 @@ export const cvDraftsMethods = {
             cancelText: 'Batal',
             tone: 'danger',
             onConfirm: () => {
+                if (this.editingDraftId === draftId) {
+                    this.cancelRenameDraft();
+                }
+
                 const wasActive = target.id === this.activeDraftId;
                 this.drafts = this.drafts.filter(d => d.id !== draftId);
 
                 if (wasActive && this.drafts.length > 0) {
-                    this.applyDraftRecord(this.drafts[0]);
+                    const nextDraft = this.getSortedDrafts()[0] || this.drafts[0];
+                    this.applyDraftRecord(nextDraft);
                 }
 
                 this.persistDraftsStore();

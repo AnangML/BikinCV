@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -556,5 +557,125 @@ final class CvTest extends TestCase
         $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="experience"'));
         $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="education"'));
         $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="summary"'));
+    }
+
+    public function test_editor_provides_studio_polish_and_pro_editor_ux(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        // Tahap 1: Studio Polish & Layout Craft
+        $this->assertStringContainsString('preview-canvas-studio', $content);
+        $this->assertStringContainsString('a4-sheet-paper', $content);
+        $this->assertStringContainsString('stylePanelTab', $content);
+        $this->assertStringContainsString('sidebarToolTab', $content);
+        $this->assertStringContainsString('Tipografi &amp; Warna', $content);
+        $this->assertStringContainsString('Spasi &amp; Urutan', $content);
+
+        // Tahap 2: Pro-Editor UX
+        $this->assertStringContainsString('handlePreviewClick($event)', $content);
+        $this->assertStringContainsString('toggleFocusPreview()', $content);
+        $this->assertStringContainsString('cycleTemplate(-1)', $content);
+        $this->assertStringContainsString('cycleTemplate(1)', $content);
+        $this->assertStringContainsString('openSection(', $content);
+        $this->assertStringContainsString('summaryLengthMeta', $content);
+
+        foreach (['personal', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'trainings', 'languages'] as $section) {
+            $this->assertStringContainsString('data-sidebar-section="'.$section.'"', $content);
+        }
+    }
+
+    public function test_multi_draft_manager_uses_reactive_method_and_safe_nested_modal_closing(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        $this->assertStringContainsString('openDraftsModal()', $content);
+        $this->assertStringContainsString('closeDraftsModal()', $content);
+        $this->assertStringContainsString('getSortedDrafts()', $content);
+        $this->assertStringContainsString('startRenameDraft(', $content);
+        $this->assertStringContainsString('templateLabel(draft.selectedTemplate)', $content);
+        $this->assertStringContainsString('x-on:click.self', $content);
+
+        $draftsJs = (string) file_get_contents(resource_path('js/cv-drafts.js'));
+        $this->assertDoesNotMatchRegularExpression('/^\s*get\s+\w+\s*\(/m', $draftsJs);
+    }
+
+    public function test_ai_translate_uses_gemini_38_flash_with_hrd_ats_prompt_and_skips_thought_parts(): void
+    {
+        $this->assertSame('gemini-3.8-flash', config('services.gemini.model'));
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'thought' => true,
+                                    'text' => 'Internal thinking that should never be decoded as JSON.',
+                                ],
+                                [
+                                    'text' => json_encode([
+                                        'job_title' => 'Backend Developer',
+                                        'exp_0_start' => 'Agu 2024',
+                                    ]),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/cv/translate-ai', [
+            'cv' => [
+                'personal' => [
+                    'jobTitle' => 'Pengembang Backend',
+                ],
+                'experiences' => [
+                    [
+                        'startDate' => 'Agu 2024',
+                    ],
+                ],
+            ],
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('provider', 'gemini')
+            ->assertJsonPath('cv.personal.jobTitle', 'Backend Developer')
+            ->assertJsonPath('cv.experiences.0.startDate', 'Aug 2024');
+
+        Http::assertSent(function (Request $request): bool {
+            $data = $request->data();
+            $systemText = (string) ($data['systemInstruction']['parts'][0]['text'] ?? '');
+
+            return str_contains($request->url(), 'gemini-3.8-flash:generateContent')
+                && ($data['generationConfig']['responseMimeType'] ?? null) === 'application/json'
+                && str_contains($systemText, 'ATS')
+                && str_contains($systemText, 'Omit first-person') === false
+                && str_contains(strtolower($systemText), 'first-person');
+        });
+    }
+
+    public function test_editor_provides_studio_ui_polish_controls(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        $this->assertStringContainsString('toggleCardCollapse(', $content);
+        $this->assertStringContainsString('togglePreviewBackdrop()', $content);
+        $this->assertStringContainsString('preview-canvas-studio-dark', $content);
+        $this->assertStringContainsString('showSidebarTools', $content);
+        $this->assertStringContainsString('Alat AI &amp; Bahasa', $content);
+        $this->assertStringContainsString('showShortcutsPopover', $content);
+        $this->assertStringContainsString('Pintasan Keyboard', $content);
     }
 }

@@ -508,6 +508,29 @@ final class CvRefineTest extends TestCase
             ->assertSee(':disabled="!cvAiEnabled', false);
     }
 
+    public function test_system_prompt_includes_bilingual_hrd_and_ats_guidelines(): void
+    {
+        $this->fakeProvider([]);
+
+        $this->postJson('/cv/refine-ai', [
+            'language' => 'en',
+            'targets' => [
+                ['key' => 'personal.summary', 'text' => 'I am a backend developer.'],
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $systemPrompt = (string) ($request->data()['messages'][0]['content'] ?? '');
+
+            return str_contains($systemPrompt, 'HRD')
+                && str_contains($systemPrompt, 'ATS')
+                && str_contains($systemPrompt, 'language = "id"')
+                && str_contains($systemPrompt, 'language = "en"')
+                && str_contains($systemPrompt, 'EYD/PUEBI')
+                && str_contains($systemPrompt, 'Dilarang mengarang');
+        });
+    }
+
     /**
      * @param  array<int, array{id: string, revised: string}>  $suggestions
      */

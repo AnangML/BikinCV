@@ -834,6 +834,24 @@ const SECTION_ORDER_LABELS = {
     languages: 'Bahasa yang Dikuasai',
 };
 
+const SIDEBAR_SECTION_LABELS = {
+    personal: 'Informasi Pribadi',
+    summary: 'Ringkasan Profil',
+    experience: 'Pengalaman Kerja',
+    education: 'Riwayat Pendidikan',
+    skills: 'Keahlian & Teknologi',
+    projects: 'Proyek Portofolio',
+    certifications: 'Sertifikasi & Lisensi',
+    trainings: 'Pelatihan & Seminar',
+    languages: 'Bahasa yang Dikuasai',
+};
+
+const TEMPLATE_ORDER = [
+    'classic', 'modern', 'tech', 'compact',
+    'academic', 'nordic', 'finance', 'corporate',
+    'dual', 'swiss', 'bold', 'editorial',
+];
+
 const SECTION_ORDER_PRESETS = {
     standard: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'trainings', 'languages'],
     freshgrad: ['summary', 'education', 'projects', 'skills', 'experience', 'certifications', 'trainings', 'languages'],
@@ -869,6 +887,12 @@ window.cvEditor = function () {
         mobileTab: 'form', // 'form' atau 'preview'
         zoomLevel: 100,
         hasManualZoom: false,
+        isFocusPreview: false,
+        stylePanelTab: 'template',
+        sidebarToolTab: 'refine',
+        showSidebarTools: false,
+        previewBackdrop: localStorage.getItem('bikincv_preview_backdrop') === 'dark' ? 'dark' : 'light',
+        collapsedCards: {},
         isAutosaved: false,
         saveStatusText: 'Draft tersimpan di browser',
         lastSavedTime: '',
@@ -915,6 +939,14 @@ window.cvEditor = function () {
             return TEMPLATE_LABELS[this.selectedTemplate] || this.selectedTemplate;
         },
 
+        templateLabel(templateId) {
+            return TEMPLATE_LABELS[templateId] || templateId || 'The Classic Executive';
+        },
+
+        get sortedDrafts() {
+            return this.getSortedDrafts();
+        },
+
         get selectedFontLabel() {
             return FONT_LABELS[this.selectedFont] || this.selectedFont;
         },
@@ -946,6 +978,189 @@ window.cvEditor = function () {
 
         sectionLabel(key) {
             return SECTION_ORDER_LABELS[key] || key;
+        },
+
+        sidebarSectionLabel(key) {
+            return SIDEBAR_SECTION_LABELS[key] || key;
+        },
+
+        getPreviousSection(key) {
+            const idx = SIDEBAR_SECTION_KEYS.indexOf(key);
+            return idx > 0 ? SIDEBAR_SECTION_KEYS[idx - 1] : null;
+        },
+
+        getNextSection(key) {
+            const idx = SIDEBAR_SECTION_KEYS.indexOf(key);
+            return idx >= 0 && idx < SIDEBAR_SECTION_KEYS.length - 1
+                ? SIDEBAR_SECTION_KEYS[idx + 1]
+                : null;
+        },
+
+        openSection(sectionKey) {
+            if (!SIDEBAR_SECTION_KEYS.includes(sectionKey)) return;
+            this.isFocusPreview = false;
+            this.mobileTab = 'form';
+            this.activeSection = sectionKey;
+            this.$nextTick(() => {
+                const target = document.querySelector(`[data-sidebar-section="${sectionKey}"]`);
+                if (target && typeof target.scrollIntoView === 'function') {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        },
+
+        toggleFocusPreview() {
+            if (window.innerWidth < 1024) {
+                this.mobileTab = this.mobileTab === 'preview' ? 'form' : 'preview';
+                return;
+            }
+            this.isFocusPreview = !this.isFocusPreview;
+            this.$nextTick(() => {
+                if (!this.hasManualZoom) {
+                    this.fitZoomToPreview(false);
+                }
+            });
+        },
+
+        cycleTemplate(direction) {
+            const currentIdx = TEMPLATE_ORDER.indexOf(this.selectedTemplate);
+            const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+            const nextIdx = (baseIdx + direction + TEMPLATE_ORDER.length) % TEMPLATE_ORDER.length;
+            this.selectedTemplate = TEMPLATE_ORDER[nextIdx];
+        },
+
+        stampPreviewEditLabels() {
+            const sheet = document.getElementById('cv-sheet');
+            if (!sheet) return;
+
+            sheet.querySelectorAll('.cv-section-slot[data-cv-section]').forEach(slot => {
+                const key = slot.dataset.cvSection;
+                const label = SIDEBAR_SECTION_LABELS[key];
+                if (label) {
+                    slot.setAttribute('data-edit-label', `Edit: ${label}`);
+                }
+            });
+
+            sheet.querySelectorAll('header').forEach(header => {
+                header.setAttribute('data-edit-label', 'Edit: Informasi Pribadi');
+            });
+        },
+
+        handlePreviewClick(event) {
+            const selection = window.getSelection ? window.getSelection().toString().trim() : '';
+            if (selection.length > 0) return;
+
+            const sheet = document.getElementById('cv-sheet');
+            if (!sheet || !event?.target) return;
+
+            const slot = event.target.closest('.cv-section-slot[data-cv-section]');
+            if (slot && sheet.contains(slot)) {
+                this.openSection(slot.dataset.cvSection);
+                return;
+            }
+
+            const header = event.target.closest('header');
+            if (header && sheet.contains(header)) {
+                this.openSection('personal');
+            }
+        },
+
+        togglePreviewBackdrop() {
+            this.previewBackdrop = this.previewBackdrop === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem('bikincv_preview_backdrop', this.previewBackdrop);
+            } catch {
+                // ignore storage quota errors for UI preference
+            }
+        },
+
+        cardCollapseKey(section, item, idx) {
+            return `${section}:${item?.id || idx}`;
+        },
+
+        isCardCollapsed(section, item, idx) {
+            return Boolean(this.collapsedCards[this.cardCollapseKey(section, item, idx)]);
+        },
+
+        toggleCardCollapse(section, item, idx) {
+            const key = this.cardCollapseKey(section, item, idx);
+            this.collapsedCards = {
+                ...this.collapsedCards,
+                [key]: !this.collapsedCards[key],
+            };
+        },
+
+        cardSubtitle(parts) {
+            if (!Array.isArray(parts)) return '';
+
+            return parts
+                .map(part => String(part ?? '').trim())
+                .filter(Boolean)
+                .join(' · ');
+        },
+
+        syncPreviewActiveSpotlight() {
+            const sheet = document.getElementById('cv-sheet');
+            if (!sheet) return;
+
+            sheet.querySelectorAll('[data-active-section]').forEach(el => {
+                el.removeAttribute('data-active-section');
+            });
+
+            if (!this.activeSection) return;
+
+            const activeContainer = sheet.querySelector(`[data-template-id="${this.selectedTemplate}"]`);
+            if (!activeContainer) return;
+
+            if (this.activeSection === 'personal') {
+                const header = activeContainer.querySelector('header');
+                if (header) {
+                    header.setAttribute('data-active-section', 'true');
+                }
+                return;
+            }
+
+            activeContainer
+                .querySelectorAll(`.cv-section-slot[data-cv-section="${this.activeSection}"]`)
+                .forEach(slot => slot.setAttribute('data-active-section', 'true'));
+        },
+
+        get summaryLengthMeta() {
+            const len = this.cv?.personal?.summary ? this.cv.personal.summary.trim().length : 0;
+            if (len === 0) {
+                return {
+                    len: 0,
+                    pct: 0,
+                    label: 'Target ideal ATS: 80–400 karakter',
+                    barClass: 'bg-neutral-200',
+                    textClass: 'text-neutral-400',
+                };
+            }
+            if (len < 80) {
+                return {
+                    len,
+                    pct: Math.max(8, Math.round((len / 400) * 100)),
+                    label: 'Terlalu singkat (min. 80 karakter)',
+                    barClass: 'bg-amber-400',
+                    textClass: 'text-amber-600',
+                };
+            }
+            if (len <= 400) {
+                return {
+                    len,
+                    pct: Math.min(100, Math.round((len / 400) * 100)),
+                    label: 'Panjang ideal ATS',
+                    barClass: 'bg-emerald-500',
+                    textClass: 'text-emerald-600',
+                };
+            }
+            return {
+                len,
+                pct: 100,
+                label: 'Agak panjang, pertimbangkan meringkas',
+                barClass: 'bg-rose-400',
+                textClass: 'text-rose-600',
+            };
         },
 
         applySectionOrder() {
@@ -983,6 +1198,7 @@ window.cvEditor = function () {
                 sorted.forEach(slot => container.appendChild(slot));
             });
 
+            this.stampPreviewEditLabels();
             this.checkPageOverflow();
         },
 
@@ -1404,7 +1620,7 @@ window.cvEditor = function () {
             }
 
             this.cv = this.normalizeCvState(this.cv);
-            this.syncActiveDraftRecord();
+            this.syncActiveDraftRecord(false);
             this.persistDraftsStore();
 
             // Watch perubahan untuk autosave otomatis & cek overflow halaman
@@ -1416,9 +1632,15 @@ window.cvEditor = function () {
             this.$watch('cvTitle', () => this.saveToStorage());
             this.$watch('selectedTemplate', () => {
                 this.saveToStorage();
-                this.$nextTick(() => this.applySectionOrder());
+                this.$nextTick(() => {
+                    this.applySectionOrder();
+                    this.syncPreviewActiveSpotlight();
+                });
                 this.checkPageOverflow();
                 setTimeout(() => this.checkPageOverflow(), 120);
+            });
+            this.$watch('activeSection', () => {
+                this.$nextTick(() => this.syncPreviewActiveSpotlight());
             });
             this.$watch('selectedFont', () => { this.saveToStorage(); this.checkPageOverflow(); });
             this.$watch('docFontSize', () => { this.saveToStorage(); this.checkPageOverflow(); });
@@ -1452,8 +1674,35 @@ window.cvEditor = function () {
             });
 
             // Initial section order & overflow check
-            this.$nextTick(() => this.applySectionOrder());
+            this.$nextTick(() => {
+                this.stampPreviewEditLabels();
+                this.applySectionOrder();
+                this.syncPreviewActiveSpotlight();
+            });
             setTimeout(() => this.checkPageOverflow(), 500);
+
+            // Global keyboard shortcuts (Ctrl+P, Ctrl+S, Ctrl+\)
+            window.addEventListener('keydown', (event) => {
+                const mod = event.ctrlKey || event.metaKey;
+                if (!mod) return;
+
+                const key = String(event.key || '').toLowerCase();
+                if (key === 'p') {
+                    event.preventDefault();
+                    this.triggerDownloadPdf();
+                    return;
+                }
+                if (key === 's') {
+                    event.preventDefault();
+                    this.saveToStorage();
+                    this.showToast('Draft sudah tersimpan otomatis di browser.', 'success', 'Tersimpan');
+                    return;
+                }
+                if (event.key === '\\') {
+                    event.preventDefault();
+                    this.toggleFocusPreview();
+                }
+            });
 
             if (this.cvAiEnabled) {
                 this.refreshRefineQuota();
@@ -1462,6 +1711,9 @@ window.cvEditor = function () {
 
         // Autosave ke LocalStorage (Multi-Draft + Mirror Legacy Key)
         saveToStorage() {
+            if (this._isApplyingDraft) {
+                return;
+            }
             this.syncActiveDraftRecord();
             const saved = this.persistDraftsStore();
             if (saved) {

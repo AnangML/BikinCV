@@ -103,6 +103,99 @@
     display: block;
 }
 
+/* Studio Canvas Dot-Grid & Realistic Layered Paper Shadow */
+.preview-canvas-studio {
+    background-color: #f4f4f5;
+    background-image: radial-gradient(rgba(24, 24, 27, 0.085) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.preview-canvas-studio-dark {
+    background-color: #18181b;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+    background-size: 18px 18px;
+    scrollbar-color: #3f3f46 transparent;
+}
+
+.preview-canvas-studio-dark::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+}
+
+.preview-canvas-studio-dark::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
+}
+
+.preview-canvas-studio-dark .a4-sheet-paper {
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 18px 40px -12px rgba(0, 0, 0, 0.55),
+        0 36px 80px -24px rgba(0, 0, 0, 0.5);
+}
+
+.a4-sheet-paper {
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        0 12px 32px -12px rgba(15, 23, 42, 0.14),
+        0 28px 60px -24px rgba(15, 23, 42, 0.12);
+}
+
+/* Screen-Only Click-to-Edit Hover Indicator on A4 Preview */
+@media screen {
+    #cv-sheet .cv-section-slot[data-cv-section],
+    #cv-sheet header {
+        position: relative;
+        border-radius: 6px;
+        transition: outline-color 140ms ease, background-color 140ms ease;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:hover,
+    #cv-sheet header:hover {
+        outline: 1.5px dashed rgba(24, 24, 27, 0.22);
+        outline-offset: 4px;
+        cursor: pointer;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]::after,
+    #cv-sheet header::after {
+        content: attr(data-edit-label);
+        position: absolute;
+        top: -12px;
+        right: 0;
+        padding: 2px 7px;
+        border-radius: 9999px;
+        background-color: #18181b;
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif !important;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1.4;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(2px);
+        transition: opacity 140ms ease, transform 140ms ease;
+        pointer-events: none;
+        z-index: 15;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:not([data-edit-label])::after,
+    #cv-sheet header:not([data-edit-label])::after {
+        display: none;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]:hover::after,
+    #cv-sheet header:hover::after {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    #cv-sheet .cv-section-slot[data-active-section="true"],
+    #cv-sheet header[data-active-section="true"] {
+        box-shadow: -3px 0 0 0 rgba(24, 24, 27, 0.28);
+        background-color: rgba(24, 24, 27, 0.015);
+    }
+}
+
 /* Custom Scrollbar for Form Panel & Preview Canvas */
 .custom-scrollbar {
     scrollbar-width: thin;
@@ -348,6 +441,17 @@ html.bikincv-intro-skip #bikincv-intro {
     h1, h2, h3, header {
         break-after: avoid !important;
         page-break-after: avoid !important;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section],
+    #cv-sheet header {
+        outline: none !important;
+    }
+
+    #cv-sheet .cv-section-slot[data-cv-section]::after,
+    #cv-sheet header::after {
+        display: none !important;
+        content: none !important;
     }
 
     /* 2. Poin pengalaman kerja, pendidikan, dan proyek tidak boleh terpotong di tengah */
