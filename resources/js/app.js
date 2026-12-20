@@ -1714,7 +1714,10 @@ window.cvEditor = function () {
                     this.syncPreviewActiveSpotlight();
                 });
                 this.checkPageOverflow();
-                setTimeout(() => this.checkPageOverflow(), 120);
+                setTimeout(() => {
+                    this.applySectionOrder();
+                    this.checkPageOverflow();
+                }, 120);
             });
             this.$watch('activeSection', () => {
                 this.$nextTick(() => this.syncPreviewActiveSpotlight());

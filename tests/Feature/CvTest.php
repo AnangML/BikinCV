@@ -690,5 +690,9 @@ final class CvTest extends TestCase
         $this->assertStringContainsString('bikincv-intro-doc', $content);
         $this->assertStringContainsString('bikincv-intro-scan', $content);
         $this->assertStringContainsString('bikincv-intro-badge', $content);
+        $this->assertStringContainsString('<html lang="id"', $content);
+        $this->assertStringContainsString('onload="this.media=\'all\'"', $content);
+        $this->assertStringContainsString('x-if="selectedTemplate === \'classic\'"', $content);
+        $this->assertStringContainsString('aria-label="Kelola Draft CV"', $content);
     }
 }

@@ -76,10 +76,10 @@
         {{-- TOP NAVIGATION BAR (Edge-to-Edge, Clean, Streamlined App Bar)    --}}
         {{-- ================================================================= --}}
         <header class="no-print sticky top-0 z-40 bg-white border-b border-neutral-200/90 w-full shrink-0">
-            <div class="w-full px-2.5 sm:px-4 md:px-6 h-13 flex items-center justify-between gap-2 sm:gap-3">
+            <div class="w-full px-2.5 sm:px-4 md:px-6 h-13 flex items-center justify-between gap-1.5 sm:gap-3">
                 
                 {{-- Left: Brand, Document Title & Autosave Status --}}
-                <div class="flex items-center gap-2 min-w-0 sm:gap-2.5">
+                <div class="flex items-center gap-2 shrink-0 sm:min-w-0 sm:gap-2.5">
                     <a href="{{ route('cv.editor') }}" class="flex items-center gap-2 shrink-0" title="BikinCV Editor">
                         <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-neutral-900 text-white shadow-2xs">
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -92,7 +92,7 @@
                     <span class="text-neutral-300 hidden sm:inline">/</span>
 
                     {{-- Document Title Inline Edit --}}
-                    <input type="text" x-model="cvTitle" placeholder="Judul CV..."
+                    <input type="text" x-model="cvTitle" placeholder="Judul CV..." aria-label="Judul dokumen CV"
                            class="hidden sm:inline-block text-xs font-medium text-neutral-700 hover:text-neutral-900 bg-transparent hover:bg-neutral-100/70 focus:bg-white rounded px-2 py-1 border-none focus:ring-1 focus:ring-neutral-400 max-w-[100px] md:max-w-[150px] xl:max-w-[190px] truncate"
                            title="Klik untuk mengubah judul dokumen">
 
@@ -108,7 +108,8 @@
                     <button type="button" @click="showStylePanel = !showStylePanel"
                             :aria-expanded="showStylePanel"
                             aria-controls="style-panel"
-                            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-1.5 text-xs font-semibold text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 md:gap-2 md:px-2.5 cursor-pointer">
+                            aria-label="Pengaturan gaya dokumen"
+                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200/90 bg-white px-2 text-xs font-semibold text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 sm:gap-1.5 md:gap-2 md:px-2.5 cursor-pointer">
                         <svg class="h-3.5 w-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h10m4 0h2M4 17h2m4 0h10M14 5v4M8 15v4" />
                         </svg>
@@ -374,17 +375,17 @@
                 </div>
 
                 {{-- Right: Actions (Drafts, Demo, ATS Score, Print CTA) --}}
-                <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <div class="flex shrink-0 items-center gap-1 sm:gap-2">
                     {{-- Multi-Draft Manager Button --}}
                     <button type="button" @click="openDraftsModal()"
-                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 text-xs font-medium text-neutral-600 transition-all hover:border-neutral-200/80 hover:bg-neutral-100/80 hover:text-neutral-900 active:scale-[0.98] md:px-2.5 cursor-pointer"
-                            title="Kelola beberapa draft CV di browser">
+                            class="inline-flex h-8 w-8 items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent text-xs font-medium text-neutral-600 transition-all hover:border-neutral-200/80 hover:bg-neutral-100/80 hover:text-neutral-900 active:scale-[0.98] sm:w-auto sm:px-2 md:px-2.5 cursor-pointer"
+                            title="Kelola beberapa draft CV di browser" aria-label="Kelola Draft CV">
                         <svg class="h-3.5 w-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
                         </svg>
                         <span class="hidden sm:inline">Draft</span>
                         <span x-show="drafts.length > 1" x-cloak
-                              class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-[9px] font-semibold leading-none text-neutral-600"
+                              class="hidden rounded bg-neutral-100 px-1 py-0.5 font-mono text-[9px] font-semibold leading-none text-neutral-600 sm:inline"
                               x-text="drafts.length"></span>
                     </button>
 
@@ -392,7 +393,7 @@
                     <div class="relative" x-data="{ openDemoMenu: false }" @click.outside="openDemoMenu = false">
                         <button type="button" @click="openDemoMenu = !openDemoMenu"
                                 class="inline-flex h-8 px-2 md:px-2.5 items-center gap-1 md:gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-transparent hover:bg-neutral-100/80 border border-transparent hover:border-neutral-200/80 rounded-lg transition-all active:scale-[0.98] cursor-pointer"
-                                title="Pilih contoh data CV untuk pengujian template">
+                                title="Pilih contoh data CV untuk pengujian template" aria-label="Pilih contoh data CV">
                             <span>Demo</span>
                             <svg class="w-3 h-3 text-neutral-400 transition-transform" :class="openDemoMenu ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -445,9 +446,9 @@
                         <span><span class="hidden sm:inline">ATS </span><strong class="text-neutral-900 font-semibold" x-text="atsScore + '%'"></strong></span>
                     </button>
 
-                    {{-- Primary CTA: Unduh PDF --}}
+                    {{-- Primary CTA: Unduh PDF (Desktop/Tablet; Mobile uses sticky bottom Cetak button) --}}
                     <button type="button" @click="triggerDownloadPdf()"
-                            class="h-8 px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg transition-all active:scale-[0.98] cursor-pointer shadow-xs"
+                            class="hidden sm:inline-flex h-8 px-2.5 sm:px-3.5 items-center gap-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg transition-all active:scale-[0.98] cursor-pointer shadow-xs"
                             title="Unduh / Cetak PDF (Ctrl+P)">
                         <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
@@ -476,8 +477,8 @@
                 <div class="sticky top-0 z-10 px-4 py-2.5 border-b border-neutral-200/80 bg-white/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-baseline justify-between gap-2">
-                            <span class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Formulir CV</span>
-                            <span class="text-[10px] font-mono text-neutral-400 shrink-0" x-text="sidebarFilledCount + '/' + sidebarTotalCount + ' bagian'"></span>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold text-neutral-600">Formulir CV</span>
+                            <span class="text-[10px] font-mono text-neutral-500 shrink-0" x-text="sidebarFilledCount + '/' + sidebarTotalCount + ' bagian'"></span>
                         </div>
                         <div class="mt-1.5 h-1 w-full rounded-full bg-neutral-100 overflow-hidden">
                             <div class="h-full rounded-full bg-neutral-900 transition-all duration-300"
@@ -503,7 +504,7 @@
                             <span class="hidden sm:inline">Ekspor</span>
                         </button>
                         <button type="button" @click="resetForm()"
-                                class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-neutral-400 hover:text-rose-600 hover:bg-white hover:shadow-2xs cursor-pointer transition-all"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-neutral-500 hover:text-rose-600 hover:bg-white hover:shadow-2xs cursor-pointer transition-all"
                                 title="Kosongkan formulir" aria-label="Kosongkan formulir">
                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5.6 9a7 7 0 0111.8-2.6L20 9M18.4 15a7 7 0 01-11.8 2.6L4 15" />
@@ -515,7 +516,7 @@
 
                 {{-- Mobile Document Title Input --}}
                 <div class="px-3.5 pt-3 sm:hidden shrink-0">
-                    <label for="mobile-cv-title" class="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400 mb-1">Judul Dokumen</label>
+                    <label for="mobile-cv-title" class="block text-[10px] uppercase tracking-wider font-semibold text-neutral-500 mb-1">Judul Dokumen</label>
                     <input id="mobile-cv-title" type="text" x-model="cvTitle" placeholder="Judul CV..." aria-label="Judul CV"
                            class="w-full min-h-[36px] text-xs font-medium text-neutral-800 rounded-lg border border-neutral-200/90 bg-white px-2.5 py-1.5 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 placeholder:text-neutral-400 transition-colors">
                 </div>
@@ -804,7 +805,7 @@
                                 <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
                                     <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Kontak</span>
                                     <div class="space-y-2.5">
-                                        <div class="grid grid-cols-2 gap-2">
+                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">Email</label>
                                                 <input type="email" x-model="cv.personal.email" placeholder="nama@email.com"
@@ -828,7 +829,7 @@
                                 <div class="p-3 bg-white border border-neutral-200/90 rounded-lg space-y-2.5 shadow-2xs">
                                     <span class="block uppercase tracking-wider text-[10px] font-semibold text-neutral-400">Tautan & Sosial</span>
                                     <div class="space-y-2.5">
-                                        <div class="grid grid-cols-2 gap-2">
+                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-2">
                                             <div>
                                                 <label class="block text-[11px] font-medium text-neutral-600 mb-1">LinkedIn</label>
                                                 <input type="text" x-model="cv.personal.linkedin" placeholder="linkedin.com/in/user"
@@ -1073,18 +1074,22 @@
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Poin Pencapaian</label>
                                             <template x-for="(bullet, bIdx) in exp.bullets" :key="bIdx">
                                                 <div class="flex items-start gap-1.5">
-                                                    <span class="text-neutral-300 text-[10px] mt-2">•</span>
-                                                    <textarea x-model="exp.bullets[bIdx]" rows="2" placeholder="Pencapaian & dampak..."
-                                                              class="flex-1 min-h-[54px] resize-y text-xs leading-relaxed rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors"></textarea>
-                                                    <button type="button" @click="openAiRefine('experience.bullet', { expIdx, bIdx })"
-                                                            :disabled="!cvAiEnabled || refine.loading || !bullet || !bullet.trim()"
-                                                            class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                                                            :title="cvAiEnabled ? 'Poles poin ini dengan AI' : 'Koreksi AI belum dikonfigurasi'">
-                                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-                                                        </svg>
-                                                    </button>
-                                                    <button type="button" @click="removeBullet(expIdx, bIdx)" aria-label="Hapus poin" class="mt-0.5 text-neutral-400 hover:text-rose-600 text-xs px-1 py-1 cursor-pointer">✕</button>
+                                                    <span class="text-neutral-400 text-[10px] mt-2.5">•</span>
+                                                    <textarea x-model="exp.bullets[bIdx]" rows="3" placeholder="Pencapaian & dampak..."
+                                                              class="flex-1 min-h-[78px] resize-y text-xs leading-relaxed rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-2 bg-white transition-colors"></textarea>
+                                                    <div class="flex flex-col gap-1 shrink-0 pt-0.5">
+                                                        <button type="button" @click="openAiRefine('experience.bullet', { expIdx, bIdx })"
+                                                                :disabled="!cvAiEnabled || refine.loading || !bullet || !bullet.trim()"
+                                                                class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                                aria-label="Poles poin dengan AI"
+                                                                :title="cvAiEnabled ? 'Poles poin ini dengan AI' : 'Koreksi AI belum dikonfigurasi'">
+                                                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                                            </svg>
+                                                        </button>
+                                                        <button type="button" @click="removeBullet(expIdx, bIdx)" aria-label="Hapus poin"
+                                                                class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 text-[11px] cursor-pointer">✕</button>
+                                                    </div>
                                                 </div>
                                             </template>
                                             <button type="button" @click="addBullet(expIdx)"
@@ -1894,7 +1899,7 @@
                      :class="isFocusPreview ? 'flex' : (mobileTab === 'preview' ? 'flex' : 'hidden lg:flex')">
                 
                 {{-- Fixed Control Bar (Never scrolls, never overlaps document) --}}
-                <div class="no-print flex h-11 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-neutral-200 bg-white px-3 sm:px-6 text-xs text-neutral-600 z-10">
+                <div class="no-print flex h-11 shrink-0 items-center justify-between gap-1.5 sm:gap-3 border-b border-neutral-200 bg-white px-2.5 sm:px-6 text-xs text-neutral-600 z-10">
                     <div class="flex min-w-0 items-center gap-2">
                         <button type="button" @click="toggleFocusPreview()"
                                 :aria-pressed="isFocusPreview"
@@ -1943,37 +1948,37 @@
                         </div>
                     </div>
 
-                    <div class="flex shrink-0 items-center gap-1.5">
-                        <div class="flex shrink-0 items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5">
+                    <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                        <div class="flex shrink-0 items-center gap-0.5 sm:gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5">
                             <button type="button" @click="zoomOut()"
                                     :disabled="zoomLevel <= 40"
                                     :class="zoomLevel <= 40 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
-                                    class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
+                                    class="inline-flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
                                     title="Perkecil Tampilan Layar (Zoom Out)" aria-label="Perkecil tampilan">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
                                 </svg>
                             </button>
-                            <span class="w-10 select-none text-center font-mono text-[11px] font-semibold tabular-nums text-neutral-800" x-text="zoomLevel + '%'"></span>
+                            <span class="w-8 sm:w-10 select-none text-center font-mono text-[10px] sm:text-[11px] font-semibold tabular-nums text-neutral-800" x-text="zoomLevel + '%'"></span>
                             <button type="button" @click="zoomIn()"
                                     :disabled="zoomLevel >= 150"
                                     :class="zoomLevel >= 150 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
-                                    class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
+                                    class="inline-flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
                                     title="Perbesar Tampilan Layar (Zoom In)" aria-label="Perbesar tampilan">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
                                 </svg>
                             </button>
-                            <span class="mx-0.5 h-4 w-px bg-neutral-200"></span>
+                            <span class="mx-0.5 h-3.5 sm:h-4 w-px bg-neutral-200"></span>
                             <button type="button" @click="fitZoomToPreview(true)"
-                                    class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900"
+                                    class="inline-flex h-6 sm:h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 sm:px-2 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900"
                                     title="Sesuaikan dengan lebar layar" aria-label="Sesuaikan tampilan ke lebar layar">
                                 <span>Pas</span>
                             </button>
                             <button type="button" @click="resetZoom()"
-                                    :class="zoomLevel !== 100 ? 'text-neutral-900 hover:bg-white' : 'text-neutral-400 hover:text-neutral-700'"
-                                    class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-medium transition-colors"
-                                    title="Kembalikan ke 100%">
+                                    :class="zoomLevel !== 100 ? 'text-neutral-900 hover:bg-white' : 'text-neutral-500 hover:text-neutral-700'"
+                                    class="inline-flex h-6 sm:h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 sm:px-2 text-[10px] font-medium transition-colors"
+                                    title="Kembalikan ke 100%" aria-label="Reset zoom ke 100 persen">
                                 <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
                                 </svg>
@@ -2037,30 +2042,30 @@
                     {{-- Dynamic Multi-Page Information Banner --}}
                     <div x-show="totalPages > 1 && !isMultiPageDismissed" x-cloak
                          :class="previewBackdrop === 'dark' ? 'border-zinc-700/80 bg-zinc-900/95 text-zinc-200' : 'border-neutral-200 bg-white/95 text-neutral-700'"
-                         class="no-print mb-4 flex w-full max-w-2xl flex-col gap-3 rounded-xl border px-4 py-3 text-xs shadow-xs backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex min-w-0 items-start gap-3 sm:items-center">
+                         class="no-print mb-3 sm:mb-4 flex w-full max-w-2xl flex-col gap-2 sm:gap-3 rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 text-[11px] sm:text-xs shadow-xs backdrop-blur-xs sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-3">
                             <span :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-400' : 'border-neutral-200 bg-neutral-50 text-neutral-500'"
-                                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
+                                  class="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M4.93 19h14.14a2 2 0 001.72-3L13.72 4a2 2 0 00-3.44 0L3.2 16a2 2 0 001.73 3z" />
                                 </svg>
                             </span>
-                            <span class="leading-relaxed">CV Anda saat ini terdiri dari <strong :class="previewBackdrop === 'dark' ? 'text-white' : 'text-neutral-900'" class="font-semibold" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
+                            <span class="leading-relaxed">CV Anda terdiri dari <strong :class="previewBackdrop === 'dark' ? 'text-white' : 'text-neutral-900'" class="font-semibold" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pengalaman ekstensif.</span>
                         </div>
                         <div class="flex shrink-0 items-center justify-end gap-1.5">
                             <button type="button" @click="docDensity = 'density-compact'" x-show="docDensity !== 'density-compact'"
                                     :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900'"
-                                    class="h-8 rounded-lg border px-2.5 text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
+                                    class="h-7 sm:h-8 rounded-lg border px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
                                 Padatkan Spasi
                             </button>
                             <button type="button" @click="docFontSize = 'doc-size-sm'"
                                     :class="previewBackdrop === 'dark' ? 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900'"
-                                    class="h-8 rounded-lg border px-2.5 text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
+                                    class="h-7 sm:h-8 rounded-lg border px-2 sm:px-2.5 text-[10px] sm:text-[11px] font-medium shadow-2xs transition-colors cursor-pointer">
                                 Padatkan (10pt)
                             </button>
                             <button type="button" @click="isMultiPageDismissed = true"
-                                    :class="previewBackdrop === 'dark' ? 'text-zinc-400 hover:bg-zinc-800 hover:text-white' : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700'"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer"
+                                    :class="previewBackdrop === 'dark' ? 'text-zinc-400 hover:bg-zinc-800 hover:text-white' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700'"
+                                    class="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg transition-colors cursor-pointer"
                                     title="Sembunyikan pesan" aria-label="Sembunyikan pesan multi-page">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -2107,64 +2112,88 @@
                         </template>
 
                     {{-- Template 1: The Classic Executive --}}
-                    <div x-show="selectedTemplate === 'classic'" data-template-id="classic">
-                        @include('components.cv-templates.classic')
-                    </div>
+                    <template x-if="selectedTemplate === 'classic'">
+                        <div data-template-id="classic">
+                            @include('components.cv-templates.classic')
+                        </div>
+                    </template>
 
                     {{-- Template 2: Modern Minimalist --}}
-                    <div x-show="selectedTemplate === 'modern'" data-template-id="modern" x-cloak>
-                        @include('components.cv-templates.modern')
-                    </div>
+                    <template x-if="selectedTemplate === 'modern'">
+                        <div data-template-id="modern">
+                            @include('components.cv-templates.modern')
+                        </div>
+                    </template>
 
                     {{-- Template 3: Tech & Engineering Specialist --}}
-                    <div x-show="selectedTemplate === 'tech'" data-template-id="tech" x-cloak>
-                        @include('components.cv-templates.tech')
-                    </div>
+                    <template x-if="selectedTemplate === 'tech'">
+                        <div data-template-id="tech">
+                            @include('components.cv-templates.tech')
+                        </div>
+                    </template>
 
                     {{-- Template 4: Compact One-Pager --}}
-                    <div x-show="selectedTemplate === 'compact'" data-template-id="compact" x-cloak>
-                        @include('components.cv-templates.compact')
-                    </div>
+                    <template x-if="selectedTemplate === 'compact'">
+                        <div data-template-id="compact">
+                            @include('components.cv-templates.compact')
+                        </div>
+                    </template>
 
                     {{-- Template 5: Academic & Ivy League --}}
-                    <div x-show="selectedTemplate === 'academic'" data-template-id="academic" x-cloak>
-                        @include('components.cv-templates.academic')
-                    </div>
+                    <template x-if="selectedTemplate === 'academic'">
+                        <div data-template-id="academic">
+                            @include('components.cv-templates.academic')
+                        </div>
+                    </template>
 
                     {{-- Template 6: The Nordic Clean --}}
-                    <div x-show="selectedTemplate === 'nordic'" data-template-id="nordic" x-cloak>
-                        @include('components.cv-templates.nordic')
-                    </div>
+                    <template x-if="selectedTemplate === 'nordic'">
+                        <div data-template-id="nordic">
+                            @include('components.cv-templates.nordic')
+                        </div>
+                    </template>
 
                     {{-- Template 7: Finance & Wall Street Elite --}}
-                    <div x-show="selectedTemplate === 'finance'" data-template-id="finance" x-cloak>
-                        @include('components.cv-templates.finance')
-                    </div>
+                    <template x-if="selectedTemplate === 'finance'">
+                        <div data-template-id="finance">
+                            @include('components.cv-templates.finance')
+                        </div>
+                    </template>
 
                     {{-- Template 8: Corporate Enterprise --}}
-                    <div x-show="selectedTemplate === 'corporate'" data-template-id="corporate" x-cloak>
-                        @include('components.cv-templates.corporate')
-                    </div>
+                    <template x-if="selectedTemplate === 'corporate'">
+                        <div data-template-id="corporate">
+                            @include('components.cv-templates.corporate')
+                        </div>
+                    </template>
 
                     {{-- Template 9: The Modern Two-Column (Dual Grid + Foto) --}}
-                    <div x-show="selectedTemplate === 'dual'" data-template-id="dual" x-cloak>
-                        @include('components.cv-templates.dual')
-                    </div>
+                    <template x-if="selectedTemplate === 'dual'">
+                        <div data-template-id="dual">
+                            @include('components.cv-templates.dual')
+                        </div>
+                    </template>
 
                     {{-- Template 10: The Swiss International (Timeline / Margin-Date) --}}
-                    <div x-show="selectedTemplate === 'swiss'" data-template-id="swiss" x-cloak>
-                        @include('components.cv-templates.swiss')
-                    </div>
+                    <template x-if="selectedTemplate === 'swiss'">
+                        <div data-template-id="swiss">
+                            @include('components.cv-templates.swiss')
+                        </div>
+                    </template>
 
                     {{-- Template 11: The Bold Header (Modern Banner & Foto) --}}
-                    <div x-show="selectedTemplate === 'bold'" data-template-id="bold" x-cloak>
-                        @include('components.cv-templates.bold')
-                    </div>
+                    <template x-if="selectedTemplate === 'bold'">
+                        <div data-template-id="bold">
+                            @include('components.cv-templates.bold')
+                        </div>
+                    </template>
 
                     {{-- Template 12: The Editorial / Modern Creative --}}
-                    <div x-show="selectedTemplate === 'editorial'" data-template-id="editorial" x-cloak>
-                        @include('components.cv-templates.editorial')
-                    </div>
+                    <template x-if="selectedTemplate === 'editorial'">
+                        <div data-template-id="editorial">
+                            @include('components.cv-templates.editorial')
+                        </div>
+                    </template>
                 </div> {{-- Akhir #cv-sheet --}}
             </div> {{-- Akhir #cv-sheet-scaler --}}
         </div> {{-- Akhir .zoom-viewport --}}
