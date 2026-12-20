@@ -5,11 +5,11 @@
         {{-- ================================================================= --}}
         {{-- KOLOM KIRI (Sidebar ~34%): Foto, Kontak, Keahlian & Sertifikasi   --}}
         {{-- ================================================================= --}}
-        <aside class="w-[34%] shrink-0 pr-4 border-r border-slate-200 space-y-5 text-xs">
+        <aside class="w-[34%] shrink-0 pr-4 border-r border-slate-200 text-xs">
             
             {{-- Foto Profil Profesional (Opsional) --}}
             <template x-if="cv.personal.photo">
-                <div class="text-center pb-1">
+                <div class="text-center pb-4">
                     <img :src="cv.personal.photo" alt="Foto Profil"
                          class="w-32 h-32 mx-auto rounded-xl object-cover border-2 shadow-xs transition-transform"
                          :style="getPhotoStyle()">
@@ -17,7 +17,7 @@
             </template>
 
             {{-- 1. Kontak Pribadi & Tautan --}}
-            <section class="break-inside-avoid">
+            <section class="mb-4.5 break-inside-avoid">
                 <h3 class="text-[11px] font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
                     :style="'border-color: ' + accentColor + '; color: ' + accentColor"
                     x-text="t('contact')">
@@ -69,8 +69,9 @@
             </section>
 
             {{-- 2. Keahlian & Keterampilan --}}
+            <div class="cv-section-slot" data-cv-section="skills">
             <template x-if="hasVisibleSkills">
-                <section class="break-inside-avoid">
+                <section class="mb-4.5 break-inside-avoid">
                     <h3 class="text-[11px] font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
                         :style="'border-color: ' + accentColor + '; color: ' + accentColor"
                         x-text="t('skills')">
@@ -87,8 +88,10 @@
                     </div>
                 </section>
             </template>
+            </div>
 
             {{-- 3. Sertifikasi & Lisensi --}}
+            <div class="cv-section-slot" data-cv-section="certifications">
             <template x-if="cv.certifications && cv.certifications.length > 0">
                 <section class="mb-4.5 break-inside-avoid">
                     <h3 class="text-[11px] font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
@@ -118,8 +121,10 @@
                     </div>
                 </section>
             </template>
+            </div>
 
             {{-- 4. Bahasa yang Dikuasai --}}
+            <div class="cv-section-slot" data-cv-section="languages">
             <template x-if="cv.languages && cv.languages.length > 0">
                 <section class="mb-4.5 break-inside-avoid">
                     <h3 class="text-[11px] font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
@@ -145,6 +150,7 @@
                     </div>
                 </section>
             </template>
+            </div>
         </aside>
 
         {{-- ================================================================= --}}
@@ -163,6 +169,7 @@
             </header>
 
             {{-- Seksi: Ringkasan Profil --}}
+            <div class="cv-section-slot" data-cv-section="summary">
             <template x-if="cv.personal.summary">
                 <section class="mb-4.5 break-inside-avoid">
                     <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2 border-b flex items-center justify-between"
@@ -172,8 +179,10 @@
                     <p class="text-xs text-slate-800 leading-relaxed text-justify" x-text="cv.personal.summary"></p>
                 </section>
             </template>
+            </div>
 
             {{-- Seksi: Pengalaman Kerja --}}
+            <div class="cv-section-slot" data-cv-section="experience">
             <template x-if="cv.experiences && cv.experiences.length > 0">
                 <section class="mb-4.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2.5 border-b flex items-center justify-between"
@@ -211,8 +220,10 @@
                     </div>
                 </section>
             </template>
+            </div>
 
             {{-- Seksi: Riwayat Pendidikan --}}
+            <div class="cv-section-slot" data-cv-section="education">
             <template x-if="cv.educations && cv.educations.length > 0">
                 <section class="mb-4.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2.5 border-b flex items-center justify-between"
@@ -248,8 +259,10 @@
                     </div>
                 </section>
             </template>
+            </div>
 
             {{-- Seksi: Proyek Portofolio --}}
+            <div class="cv-section-slot" data-cv-section="projects">
             <template x-if="cv.projects && cv.projects.length > 0">
                 <section class="mb-4.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2.5 border-b"
@@ -278,8 +291,10 @@
                     </div>
                 </section>
             </template>
+            </div>
 
             {{-- Seksi: Pelatihan & Seminar --}}
+            <div class="cv-section-slot" data-cv-section="trainings">
             <template x-if="cv.trainings && cv.trainings.length > 0">
                 <section class="mb-4.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider pb-1 mb-2.5 border-b flex items-center justify-between"
@@ -321,6 +336,7 @@
                     </div>
                 </section>
             </template>
+            </div>
         </main>
     </div>
 </div>

@@ -1,4 +1,4 @@
-﻿<x-layouts.app>
+<x-layouts.app>
     <script>
         window.__BIKINCV_SEED__ = @json($seededCv ?? null);
         window.__BIKINCV_AI_ENABLED__ = @json((bool) ($cvAiEnabled ?? false));
@@ -6,7 +6,7 @@
     @php
         $styleTemplateGroups = [
             [
-                'label' => 'Tanpa Foto (ATS Standar)',
+                'label' => 'Klasik & Korporat (1 Kolom · Foto Opsional)',
                 'items' => [
                     ['id' => 'classic', 'label' => 'The Classic Executive'],
                     ['id' => 'modern', 'label' => 'Modern Minimalist'],
@@ -19,7 +19,7 @@
                 ],
             ],
             [
-                'label' => 'Dengan Foto (Opsional)',
+                'label' => 'Modern, 2 Kolom & Kreatif (Foto Opsional)',
                 'items' => [
                     ['id' => 'dual', 'label' => 'The Modern Two-Column (Foto)'],
                     ['id' => 'swiss', 'label' => 'The Swiss International (Timeline)'],
@@ -53,6 +53,12 @@
             ['id' => 'doc-size-sm', 'label' => '10pt', 'hint' => 'Padat'],
             ['id' => 'doc-size-base', 'label' => '11pt', 'hint' => 'Standar'],
             ['id' => 'doc-size-lg', 'label' => '12pt', 'hint' => 'Longgar'],
+        ];
+
+        $styleDensities = [
+            ['id' => 'density-compact', 'label' => 'Padat', 'hint' => 'Rapat'],
+            ['id' => 'density-normal', 'label' => 'Normal', 'hint' => 'Seimbang'],
+            ['id' => 'density-relaxed', 'label' => 'Lega', 'hint' => 'Longgar'],
         ];
 
         $styleAccentColors = [
@@ -143,13 +149,14 @@
                                                 <span class="h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
                                                 <span>{{ $group['label'] }}</span>
                                             </div>
-                                            <div class="grid grid-cols-2 gap-1.5">
+                                            <div class="grid grid-cols-2 gap-2">
                                                 @foreach ($group['items'] as $template)
                                                     <button type="button" @click="selectedTemplate = '{{ $template['id'] }}'"
                                                             :aria-pressed="selectedTemplate === '{{ $template['id'] }}'"
                                                             :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
-                                                            class="flex min-h-[42px] items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium leading-snug transition-all cursor-pointer">
-                                                        <span>{!! $template['label'] !!}</span>
+                                                            class="flex min-h-[60px] items-center gap-2.5 rounded-lg border p-2 text-left text-[11px] font-medium leading-snug transition-all cursor-pointer">
+                                                        <x-template-wireframe :id="$template['id']" />
+                                                        <span class="min-w-0 flex-1">{!! $template['label'] !!}</span>
                                                         <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors"
                                                               :class="selectedTemplate === '{{ $template['id'] }}' ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-transparent'">
                                                             <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -230,9 +237,76 @@
                                     </div>
                                 </section>
                             </div>
-                        </div>
 
-                        <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/80 px-5 py-3">
+                        <div class="border-t border-neutral-100 pt-4 space-y-4">
+                            <section>
+                                <div class="mb-2.5 flex items-center justify-between gap-3">
+                                    <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Kerapatan Spasi</h4>
+                                    <span class="text-[10px] font-medium text-neutral-500" x-text="selectedDensityLabel"></span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    @foreach ($styleDensities as $density)
+                                        <button type="button" @click="docDensity = '{{ $density['id'] }}'"
+                                                :aria-pressed="docDensity === '{{ $density['id'] }}'"
+                                                :class="docDensity === '{{ $density['id'] }}' ? 'border-neutral-900 bg-neutral-50 text-neutral-900 shadow-2xs' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50/70 hover:text-neutral-900'"
+                                                class="flex flex-col items-center gap-0.5 rounded-lg border px-2 py-2 transition-all cursor-pointer">
+                                            <span class="text-[11px] font-semibold">{{ $density['label'] }}</span>
+                                            <span class="text-[9px] text-neutral-400">{{ $density['hint'] }}</span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </section>
+
+                            <section class="border-t border-neutral-100 pt-4" x-data="{ openSectionOrder: false }">
+                                <button type="button" @click="openSectionOrder = !openSectionOrder"
+                                        :aria-expanded="openSectionOrder"
+                                        class="flex w-full items-center justify-between gap-3 text-left cursor-pointer">
+                                    <div>
+                                        <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Urutan Seksi CV</h4>
+                                        <p class="mt-0.5 text-[10px] text-neutral-500"
+                                           x-text="isCustomSectionOrder ? 'Urutan kustom aktif' : 'Mengikuti urutan bawaan template'"></p>
+                                    </div>
+                                    <svg class="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform"
+                                         :class="openSectionOrder ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+
+                                <div x-show="openSectionOrder" x-collapse class="mt-3 space-y-2.5">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" @click="applySectionPreset('template')"
+                                                :class="!isCustomSectionOrder ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50'"
+                                                class="rounded-md border px-2 py-1 text-[10px] font-medium transition-colors cursor-pointer">Bawaan Template</button>
+                                        <button type="button" @click="applySectionPreset('standard')"
+                                                class="rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 transition-colors cursor-pointer">Standar</button>
+                                        <button type="button" @click="applySectionPreset('freshgrad')"
+                                                class="rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 transition-colors cursor-pointer">Fresh Grad</button>
+                                        <button type="button" @click="applySectionPreset('tech')"
+                                                class="rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 transition-colors cursor-pointer">Tech / Dev</button>
+                                    </div>
+
+                                    <div class="divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                                        <template x-for="(secKey, sIdx) in effectiveSectionOrder" :key="secKey">
+                                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[11px]">
+                                                <div class="flex min-w-0 items-center gap-2">
+                                                    <span class="w-4 font-mono text-[9px] text-neutral-400" x-text="(sIdx + 1) + '.'"></span>
+                                                    <span class="truncate font-medium text-neutral-700" x-text="sectionLabel(secKey)"></span>
+                                                </div>
+                                                <div class="flex shrink-0 items-center gap-0.5 rounded border border-neutral-200/80 bg-neutral-50 p-0.5 text-[10px] text-neutral-500">
+                                                    <button type="button" @click="moveCvSection(sIdx, -1)" :disabled="sIdx === 0"
+                                                            class="inline-flex h-5 w-5 items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-25 cursor-pointer" title="Naik">↑</button>
+                                                    <button type="button" @click="moveCvSection(sIdx, 1)" :disabled="sIdx === effectiveSectionOrder.length - 1"
+                                                            class="inline-flex h-5 w-5 items-center justify-center rounded hover:bg-white hover:text-neutral-900 disabled:opacity-25 cursor-pointer" title="Turun">↓</button>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/80 px-5 py-3">
                             <div class="flex min-w-0 items-center gap-2 text-[10px] text-neutral-400">
                                 <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"></span>
                                 <span class="truncate">Perubahan tersimpan otomatis</span>
@@ -245,12 +319,25 @@
                     </div>
                 </div>
 
-                {{-- Right: Actions (Demo, ATS Score, Cloud, Print CTA) --}}
+                {{-- Right: Actions (Drafts, Demo, ATS Score, Print CTA) --}}
                 <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    {{-- Multi-Draft Manager Button --}}
+                    <button type="button" @click="showDraftsModal = true"
+                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200/90 bg-white px-2 text-xs font-medium text-neutral-600 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 md:px-2.5 cursor-pointer"
+                            title="Kelola beberapa draft CV di browser">
+                        <svg class="h-3.5 w-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                        </svg>
+                        <span class="hidden sm:inline">Draft</span>
+                        <span x-show="drafts.length > 1" x-cloak
+                              class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-[9px] font-semibold leading-none text-neutral-600"
+                              x-text="drafts.length"></span>
+                    </button>
+
                     {{-- Load Demo Data Dropdown (1 Lembar vs Multi-Page 3+ Lembar) --}}
                     <div class="relative" x-data="{ openDemoMenu: false }" @click.outside="openDemoMenu = false">
                         <button type="button" @click="openDemoMenu = !openDemoMenu"
-                                class="hidden md:inline-flex h-8 px-2.5 items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-200/90 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                                class="inline-flex h-8 px-2 md:px-2.5 items-center gap-1 md:gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-200/90 rounded-lg transition-colors cursor-pointer shadow-2xs"
                                 title="Pilih contoh data CV untuk pengujian template">
                             <span>Demo</span>
                             <svg class="w-3 h-3 text-neutral-400 transition-transform" :class="openDemoMenu ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -258,7 +345,7 @@
                             </svg>
                         </button>
                         <div x-show="openDemoMenu" x-cloak x-transition.opacity.duration.150ms
-                             class="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl shadow-neutral-950/10">
+                             class="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl shadow-neutral-950/10">
                             <p class="px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Contoh Data CV</p>
                             <button type="button" @click="loadDemoData('default'); openDemoMenu = false"
                                     class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-neutral-50 cursor-pointer">
@@ -367,6 +454,13 @@
                     </div>
                 </div>
 
+                {{-- Mobile Document Title Input --}}
+                <div class="px-3.5 pt-3 sm:hidden shrink-0">
+                    <label for="mobile-cv-title" class="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400 mb-1">Judul Dokumen</label>
+                    <input id="mobile-cv-title" type="text" x-model="cvTitle" placeholder="Judul CV..." aria-label="Judul CV"
+                           class="w-full min-h-[36px] text-xs font-medium text-neutral-800 rounded-lg border border-neutral-200/90 bg-white px-2.5 py-1.5 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 placeholder:text-neutral-400 transition-colors">
+                </div>
+
                 {{-- Global AI / ATS Auto-Translation Card --}}
                 <div class="px-3.5 pt-3 shrink-0">
                     <div class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-3 py-2.5">
@@ -425,6 +519,44 @@
                                 <span class="truncate" x-text="translationProgressText"></span>
                             </div>
                             <span class="text-[9px] text-neutral-400 font-mono shrink-0">Gemini AI</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Global AI Refine & Local Spellcheck Card --}}
+                <div class="px-3.5 pt-2.5 shrink-0">
+                    <div class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-3 py-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <span class="h-2 w-2 shrink-0 rounded-full"
+                                      :class="!cvAiEnabled ? 'bg-neutral-300' : (refine.quota && !refine.quota.available ? 'bg-amber-500' : 'bg-emerald-500')"></span>
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400 leading-tight">Koreksi Teks</span>
+                                    <span class="block truncate text-[11px] font-medium text-neutral-600 leading-tight mt-0.5"
+                                          x-text="refineQuotaSummaryText()"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 grid grid-cols-2 gap-1.5">
+                            <button type="button" @click="openLocalRefine('all')"
+                                    :disabled="refine.loading || !hasRefinableCvText()"
+                                    class="inline-flex h-7 items-center justify-center gap-1 rounded-md border border-neutral-200/90 bg-white px-2 text-[10px] font-semibold text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                    title="Rapikan typo seluruh CV dengan Hunspell lokal tanpa kuota AI">
+                                <svg class="h-3 w-3 shrink-0 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span class="truncate">Rapikan Semua</span>
+                            </button>
+                            <button type="button" @click="openAiRefine('all')"
+                                    :disabled="!cvAiEnabled || refine.loading || !hasRefinableCvText() || (refine.quota && !refine.quota.available)"
+                                    class="inline-flex h-7 items-center justify-center gap-1 rounded-md bg-neutral-900 px-2 text-[10px] font-semibold text-white shadow-2xs transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                    :title="cvAiEnabled ? 'Koreksi ringkasan, pengalaman, proyek, dan pelatihan dalam 1 permintaan review' : 'Koreksi AI belum dikonfigurasi'">
+                                <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                                </svg>
+                                <span class="truncate">Poles Seluruh CV</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -516,7 +648,7 @@
                                             {{-- Bentuk Foto --}}
                                             <div>
                                                 <label class="block text-[11px] font-semibold text-neutral-600 mb-1.5">Bentuk Foto</label>
-                                                <div class="flex items-center gap-1.5">
+                                                <div class="flex items-start gap-1.5">
                                                     <template x-for="shape in ['circle', 'rounded', 'square']" :key="shape">
                                                         <button type="button"
                                                                 @click="cv.personal.photoShape = shape"
@@ -819,19 +951,19 @@
                                         <div class="space-y-1.5 pt-1 border-t border-neutral-100">
                                             <label class="block text-[11px] font-medium text-neutral-600 mb-1">Poin Pencapaian</label>
                                             <template x-for="(bullet, bIdx) in exp.bullets" :key="bIdx">
-                                                <div class="flex items-center gap-1.5">
-                                                    <span class="text-neutral-300 text-[10px]">•</span>
-                                                    <input type="text" x-model="exp.bullets[bIdx]" placeholder="Pencapaian & dampak..."
-                                                           class="flex-1 min-h-[34px] text-xs rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors">
+                                                <div class="flex items-start gap-1.5">
+                                                    <span class="text-neutral-300 text-[10px] mt-2">•</span>
+                                                    <textarea x-model="exp.bullets[bIdx]" rows="2" placeholder="Pencapaian & dampak..."
+                                                              class="flex-1 min-h-[54px] resize-y text-xs leading-relaxed rounded-lg border border-neutral-200/90 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5 px-2.5 py-1.5 bg-white transition-colors"></textarea>
                                                     <button type="button" @click="openAiRefine('experience.bullet', { expIdx, bIdx })"
                                                             :disabled="!cvAiEnabled || refine.loading || !bullet || !bullet.trim()"
-                                                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                                                            class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                                                             :title="cvAiEnabled ? 'Poles poin ini dengan AI' : 'Koreksi AI belum dikonfigurasi'">
                                                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
                                                         </svg>
                                                     </button>
-                                                    <button type="button" @click="removeBullet(expIdx, bIdx)" class="text-neutral-400 hover:text-rose-600 text-xs px-1 cursor-pointer">✕</button>
+                                                    <button type="button" @click="removeBullet(expIdx, bIdx)" aria-label="Hapus poin" class="mt-0.5 text-neutral-400 hover:text-rose-600 text-xs px-1 py-1 cursor-pointer">✕</button>
                                                 </div>
                                             </template>
                                             <button type="button" @click="addBullet(expIdx)"
@@ -1554,9 +1686,9 @@
                     </div>
 
                     <div class="flex shrink-0 items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-0.5">
-                        <button type="button" @click="zoomLevel = Math.max(50, zoomLevel - 10)"
-                                :disabled="zoomLevel <= 50"
-                                :class="zoomLevel <= 50 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
+                        <button type="button" @click="zoomOut()"
+                                :disabled="zoomLevel <= 40"
+                                :class="zoomLevel <= 40 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
                                 class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
                                 title="Perkecil Tampilan Layar (Zoom Out)" aria-label="Perkecil tampilan">
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1564,7 +1696,7 @@
                             </svg>
                         </button>
                         <span class="w-10 select-none text-center font-mono text-[11px] font-semibold tabular-nums text-neutral-800" x-text="zoomLevel + '%'"></span>
-                        <button type="button" @click="zoomLevel = Math.min(150, zoomLevel + 10)"
+                        <button type="button" @click="zoomIn()"
                                 :disabled="zoomLevel >= 150"
                                 :class="zoomLevel >= 150 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:text-neutral-900'"
                                 class="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-600 transition-colors"
@@ -1574,7 +1706,12 @@
                             </svg>
                         </button>
                         <span class="mx-0.5 h-4 w-px bg-neutral-200"></span>
-                        <button type="button" @click="zoomLevel = 100"
+                        <button type="button" @click="fitZoomToPreview(true)"
+                                class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-white hover:text-neutral-900"
+                                title="Sesuaikan dengan lebar layar" aria-label="Sesuaikan tampilan ke lebar layar">
+                            <span>Pas</span>
+                        </button>
+                        <button type="button" @click="resetZoom()"
                                 :class="zoomLevel !== 100 ? 'text-neutral-900 hover:bg-white' : 'text-neutral-400 hover:text-neutral-700'"
                                 class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[10px] font-medium transition-colors"
                                 title="Kembalikan ke 100%">
@@ -1601,6 +1738,10 @@
                             <span class="leading-relaxed">CV Anda saat ini terdiri dari <strong class="font-semibold text-neutral-900" x-text="totalPages + ' Halaman'"></strong>. Format multi-page didukung penuh untuk pelamar dengan pengalaman ekstensif.</span>
                         </div>
                         <div class="flex shrink-0 items-center justify-end gap-1.5">
+                            <button type="button" @click="docDensity = 'density-compact'" x-show="docDensity !== 'density-compact'"
+                                    class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                                Padatkan Spasi
+                            </button>
                             <button type="button" @click="docFontSize = 'doc-size-sm'"
                                     class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-700 shadow-2xs transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
                                 Padatkan (10pt)
@@ -1631,7 +1772,7 @@
                             {{-- The Real A4 Sheet Container (Dinamis: selalu kelipatan penuh 297mm per lembar, unscaled 1:1) --}}
                             <div id="cv-sheet"
                                  class="a4-sheet shadow-lg shadow-neutral-900/5 border border-neutral-200/80 relative"
-                                 :class="[ 'font-' + selectedFont, docFontSize ]"
+                                 :class="[ 'font-' + selectedFont, docFontSize, docDensity ]"
                                  :style="'font-family: ' + getFontFamily(selectedFont) + '; min-height: ' + (totalPages * 297) + 'mm;'">
                         
                         {{-- Realistic Multi-Page Paper Gap & Divider (Visual pemisah lembar fisik seperti kertas cetak nyata) --}}
@@ -1729,7 +1870,7 @@
                     </span>
                     <div>
                         <h3 class="text-sm font-semibold text-neutral-900">Kata Kerja Kuat (Action Verbs)</h3>
-                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Gunakan kata kerja aktif berikut pada poin pencapaian kerja.</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Klik kata kerja untuk menyalin ke clipboard.</p>
                     </div>
                 </div>
                 <button type="button" @click="showActionVerbsModal = false" aria-label="Tutup modal kata kerja"
@@ -1744,33 +1885,33 @@
                 <div>
                     <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Teknis &amp; Rekayasa</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Merancang (Designed)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Membangun (Built)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengembangkan (Developed)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengoptimalkan (Optimized)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengintegrasikan (Integrated)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengotomatisasi (Automated)</span>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Designed' : 'Merancang')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Merancang (Designed)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Built' : 'Membangun')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Membangun (Built)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Developed' : 'Mengembangkan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengembangkan (Developed)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Optimized' : 'Mengoptimalkan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengoptimalkan (Optimized)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Integrated' : 'Mengintegrasikan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengintegrasikan (Integrated)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Automated' : 'Mengotomatisasi')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengotomatisasi (Automated)</button>
                     </div>
                 </div>
 
                 <div>
                     <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Kepemimpinan &amp; Manajemen</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Memimpin (Led)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengoordinasikan (Coordinated)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengarahkan (Directed)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mendelegasikan (Delegated)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Membimbing (Mentored)</span>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Led' : 'Memimpin')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Memimpin (Led)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Coordinated' : 'Mengoordinasikan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengoordinasikan (Coordinated)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Directed' : 'Mengarahkan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengarahkan (Directed)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Delegated' : 'Mendelegasikan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mendelegasikan (Delegated)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Mentored' : 'Membimbing')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Membimbing (Mentored)</button>
                     </div>
                 </div>
 
                 <div>
                     <h4 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Hasil &amp; Pertumbuhan</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Meningkatkan (Increased)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mengurangi (Reduced)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Memaksimalkan (Maximized)</span>
-                        <span class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700">Mencapai (Attained)</span>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Increased' : 'Meningkatkan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Meningkatkan (Increased)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Reduced' : 'Mengurangi')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mengurangi (Reduced)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Maximized' : 'Memaksimalkan')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Memaksimalkan (Maximized)</button>
+                        <button type="button" @click="copyActionVerb(docLanguage === 'en' ? 'Attained' : 'Mencapai')" class="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white hover:text-neutral-900 cursor-pointer transition-colors">Mencapai (Attained)</button>
                     </div>
                 </div>
             </div>
@@ -1813,7 +1954,24 @@
                 </button>
             </div>
 
-            <div class="custom-scrollbar flex-1 space-y-3 overflow-y-auto px-5 py-5 sm:px-6">
+            <div class="border-b border-neutral-100 bg-neutral-50/70 px-5 py-2 sm:px-6">
+                <div class="grid grid-cols-2 gap-1 rounded-lg bg-neutral-200/70 p-0.5">
+                    <button type="button" @click="atsModalTab = 'audit'"
+                            :aria-pressed="atsModalTab === 'audit'"
+                            :class="atsModalTab === 'audit' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium hover:text-neutral-700'"
+                            class="rounded-md py-1.5 text-[11px] transition-all cursor-pointer">
+                        Checklist ATS
+                    </button>
+                    <button type="button" @click="atsModalTab = 'matcher'"
+                            :aria-pressed="atsModalTab === 'matcher'"
+                            :class="atsModalTab === 'matcher' ? 'bg-white text-neutral-900 font-semibold shadow-2xs' : 'text-neutral-500 font-medium hover:text-neutral-700'"
+                            class="rounded-md py-1.5 text-[11px] transition-all cursor-pointer">
+                        Cocokkan Lowongan (JD)
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="atsModalTab === 'audit'" class="custom-scrollbar flex-1 space-y-3 overflow-y-auto px-5 py-5 sm:px-6">
                 <template x-for="(cat, cIdx) in atsAudit.categories" :key="cIdx">
                     <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
                         <div class="border-b border-neutral-100 bg-neutral-50/70 px-4 py-3">
@@ -1860,6 +2018,81 @@
                 </template>
             </div>
 
+            <div x-show="atsModalTab === 'matcher'" x-cloak class="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+                <div class="space-y-2">
+                    <label for="jd-matcher-input" class="block text-xs font-semibold text-neutral-800">Tempel Deskripsi Lowongan Kerja</label>
+                    <textarea id="jd-matcher-input" x-model="jobDescriptionText" rows="5"
+                              placeholder="Tempel kualifikasi atau job description dari loker yang ingin kamu lamar..."
+                              class="w-full resize-y rounded-xl border border-neutral-200 bg-white p-3 text-xs leading-relaxed text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/5"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] text-neutral-400">Analisis berjalan 100% di browser tanpa mengirim data ke server.</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" @click="clearKeywordMatch()" x-show="jobDescriptionText || keywordMatchResult"
+                                    class="h-8 rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 cursor-pointer">
+                                Bersihkan
+                            </button>
+                            <button type="button" @click="runKeywordMatch()"
+                                    class="h-8 rounded-lg bg-neutral-900 px-3 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
+                                Analisis Kata Kunci
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <template x-if="keywordMatchResult">
+                    <div class="space-y-4">
+                        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-neutral-800">Tingkat Kecocokan Kata Kunci</p>
+                                    <p class="mt-0.5 text-[11px] text-neutral-500"
+                                       x-text="keywordMatchResult.matched.length + ' dari ' + keywordMatchResult.total + ' kata kunci ditemukan di CV kamu.'"></p>
+                                </div>
+                                <span class="font-mono text-lg font-bold"
+                                      :class="keywordMatchResult.matchPercent >= 70 ? 'text-emerald-600' : (keywordMatchResult.matchPercent >= 40 ? 'text-amber-600' : 'text-rose-600')"
+                                      x-text="keywordMatchResult.matchPercent + '%'"></span>
+                            </div>
+                            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+                                <div class="h-full rounded-full transition-all duration-300"
+                                     :class="keywordMatchResult.matchPercent >= 70 ? 'bg-emerald-500' : (keywordMatchResult.matchPercent >= 40 ? 'bg-amber-500' : 'bg-rose-500')"
+                                     :style="'width: ' + keywordMatchResult.matchPercent + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div x-show="keywordMatchResult.missing.length > 0" class="space-y-2">
+                            <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                                Belum Ada di CV (<span x-text="keywordMatchResult.missing.length"></span>)
+                            </h4>
+                            <p class="text-[11px] text-neutral-400">Klik tanda <strong>+</strong> untuk menambahkan langsung ke kategori keahlian pertama (hanya jika memang kamu kuasai).</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="kw in keywordMatchResult.missing" :key="'miss-' + kw">
+                                    <button type="button" @click="addMissingKeywordToSkills(kw)"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 transition-colors hover:border-amber-300 hover:bg-amber-100 cursor-pointer"
+                                            title="Tambah ke Keahlian">
+                                        <span class="font-bold text-amber-600">+</span>
+                                        <span x-text="kw"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div x-show="keywordMatchResult.matched.length > 0" class="space-y-2">
+                            <h4 class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+                                Sudah Cocok di CV (<span x-text="keywordMatchResult.matched.length"></span>)
+                            </h4>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="kw in keywordMatchResult.matched" :key="'hit-' + kw">
+                                    <span class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+                                        <span>✓</span>
+                                        <span x-text="kw"></span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
             <div class="flex items-center justify-between gap-3 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
                 <span class="text-[11px] text-neutral-400">Target skor minimal yang disarankan: <strong class="font-semibold text-neutral-600">80%+</strong>.</span>
                 <button type="button" @click="showAtsAuditModal = false"
@@ -1882,7 +2115,7 @@
                     </span>
                     <div>
                         <h3 class="text-sm font-semibold text-neutral-900">Tips Unduh PDF Bersih Standar ATS</h3>
-                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Hilangkan tanggal, jam, judul &amp; link localhost secara permanen.</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Hilangkan tanggal, jam, judul &amp; URL halaman secara permanen.</p>
                     </div>
                 </div>
                 <button type="button" @click="showPrintGuideModal = false" aria-label="Tutup panduan cetak"
@@ -1920,7 +2153,7 @@
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <p><strong class="font-semibold text-neutral-800">Penting:</strong> Google Chrome dan Edge akan <strong class="font-semibold text-neutral-800">mengingat setelan ini</strong>. Pada unduhan berikutnya, PDF Anda otomatis bersih tanpa tanggal, nama, atau link localhost.</p>
+                    <p><strong class="font-semibold text-neutral-800">Penting:</strong> Google Chrome dan Edge akan <strong class="font-semibold text-neutral-800">mengingat setelan ini</strong>. Pada unduhan berikutnya, PDF Anda otomatis bersih tanpa tanggal, judul, atau URL halaman.</p>
                 </div>
 
                 <label for="dontShowPrintGuideCheckbox" class="flex cursor-pointer items-start gap-2.5 rounded-lg px-0.5 py-0.5">
@@ -2099,6 +2332,83 @@
                             Terapkan Perubahan
                         </button>
                     </div>
+                </div>
+            </div>
+        </x-cv-modal>
+
+        {{-- ================================================================= --}}
+        {{-- MODAL: KELOLA DRAFT CV (MULTI-DRAFT LOCALSTORAGE) --}}
+        {{-- ================================================================= --}}
+        <x-cv-modal show="showDraftsModal" max-width="max-w-lg">
+            <div class="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-semibold text-neutral-900">Kelola Draft CV</h3>
+                        <p class="mt-0.5 text-xs leading-relaxed text-neutral-500">Simpan beberapa versi CV di browser ini untuk posisi berbeda.</p>
+                    </div>
+                </div>
+                <button type="button" @click="showDraftsModal = false" aria-label="Tutup kelola draft"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="custom-scrollbar flex-1 space-y-2 overflow-y-auto px-5 py-4 sm:px-6">
+                <template x-for="draft in sortedDrafts" :key="draft.id">
+                    <div class="rounded-xl border p-3 transition-colors"
+                         :class="draft.id === activeDraftId ? 'border-neutral-900 bg-neutral-50/80 shadow-2xs' : 'border-neutral-200 bg-white hover:border-neutral-300'">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="truncate text-xs font-semibold text-neutral-900" x-text="draft.title || 'Resume Saya'"></span>
+                                    <span x-show="draft.id === activeDraftId"
+                                          class="rounded-full bg-neutral-900 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">Aktif</span>
+                                    <span class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[9px] uppercase text-neutral-500"
+                                          x-text="(draft.docLanguage || 'id')"></span>
+                                </div>
+                                <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-neutral-400">
+                                    <span x-text="draft.selectedTemplate || 'classic'"></span>
+                                    <span>·</span>
+                                    <span x-text="formatDraftTimestamp(draft.updatedAt)"></span>
+                                </div>
+                            </div>
+
+                            <div class="flex shrink-0 items-center gap-1">
+                                <button type="button" x-show="draft.id !== activeDraftId" @click="switchDraft(draft.id)"
+                                        class="h-7 rounded-md border border-neutral-200 bg-white px-2 text-[10px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-100 cursor-pointer">
+                                    Buka
+                                </button>
+                                <button type="button" @click="duplicateDraft(draft.id)"
+                                        class="h-7 rounded-md border border-neutral-200 bg-white px-2 text-[10px] font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer">
+                                    Duplikat
+                                </button>
+                                <button type="button" @click="deleteDraft(draft.id)" :disabled="drafts.length <= 1"
+                                        class="h-7 rounded-md border border-neutral-200 bg-white px-2 text-[10px] font-medium text-neutral-400 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3.5 sm:px-6">
+                <button type="button" @click="duplicateDraft()"
+                        class="h-8 rounded-lg border border-neutral-200 bg-white px-3 text-[11px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-100 cursor-pointer">
+                    + Duplikat Aktif
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="createNewDraft()"
+                            class="h-8 rounded-lg bg-neutral-900 px-3.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
+                        + Draft Baru
+                    </button>
                 </div>
             </div>
         </x-cv-modal>

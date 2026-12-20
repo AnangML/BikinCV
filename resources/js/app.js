@@ -1,6 +1,8 @@
-﻿import Alpine from 'alpinejs';
+import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import { createCvRefineState, cvRefineMethods } from './cv-refine.js';
+import { createCvDraftsState, cvDraftsMethods } from './cv-drafts.js';
+import { createCvKeywordState, cvKeywordMethods } from './cv-keywords.js';
 
 Alpine.plugin(collapse);
 
@@ -83,7 +85,7 @@ const DEFAULT_CV_DATA = {
     certifications: [
         {
             id: 'cert_1',
-            name: 'AWS Certified Solutions Architect â€“ Associate',
+            name: 'AWS Certified Solutions Architect – Associate',
             issuer: 'Amazon Web Services',
             score: '890 / 1000',
             issueDate: 'Jan 2024',
@@ -321,7 +323,7 @@ const MULTIPAGE_CV_DATA = {
     certifications: [
         {
             id: 'cert_1',
-            name: 'AWS Certified Solutions Architect â€“ Professional (SAP-C02)',
+            name: 'AWS Certified Solutions Architect – Professional (SAP-C02)',
             issuer: 'Amazon Web Services',
             score: '920 / 1000',
             issueDate: 'Jan 2024',
@@ -339,7 +341,7 @@ const MULTIPAGE_CV_DATA = {
         },
         {
             id: 'cert_3',
-            name: 'Laravel Certified Developer â€“ Professional Level',
+            name: 'Laravel Certified Developer – Professional Level',
             issuer: 'Laravel LLC',
             score: 'Terverifikasi Sangat Baik',
             issueDate: 'Agu 2022',
@@ -492,7 +494,7 @@ const ENGLISH_CV_DATA = {
     certifications: [
         {
             id: 'cert_1',
-            name: 'AWS Certified Solutions Architect â€“ Associate',
+            name: 'AWS Certified Solutions Architect – Associate',
             issuer: 'Amazon Web Services',
             score: '890 / 1000',
             issueDate: 'Jan 2024',
@@ -804,10 +806,46 @@ const ACCENT_COLOR_LABELS = {
     '#14532d': 'Forest',
 };
 
+const DENSITY_LABELS = {
+    'density-compact': 'Padat',
+    'density-normal': 'Normal',
+    'density-relaxed': 'Lega',
+};
+
+const DEFAULT_SECTION_ORDER = [
+    'summary',
+    'experience',
+    'education',
+    'skills',
+    'projects',
+    'certifications',
+    'trainings',
+    'languages',
+];
+
+const SECTION_ORDER_LABELS = {
+    summary: 'Ringkasan Profil',
+    experience: 'Pengalaman Kerja',
+    education: 'Riwayat Pendidikan',
+    skills: 'Keahlian & Teknologi',
+    projects: 'Proyek Portofolio',
+    certifications: 'Sertifikasi & Lisensi',
+    trainings: 'Pelatihan & Seminar',
+    languages: 'Bahasa yang Dikuasai',
+};
+
+const SECTION_ORDER_PRESETS = {
+    standard: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'trainings', 'languages'],
+    freshgrad: ['summary', 'education', 'projects', 'skills', 'experience', 'certifications', 'trainings', 'languages'],
+    tech: ['summary', 'skills', 'projects', 'experience', 'education', 'certifications', 'trainings', 'languages'],
+};
+
 // Component Alpine: cvEditor (100% Privacy-First, Client-Side Only)
 window.cvEditor = function () {
     return {
         ...createCvRefineState(window.__BIKINCV_AI_ENABLED__ === true),
+        ...createCvDraftsState(),
+        ...createCvKeywordState(),
 
         // State Dokumen
         cv: JSON.parse(JSON.stringify(DEFAULT_CV_DATA)),
@@ -816,7 +854,9 @@ window.cvEditor = function () {
         selectedTemplate: 'classic',
         selectedFont: 'inter',
         docFontSize: 'doc-size-base',
+        docDensity: 'density-normal',
         accentColor: '#111827',
+        sectionOrder: null,
 
         // Translation & Backup State
         isTranslating: false,
@@ -828,6 +868,7 @@ window.cvEditor = function () {
         activeSection: 'personal',
         mobileTab: 'form', // 'form' atau 'preview'
         zoomLevel: 100,
+        hasManualZoom: false,
         isAutosaved: false,
         saveStatusText: 'Draft tersimpan di browser',
         lastSavedTime: '',
@@ -884,6 +925,102 @@ window.cvEditor = function () {
 
         get selectedAccentLabel() {
             return ACCENT_COLOR_LABELS[this.accentColor] || 'Kustom';
+        },
+
+        get selectedDensityLabel() {
+            return DENSITY_LABELS[this.docDensity] || 'Normal';
+        },
+
+        get effectiveSectionOrder() {
+            if (Array.isArray(this.sectionOrder) && this.sectionOrder.length > 0) {
+                const valid = this.sectionOrder.filter(key => DEFAULT_SECTION_ORDER.includes(key));
+                const missing = DEFAULT_SECTION_ORDER.filter(key => !valid.includes(key));
+                return [...valid, ...missing];
+            }
+            return [...DEFAULT_SECTION_ORDER];
+        },
+
+        get isCustomSectionOrder() {
+            return Array.isArray(this.sectionOrder) && this.sectionOrder.length > 0;
+        },
+
+        sectionLabel(key) {
+            return SECTION_ORDER_LABELS[key] || key;
+        },
+
+        applySectionOrder() {
+            const sheet = document.getElementById('cv-sheet');
+            if (!sheet) return;
+
+            const containers = new Set();
+            sheet.querySelectorAll('.cv-section-slot[data-cv-section]').forEach(slot => {
+                if (slot.parentElement) {
+                    containers.add(slot.parentElement);
+                }
+            });
+
+            containers.forEach(container => {
+                const slots = Array.from(container.children).filter(
+                    el => el.classList && el.classList.contains('cv-section-slot') && el.dataset.cvSection,
+                );
+                if (slots.length <= 1) return;
+
+                slots.forEach((slot, idx) => {
+                    if (typeof slot.dataset.defaultOrder === 'undefined') {
+                        slot.dataset.defaultOrder = String(idx);
+                    }
+                });
+
+                const sorted = [...slots].sort((a, b) => {
+                    if (Array.isArray(this.sectionOrder) && this.sectionOrder.length > 0) {
+                        const ia = this.sectionOrder.indexOf(a.dataset.cvSection);
+                        const ib = this.sectionOrder.indexOf(b.dataset.cvSection);
+                        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                    }
+                    return Number(a.dataset.defaultOrder) - Number(b.dataset.defaultOrder);
+                });
+
+                sorted.forEach(slot => container.appendChild(slot));
+            });
+
+            this.checkPageOverflow();
+        },
+
+        moveCvSection(index, direction) {
+            const order = [...this.effectiveSectionOrder];
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= order.length) return;
+            const [item] = order.splice(index, 1);
+            order.splice(targetIndex, 0, item);
+            this.sectionOrder = order;
+            this.$nextTick(() => this.applySectionOrder());
+            this.saveToStorage();
+        },
+
+        applySectionPreset(presetKey) {
+            if (presetKey === 'template') {
+                this.sectionOrder = null;
+                this.$nextTick(() => this.applySectionOrder());
+                this.saveToStorage();
+                this.showToast('Urutan seksi dikembalikan ke bawaan template.', 'info', 'Urutan direset');
+                return;
+            }
+
+            const preset = SECTION_ORDER_PRESETS[presetKey];
+            if (!preset) return;
+            this.sectionOrder = [...preset];
+            this.$nextTick(() => this.applySectionOrder());
+            this.saveToStorage();
+            const labels = {
+                standard: 'Standar Profesional',
+                freshgrad: 'Fresh Graduate',
+                tech: 'Tech / Developer',
+            };
+            this.showToast(`Urutan seksi diubah ke preset ${labels[presetKey] || presetKey}.`, 'success', 'Urutan diperbarui');
+        },
+
+        resetSectionOrder() {
+            this.applySectionPreset('template');
         },
 
         openConfirm({ title, message, confirmText = 'Lanjutkan', cancelText = 'Batal', tone = 'default', onConfirm = null }) {
@@ -948,7 +1085,82 @@ window.cvEditor = function () {
             this.toasts = this.toasts.filter(toast => toast.id !== id);
         },
 
-        // Batasi ukuran foto antara 48â€“160 px agar tetap rapi di A4
+        // Salin kata kerja aktif ke clipboard dengan fallback textarea
+        copyActionVerb(verb) {
+            const text = String(verb ?? '').trim();
+            if (!text) return;
+
+            const notifySuccess = () => {
+                this.showToast(`Kata kerja "${text}" disalin ke clipboard.`, 'success', 'Disalin');
+            };
+            const notifyFailure = () => {
+                this.showToast(`Gagal menyalin "${text}". Silakan salin manual.`, 'warning', 'Gagal menyalin');
+            };
+
+            const fallbackCopy = () => {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    if (ok) {
+                        notifySuccess();
+                    } else {
+                        notifyFailure();
+                    }
+                } catch (e) {
+                    notifyFailure();
+                }
+            };
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(notifySuccess).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        },
+
+        // Kontrol zoom pratinjau A4 & auto-fit untuk layar sempit
+        zoomOut() {
+            this.hasManualZoom = true;
+            this.zoomLevel = Math.max(40, this.zoomLevel - 10);
+        },
+
+        zoomIn() {
+            this.hasManualZoom = true;
+            this.zoomLevel = Math.min(150, this.zoomLevel + 10);
+        },
+
+        resetZoom() {
+            this.hasManualZoom = true;
+            this.zoomLevel = 100;
+        },
+
+        fitZoomToPreview(force = false) {
+            if (!force && (this.hasManualZoom || window.innerWidth >= 1024)) {
+                return;
+            }
+
+            const canvas = document.querySelector('.preview-canvas');
+            const availableWidth = canvas && canvas.clientWidth > 0
+                ? canvas.clientWidth - 32
+                : window.innerWidth - 32;
+            const sheetWidthPx = 794; // 210mm pada 96 DPI
+            const ratio = Math.min(1, Math.max(0.4, availableWidth / sheetWidthPx));
+            const rounded = Math.round((ratio * 100) / 5) * 5;
+            this.zoomLevel = Math.min(100, Math.max(40, rounded));
+
+            if (force) {
+                this.hasManualZoom = false;
+            }
+        },
+
+        // Batasi ukuran foto antara 48–160 px agar tetap rapi di A4
         clampPhotoSize(v) {
             const n = Number(v);
             return Number.isFinite(n) ? Math.min(160, Math.max(48, n)) : 96;
@@ -1149,27 +1361,51 @@ window.cvEditor = function () {
         // Inisialisasi
         init() {
             const seeded = window.__BIKINCV_SEED__;
+            const seedSlug = new URLSearchParams(window.location.search).get('seed');
+            const store = this.loadDraftsStore();
+            this.drafts = store.drafts;
+            this.activeDraftId = store.activeId;
+
             if (seeded && seeded.cv) {
-                this.cv = seeded.cv;
-                if (seeded.title) this.cvTitle = seeded.title;
-                if (seeded.docLanguage) this.docLanguage = seeded.docLanguage;
-                if (seeded.selectedTemplate) this.selectedTemplate = seeded.selectedTemplate;
-                if (seeded.selectedFont) this.selectedFont = seeded.selectedFont;
-                if (seeded.docFontSize) this.docFontSize = seeded.docFontSize;
-                if (seeded.accentColor) this.accentColor = seeded.accentColor;
+                const targetIndex = seedSlug
+                    ? this.drafts.findIndex(d => d.seedSlug === seedSlug)
+                    : -1;
+                const seededDraft = this.buildDraftRecordFromState(
+                    targetIndex >= 0 ? this.drafts[targetIndex].id : null,
+                    {
+                        title: seeded.title || 'Resume Saya',
+                        seedSlug: seedSlug || null,
+                        docLanguage: seeded.docLanguage || 'id',
+                        selectedTemplate: seeded.selectedTemplate || 'classic',
+                        selectedFont: seeded.selectedFont || 'inter',
+                        docFontSize: seeded.docFontSize || 'doc-size-base',
+                        docDensity: seeded.docDensity || 'density-normal',
+                        accentColor: seeded.accentColor || '#111827',
+                        sectionOrder: Array.isArray(seeded.sectionOrder) ? seeded.sectionOrder : null,
+                        cv: seeded.cv,
+                    },
+                );
+
+                if (targetIndex >= 0) {
+                    this.drafts[targetIndex] = seededDraft;
+                } else {
+                    this.drafts.unshift(seededDraft);
+                }
+
+                this.applyDraftRecord(seededDraft);
 
                 if (window.history?.replaceState && window.location.search.includes('seed=')) {
                     window.history.replaceState({}, '', window.location.pathname);
                 }
             } else {
-                this.loadFromStorage();
+                const activeDraft = this.drafts.find(d => d.id === this.activeDraftId) || this.drafts[0];
+                this.applyDraftRecord(activeDraft);
+                this.loadLegacyBackup();
             }
 
             this.cv = this.normalizeCvState(this.cv);
-
-            if (seeded && seeded.cv) {
-                this.saveToStorage();
-            }
+            this.syncActiveDraftRecord();
+            this.persistDraftsStore();
 
             // Watch perubahan untuk autosave otomatis & cek overflow halaman
             this.$watch('cv', () => {
@@ -1180,17 +1416,43 @@ window.cvEditor = function () {
             this.$watch('cvTitle', () => this.saveToStorage());
             this.$watch('selectedTemplate', () => {
                 this.saveToStorage();
+                this.$nextTick(() => this.applySectionOrder());
                 this.checkPageOverflow();
                 setTimeout(() => this.checkPageOverflow(), 120);
             });
             this.$watch('selectedFont', () => { this.saveToStorage(); this.checkPageOverflow(); });
             this.$watch('docFontSize', () => { this.saveToStorage(); this.checkPageOverflow(); });
+            this.$watch('docDensity', () => { this.saveToStorage(); this.checkPageOverflow(); });
             this.$watch('accentColor', () => this.saveToStorage());
             this.$watch('docLanguage', () => { this.saveToStorage(); this.checkPageOverflow(); });
+            this.$watch('sectionOrder', () => {
+                this.saveToStorage();
+                this.$nextTick(() => this.applySectionOrder());
+            }, { deep: true });
+            this.$watch('mobileTab', (tab) => {
+                if (tab === 'preview' && !this.hasManualZoom) {
+                    this.$nextTick(() => this.fitZoomToPreview(false));
+                }
+            });
             // Catatan: zoomLevel murni mengatur skala tampilan kanvas visual di layar,
             // sehingga sengaja tidak memicu checkPageOverflow() agar lembar CV dan jumlah halaman tidak berubah.
 
-            // Initial overflow check
+            if (window.innerWidth < 1024) {
+                this.fitZoomToPreview(false);
+            }
+
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(() => {
+                    if (!this.hasManualZoom) {
+                        this.fitZoomToPreview(false);
+                    }
+                }, 150);
+            });
+
+            // Initial section order & overflow check
+            this.$nextTick(() => this.applySectionOrder());
             setTimeout(() => this.checkPageOverflow(), 500);
 
             if (this.cvAiEnabled) {
@@ -1198,60 +1460,41 @@ window.cvEditor = function () {
             }
         },
 
-        // Autosave ke LocalStorage
+        // Autosave ke LocalStorage (Multi-Draft + Mirror Legacy Key)
         saveToStorage() {
-            try {
-                const payload = {
-                    cv: this.cv,
-                    title: this.cvTitle,
-                    docLanguage: this.docLanguage || 'id',
-                    selectedTemplate: this.selectedTemplate,
-                    selectedFont: this.selectedFont,
-                    docFontSize: this.docFontSize,
-                    accentColor: this.accentColor,
-                    photoShape: this.cv.personal?.photoShape ?? 'rounded',
-                    photoSize: this.cv.personal?.photoSize ?? 96
-                };
-                localStorage.setItem('bikincv_draft', JSON.stringify(payload));
+            this.syncActiveDraftRecord();
+            const saved = this.persistDraftsStore();
+            if (saved) {
                 this.isAutosaved = true;
                 const now = new Date();
                 this.lastSavedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 this.saveStatusText = `Tersimpan di browser ${this.lastSavedTime}`;
-            } catch (e) {
-                console.warn('Gagal menyimpan ke localStorage', e);
             }
         },
 
-        // Muat dari LocalStorage
-        loadFromStorage() {
-            try {
-                const stored = localStorage.getItem('bikincv_draft');
-                if (stored) {
-                    const parsed = JSON.parse(stored);
-                    if (parsed.cv) {
-                        this.cv = this.normalizeCvState(parsed.cv);
-                    }
-                    if (parsed.title) this.cvTitle = parsed.title;
-                    if (parsed.docLanguage) this.docLanguage = parsed.docLanguage;
-                    if (parsed.selectedTemplate) this.selectedTemplate = parsed.selectedTemplate;
-                    if (parsed.selectedFont) this.selectedFont = parsed.selectedFont;
-                    if (parsed.docFontSize) this.docFontSize = parsed.docFontSize;
-                    if (parsed.accentColor) this.accentColor = parsed.accentColor;
+        loadLegacyBackup() {
+            // Pulihkan cadangan Bahasa Indonesia jika tersimpan di LocalStorage
+            const storedBackup = localStorage.getItem('bikincv_id_backup');
+            if (storedBackup) {
+                try {
+                    this.originalIndonesianBackup = JSON.parse(storedBackup);
+                    this.hasIndonesianBackup = true;
+                } catch (e) {
+                    console.warn('Gagal memuat backup Bahasa Indonesia', e);
                 }
-
-                // Pulihkan cadangan Bahasa Indonesia jika tersimpan di LocalStorage
-                const storedBackup = localStorage.getItem('bikincv_id_backup');
-                if (storedBackup) {
-                    try {
-                        this.originalIndonesianBackup = JSON.parse(storedBackup);
-                        this.hasIndonesianBackup = true;
-                    } catch (e) {
-                        console.warn('Gagal memuat backup Bahasa Indonesia', e);
-                    }
-                }
-            } catch (e) {
-                console.warn('Gagal memuat dari localStorage', e);
             }
+        },
+
+        // Muat dari LocalStorage (Legacy helper)
+        loadFromStorage() {
+            const store = this.loadDraftsStore();
+            this.drafts = store.drafts;
+            this.activeDraftId = store.activeId;
+            const active = this.drafts.find(d => d.id === this.activeDraftId) || this.drafts[0];
+            if (active) {
+                this.applyDraftRecord(active);
+            }
+            this.loadLegacyBackup();
         },
 
         // Ekspor Backup JSON
@@ -1265,7 +1508,9 @@ window.cvEditor = function () {
                 selectedTemplate: this.selectedTemplate,
                 selectedFont: this.selectedFont,
                 docFontSize: this.docFontSize,
-                accentColor: this.accentColor
+                docDensity: this.docDensity || 'density-normal',
+                accentColor: this.accentColor,
+                sectionOrder: this.sectionOrder
             }, null, 2));
 
             const dlAnchorElem = document.createElement('a');
@@ -1290,8 +1535,15 @@ window.cvEditor = function () {
                         if (parsed.selectedTemplate) this.selectedTemplate = parsed.selectedTemplate;
                         if (parsed.selectedFont) this.selectedFont = parsed.selectedFont;
                         if (parsed.docFontSize) this.docFontSize = parsed.docFontSize;
+                        if (parsed.docDensity) this.docDensity = parsed.docDensity;
                         if (parsed.accentColor) this.accentColor = parsed.accentColor;
+                        if (Array.isArray(parsed.sectionOrder)) {
+                            this.sectionOrder = [...parsed.sectionOrder];
+                        } else if (parsed.sectionOrder === null) {
+                            this.sectionOrder = null;
+                        }
                         this.saveToStorage();
+                        this.$nextTick(() => this.applySectionOrder());
                         this.showToast('Data CV berhasil diimpor dari file JSON.', 'success', 'Impor berhasil');
                     } else {
                         this.showToast('Format file JSON tidak sesuai dengan standar BikinCV.', 'error', 'Format tidak valid');
@@ -1528,6 +1780,15 @@ window.cvEditor = function () {
                     }
                 }
 
+                if (Array.isArray(this.cv.skills?.categories)) {
+                    for (let i = 0; i < this.cv.skills.categories.length; i++) {
+                        const category = this.cv.skills.categories[i];
+                        if (category?.title && category.title.trim()) {
+                            category.title = await translateText(category.title);
+                        }
+                    }
+                }
+
                 this.docLanguage = 'en';
                 this.saveToStorage();
                 this.checkPageOverflow();
@@ -1684,7 +1945,19 @@ window.cvEditor = function () {
         // Laporan Audit ATS Mendalam
         get atsAudit() {
             const p = this.cv.personal;
-            const actionVerbsList = ['merancang', 'membangun', 'mengembangkan', 'memimpin', 'meningkatkan', 'mengurangi', 'mengoptimalkan', 'mengintegrasikan', 'mengotomatisasi', 'spearheaded', 'developed', 'engineered', 'led', 'optimized', 'reduced', 'increased', 'managed'];
+            const actionVerbsList = [
+                'merancang', 'membangun', 'mengembangkan', 'memimpin', 'meningkatkan', 'mengurangi',
+                'mengoptimalkan', 'mengintegrasikan', 'mengotomatisasi', 'menganalisis', 'menyusun',
+                'mengelola', 'mengoordinasikan', 'mengarahkan', 'mendelegasikan', 'membimbing',
+                'berkolaborasi', 'menerapkan', 'mengimplementasikan', 'memelihara', 'menyelesaikan',
+                'mempercepat', 'memaksimalkan', 'mencapai', 'menguji', 'memodernisasi', 'menghemat',
+                'mendukung', 'menginisiasi', 'meluncurkan', 'mengaudit',
+                'spearheaded', 'developed', 'engineered', 'led', 'optimized', 'reduced', 'increased',
+                'managed', 'designed', 'built', 'architected', 'implemented', 'automated', 'integrated',
+                'coordinated', 'directed', 'delegated', 'mentored', 'collaborated', 'analyzed',
+                'delivered', 'launched', 'streamlined', 'improved', 'maintained', 'resolved',
+                'accelerated', 'tested', 'migrated', 'created', 'achieved', 'maximized', 'established'
+            ];
 
             // 1. Kategori Kontak (Max: 25)
             const contactItems = [
@@ -1737,50 +2010,70 @@ window.cvEditor = function () {
                 }
             ];
 
-            // 3. Kategori Pengalaman Kerja (Max: 30)
-            let hasExp = this.cv.experiences && this.cv.experiences.length > 0;
+            // 3. Kategori Pengalaman Kerja & Portofolio (Max: 30)
+            const hasExp = Array.isArray(this.cv.experiences) && this.cv.experiences.length > 0;
+            const hasProjects = Array.isArray(this.cv.projects)
+                && this.cv.projects.some(pr => pr && ((pr.name && pr.name.trim()) || (pr.description && pr.description.trim())));
             let hasBullets = false;
             let hasActionVerbs = false;
             let hasMetrics = false;
 
+            const metricRegex = /\d+|%|rp|usd|juta|ribu/i;
+            const scanTextForImpact = (text) => {
+                if (!text || !text.trim()) return;
+                const cleanedFirstWord = text.trim().replace(/^[^\p{L}]+/u, '').split(/\s+/)[0]?.toLowerCase() || '';
+                if (cleanedFirstWord && actionVerbsList.some(v => cleanedFirstWord === v || cleanedFirstWord.startsWith(v))) {
+                    hasActionVerbs = true;
+                }
+                if (metricRegex.test(text)) {
+                    hasMetrics = true;
+                }
+            };
+
             if (hasExp) {
-                const metricRegex = /\d+|%|rp|usd|juta|ribu/i;
                 this.cv.experiences.forEach(exp => {
-                    if (exp.bullets && exp.bullets.length > 0) {
-                        hasBullets = true;
+                    if (Array.isArray(exp.bullets) && exp.bullets.length > 0) {
                         exp.bullets.forEach(b => {
-                            if (!b) return;
-                            const firstWord = b.trim().split(' ')[0].toLowerCase();
-                            if (actionVerbsList.some(v => firstWord.includes(v))) {
-                                hasActionVerbs = true;
-                            }
-                            if (metricRegex.test(b)) {
-                                hasMetrics = true;
+                            if (b && b.trim().length > 0) {
+                                hasBullets = true;
+                                scanTextForImpact(b);
                             }
                         });
                     }
                 });
             }
 
+            if (hasProjects) {
+                this.cv.projects.forEach(pr => {
+                    if (pr?.description) {
+                        scanTextForImpact(pr.description);
+                    }
+                });
+            }
+
             const expItems = [
                 {
-                    title: 'Minimal 1 Pengalaman Kerja Relevan',
-                    passed: hasExp,
-                    tip: 'Pengalaman kerja adalah bagian paling dinilai oleh ATS dan recruiter',
+                    title: 'Minimal 1 Pengalaman Kerja atau Proyek Relevan',
+                    passed: hasExp || hasProjects,
+                    tip: !hasExp && hasProjects
+                        ? 'Proyek portofolio terdeteksi. Tambahkan magang/pengalaman kerja jika ada untuk dampak lebih kuat.'
+                        : 'Tambahkan minimal 1 pengalaman kerja, magang, atau proyek portofolio relevan.',
                     section: 'experience',
                     points: 10
                 },
                 {
                     title: 'Poin Pencapaian Terstruktur (Bullet Points)',
                     passed: hasBullets,
-                    tip: 'Tulis tanggung jawab dalam poin-poin terpisah, bukan paragraf panjang',
+                    tip: !hasExp && hasProjects
+                        ? 'Jika sudah memiliki magang/organisasi, tambahkan poin pencapaian di Pengalaman Kerja.'
+                        : 'Tulis tanggung jawab dalam poin-poin terpisah, bukan paragraf panjang',
                     section: 'experience',
                     points: 8
                 },
                 {
                     title: 'Penggunaan Kata Kerja Kuat (Action Verbs)',
                     passed: hasActionVerbs,
-                    tip: 'Awali poin dengan kata kerja aksi aktif (misal: Merancang, Memimpin, Mengoptimalkan)',
+                    tip: 'Awali poin dengan kata kerja aksi aktif (misal: Merancang, Memimpin, Mengoptimalkan, Menganalisis)',
                     section: 'experience',
                     points: 7
                 },
@@ -1898,17 +2191,52 @@ window.cvEditor = function () {
             this.activeSection = 'experience';
             this.checkPageOverflow();
         },
+        // Helper pemulihan item yang baru dihapus via toast Undo
+        showUndoRemoveToast(label, restoreCallback) {
+            this.showToast(
+                `${label} telah dihapus.`,
+                'info',
+                'Item dihapus',
+                {
+                    label: 'Urungkan',
+                    handler: () => {
+                        restoreCallback();
+                        this.saveToStorage();
+                        this.checkPageOverflow();
+                        this.showToast('Data berhasil dikembalikan.', 'success', 'Dikembalikan');
+                    },
+                },
+            );
+        },
+
         removeExperience(index) {
-            this.cv.experiences.splice(index, 1);
+            if (!Array.isArray(this.cv.experiences) || index < 0 || index >= this.cv.experiences.length) return;
+            const [removed] = this.cv.experiences.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Pengalaman kerja', () => {
+                if (!Array.isArray(this.cv.experiences)) this.cv.experiences = [];
+                this.cv.experiences.splice(Math.min(index, this.cv.experiences.length), 0, snapshot);
+            });
         },
         addBullet(expIndex) {
             this.cv.experiences[expIndex].bullets.push('');
             this.checkPageOverflow();
         },
         removeBullet(expIndex, bulletIndex) {
-            this.cv.experiences[expIndex].bullets.splice(bulletIndex, 1);
+            const exp = this.cv.experiences?.[expIndex];
+            if (!exp || !Array.isArray(exp.bullets) || bulletIndex < 0 || bulletIndex >= exp.bullets.length) return;
+            const [removed] = exp.bullets.splice(bulletIndex, 1);
+            const snapshot = String(removed ?? '');
             this.checkPageOverflow();
+            if (snapshot.trim() !== '') {
+                this.showUndoRemoveToast('Poin pencapaian', () => {
+                    const targetExp = this.cv.experiences?.[expIndex];
+                    if (targetExp && Array.isArray(targetExp.bullets)) {
+                        targetExp.bullets.splice(Math.min(bulletIndex, targetExp.bullets.length), 0, snapshot);
+                    }
+                });
+            }
         },
 
         // Pengurutan (Reorder) Pendidikan
@@ -1934,8 +2262,14 @@ window.cvEditor = function () {
             this.checkPageOverflow();
         },
         removeEducation(index) {
-            this.cv.educations.splice(index, 1);
+            if (!Array.isArray(this.cv.educations) || index < 0 || index >= this.cv.educations.length) return;
+            const [removed] = this.cv.educations.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Riwayat pendidikan', () => {
+                if (!Array.isArray(this.cv.educations)) this.cv.educations = [];
+                this.cv.educations.splice(Math.min(index, this.cv.educations.length), 0, snapshot);
+            });
         },
 
         // Skills
@@ -1997,8 +2331,15 @@ window.cvEditor = function () {
             }
             const index = this.cv.skills.categories.findIndex(category => category.id === categoryId);
             if (index === -1) return;
-            this.cv.skills.categories.splice(index, 1);
+            const [removed] = this.cv.skills.categories.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Kategori keahlian', () => {
+                if (!this.cv.skills || !Array.isArray(this.cv.skills.categories)) {
+                    this.cv.skills = this.normalizeSkills(this.cv.skills);
+                }
+                this.cv.skills.categories.splice(Math.min(index, this.cv.skills.categories.length), 0, snapshot);
+            });
         },
         moveSkillCategory(index, direction) {
             const categories = this.cv?.skills?.categories;
@@ -2031,8 +2372,14 @@ window.cvEditor = function () {
             this.checkPageOverflow();
         },
         removeProject(index) {
-            this.cv.projects.splice(index, 1);
+            if (!Array.isArray(this.cv.projects) || index < 0 || index >= this.cv.projects.length) return;
+            const [removed] = this.cv.projects.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Proyek', () => {
+                if (!Array.isArray(this.cv.projects)) this.cv.projects = [];
+                this.cv.projects.splice(Math.min(index, this.cv.projects.length), 0, snapshot);
+            });
         },
 
         // Sertifikasi
@@ -2058,8 +2405,14 @@ window.cvEditor = function () {
             this.checkPageOverflow();
         },
         removeCertification(index) {
-            this.cv.certifications.splice(index, 1);
+            if (!Array.isArray(this.cv.certifications) || index < 0 || index >= this.cv.certifications.length) return;
+            const [removed] = this.cv.certifications.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Sertifikasi', () => {
+                if (!Array.isArray(this.cv.certifications)) this.cv.certifications = [];
+                this.cv.certifications.splice(Math.min(index, this.cv.certifications.length), 0, snapshot);
+            });
         },
 
         // Pelatihan / Seminar
@@ -2087,8 +2440,14 @@ window.cvEditor = function () {
             this.checkPageOverflow();
         },
         removeTraining(index) {
-            this.cv.trainings.splice(index, 1);
+            if (!Array.isArray(this.cv.trainings) || index < 0 || index >= this.cv.trainings.length) return;
+            const [removed] = this.cv.trainings.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Pelatihan', () => {
+                if (!Array.isArray(this.cv.trainings)) this.cv.trainings = [];
+                this.cv.trainings.splice(Math.min(index, this.cv.trainings.length), 0, snapshot);
+            });
         },
 
         // Bahasa yang Dikuasai
@@ -2111,8 +2470,14 @@ window.cvEditor = function () {
             this.checkPageOverflow();
         },
         removeLanguage(index) {
-            this.cv.languages.splice(index, 1);
+            if (!Array.isArray(this.cv.languages) || index < 0 || index >= this.cv.languages.length) return;
+            const [removed] = this.cv.languages.splice(index, 1);
+            const snapshot = JSON.parse(JSON.stringify(removed));
             this.checkPageOverflow();
+            this.showUndoRemoveToast('Bahasa', () => {
+                if (!Array.isArray(this.cv.languages)) this.cv.languages = [];
+                this.cv.languages.splice(Math.min(index, this.cv.languages.length), 0, snapshot);
+            });
         },
         // Deteksi dan atur pemotongan halaman fisik A4 (297mm = 1122.5px pada 96 DPI)
         // Pengukuran dilakukan selalu pada skala asli 1:1 independen dari zoom tampilan layar
@@ -2282,7 +2647,9 @@ window.cvEditor = function () {
             }, 60);
         },
 
-        ...cvRefineMethods
+        ...cvRefineMethods,
+        ...cvDraftsMethods,
+        ...cvKeywordMethods
     };
 };
 
@@ -2302,13 +2669,15 @@ function initBikincvIntro() {
         return;
     }
 
+    intro.addEventListener('click', removeIntro, { once: true });
+
     intro.addEventListener('animationend', (event) => {
         if (event.target === intro && event.animationName === 'bikincv-intro-out') {
             removeIntro();
         }
     });
 
-    window.setTimeout(removeIntro, 2200);
+    window.setTimeout(removeIntro, 1100);
 }
 
 initBikincvIntro();

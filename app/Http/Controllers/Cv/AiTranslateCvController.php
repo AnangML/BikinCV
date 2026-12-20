@@ -346,6 +346,15 @@ Input JSON:
             }
         }
 
+        // 8. Custom Skill Category Titles (items/tech stack remain untouched)
+        if (! empty($cv['skills']['categories']) && is_array($cv['skills']['categories'])) {
+            foreach ($cv['skills']['categories'] as $idx => $category) {
+                if (is_array($category) && trim((string) ($category['title'] ?? '')) !== '') {
+                    $map["skill_cat_{$idx}_title"] = trim((string) $category['title']);
+                }
+            }
+        }
+
         return $map;
     }
 
@@ -505,6 +514,16 @@ Input JSON:
                 }
             }
             unset($lang);
+        }
+
+        // 8. Custom Skill Category Titles
+        if (! empty($cv['skills']['categories']) && is_array($cv['skills']['categories'])) {
+            foreach ($cv['skills']['categories'] as $idx => &$category) {
+                if (is_array($category) && isset($translatedMap["skill_cat_{$idx}_title"]) && trim((string) $translatedMap["skill_cat_{$idx}_title"]) !== '') {
+                    $category['title'] = $translatedMap["skill_cat_{$idx}_title"];
+                }
+            }
+            unset($category);
         }
 
         return $cv;

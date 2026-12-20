@@ -251,8 +251,8 @@ final class CvTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Tanpa Foto (ATS Standar)');
-        $response->assertSee('Dengan Foto (Opsional)');
+        $response->assertSee('Klasik & Korporat (1 Kolom · Foto Opsional)');
+        $response->assertSee('Modern, 2 Kolom & Kreatif (Foto Opsional)');
         $response->assertSee('x-show="supportsPhoto"', false);
     }
 
@@ -330,8 +330,8 @@ final class CvTest extends TestCase
         $response->assertSee('id="style-panel"', false);
         $response->assertSee('Gaya Dokumen');
         $response->assertSee('Pilih template, tipografi, dan warna aksen CV.');
-        $response->assertSee('Tanpa Foto (ATS Standar)');
-        $response->assertSee('Dengan Foto (Opsional)');
+        $response->assertSee('Klasik & Korporat (1 Kolom · Foto Opsional)');
+        $response->assertSee('Modern, 2 Kolom & Kreatif (Foto Opsional)');
         $response->assertSee('The Classic Executive');
         $response->assertSee('The Nordic Clean');
         $response->assertSee('The Swiss International (Timeline)');
@@ -435,5 +435,126 @@ final class CvTest extends TestCase
             ],
             'provider' => 'gemini',
         ]);
+    }
+
+    public function test_editor_provides_paket_a_ux_improvements(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        $this->assertStringContainsString('<textarea x-model="exp.bullets[bIdx]"', $content);
+        $this->assertStringContainsString('copyActionVerb(', $content);
+        $this->assertStringContainsString('fitZoomToPreview(true)', $content);
+        $this->assertStringContainsString('zoomOut()', $content);
+        $this->assertStringContainsString('zoomIn()', $content);
+        $this->assertStringContainsString('id="mobile-cv-title"', $content);
+        $this->assertStringContainsString('URL halaman', $content);
+        $this->assertStringNotContainsString('link localhost', $content);
+
+        $classicTemplate = (string) file_get_contents(resource_path('views/components/cv-templates/classic.blade.php'));
+        $financeTemplate = (string) file_get_contents(resource_path('views/components/cv-templates/finance.blade.php'));
+
+        $this->assertStringContainsString('x-show="cv.personal.email || cv.personal.location || cv.personal.linkedin || cv.personal.github || cv.personal.website"', $classicTemplate);
+        $this->assertStringContainsString('x-show="cv.personal.phone || cv.personal.email || cv.personal.linkedin || cv.personal.github || cv.personal.website"', $financeTemplate);
+    }
+
+    public function test_ai_translate_endpoint_translates_custom_skill_category_titles(): void
+    {
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => json_encode([
+                                        'skill_cat_0_title' => 'Programming Languages',
+                                        'skill_cat_1_title' => 'Tools & Infrastructure',
+                                    ]),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/cv/translate-ai', [
+            'cv' => [
+                'skills' => [
+                    'categories' => [
+                        ['id' => 'programming', 'title' => 'Bahasa Pemrograman', 'items' => ['PHP', 'TypeScript']],
+                        ['id' => 'infra', 'title' => 'Alat & Infrastruktur', 'items' => ['Docker', 'Linux']],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('cv.skills.categories.0.id', 'programming')
+            ->assertJsonPath('cv.skills.categories.0.title', 'Programming Languages')
+            ->assertJsonPath('cv.skills.categories.0.items', ['PHP', 'TypeScript'])
+            ->assertJsonPath('cv.skills.categories.1.id', 'infra')
+            ->assertJsonPath('cv.skills.categories.1.title', 'Tools & Infrastructure')
+            ->assertJsonPath('cv.skills.categories.1.items', ['Docker', 'Linux']);
+    }
+
+    public function test_editor_provides_paket_b_ux_and_ai_discoverability_improvements(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        $this->assertStringContainsString('Koreksi Teks', $content);
+        $this->assertStringContainsString('Rapikan Semua', $content);
+        $this->assertStringContainsString('Poles Seluruh CV', $content);
+        $this->assertStringContainsString("openLocalRefine('all')", $content);
+        $this->assertStringContainsString("openAiRefine('all')", $content);
+        $this->assertStringContainsString('refineQuotaSummaryText()', $content);
+        $this->assertStringContainsString('title="Klik untuk langsung masuk"', $content);
+
+        foreach (['classic', 'modern', 'tech', 'compact', 'academic', 'nordic', 'finance', 'corporate', 'dual', 'swiss', 'bold', 'editorial'] as $templateId) {
+            $this->assertStringContainsString('data-wireframe-id="'.$templateId.'"', $content);
+        }
+    }
+
+    public function test_editor_provides_paket_c_multi_draft_keyword_matcher_density_and_section_order(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        // Multi-Draft Manager
+        $this->assertStringContainsString('showDraftsModal', $content);
+        $this->assertStringContainsString('Kelola Draft CV', $content);
+        $this->assertStringContainsString('createNewDraft()', $content);
+        $this->assertStringContainsString('duplicateDraft(', $content);
+        $this->assertStringContainsString('switchDraft(', $content);
+        $this->assertStringContainsString('deleteDraft(', $content);
+
+        // ATS Job Description Keyword Matcher
+        $this->assertStringContainsString('atsModalTab', $content);
+        $this->assertStringContainsString('Cocokkan Lowongan (JD)', $content);
+        $this->assertStringContainsString('runKeywordMatch()', $content);
+        $this->assertStringContainsString('addMissingKeywordToSkills(', $content);
+
+        // Document Spacing Density
+        $this->assertStringContainsString('Kerapatan Spasi', $content);
+        $this->assertStringContainsString('density-compact', $content);
+        $this->assertStringContainsString('density-normal', $content);
+        $this->assertStringContainsString('density-relaxed', $content);
+
+        // Section Ordering across all 12 templates
+        $this->assertStringContainsString('Urutan Seksi CV', $content);
+        $this->assertStringContainsString('applySectionPreset(', $content);
+        $this->assertStringContainsString('moveCvSection(', $content);
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="experience"'));
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="education"'));
+        $this->assertGreaterThanOrEqual(12, substr_count($content, 'data-cv-section="summary"'));
     }
 }

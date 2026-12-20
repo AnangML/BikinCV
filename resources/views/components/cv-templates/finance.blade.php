@@ -28,24 +28,30 @@
             <template x-if="cv.personal.location">
                 <span class="flex items-center gap-1.5">
                     <span x-text="cv.personal.location"></span>
-                    <span class="text-neutral-400">•</span>
+                    <span class="text-neutral-400" x-show="cv.personal.phone || cv.personal.email || cv.personal.linkedin || cv.personal.github || cv.personal.website">•</span>
                 </span>
             </template>
             <template x-if="cv.personal.phone">
                 <span class="flex items-center gap-1.5">
                     <span x-text="cv.personal.phone"></span>
-                    <span class="text-neutral-400">•</span>
+                    <span class="text-neutral-400" x-show="cv.personal.email || cv.personal.linkedin || cv.personal.github || cv.personal.website">•</span>
                 </span>
             </template>
             <template x-if="cv.personal.email">
                 <span class="flex items-center gap-1.5">
                     <span x-text="cv.personal.email"></span>
-                    <span class="text-neutral-400" x-show="cv.personal.linkedin || cv.personal.website">•</span>
+                    <span class="text-neutral-400" x-show="cv.personal.linkedin || cv.personal.github || cv.personal.website">•</span>
                 </span>
             </template>
             <template x-if="cv.personal.linkedin">
                 <span class="flex items-center gap-1.5">
                     <span x-text="cv.personal.linkedin"></span>
+                    <span class="text-neutral-400" x-show="cv.personal.github || cv.personal.website">•</span>
+                </span>
+            </template>
+            <template x-if="cv.personal.github">
+                <span class="flex items-center gap-1.5">
+                    <span x-text="cv.personal.github"></span>
                     <span class="text-neutral-400" x-show="cv.personal.website">•</span>
                 </span>
             </template>
@@ -56,6 +62,7 @@
     </header>
 
     {{-- Section: Education (Wall Street format places Education first) --}}
+    <div class="cv-section-slot" data-cv-section="education">
     <template x-if="cv.educations && cv.educations.length > 0">
         <section class="mb-4">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-2 border-b border-black"
@@ -92,8 +99,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Professional Experience --}}
+    <div class="cv-section-slot" data-cv-section="experience">
     <template x-if="cv.experiences && cv.experiences.length > 0">
         <section class="mb-4">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-2 border-b border-black"
@@ -131,8 +140,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Professional Summary --}}
+    <div class="cv-section-slot" data-cv-section="summary">
     <template x-if="cv.personal.summary">
         <section class="mb-4 break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-1.5 border-b border-black"
@@ -143,8 +154,10 @@
             <p class="text-xs text-neutral-900 leading-normal text-justify" x-text="cv.personal.summary"></p>
         </section>
     </template>
+    </div>
 
     {{-- Section: Featured Transactions / Projects --}}
+    <div class="cv-section-slot" data-cv-section="projects">
     <template x-if="cv.projects && cv.projects.length > 0">
         <section class="mb-4">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-2 border-b border-black"
@@ -168,8 +181,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Skills & Certifications --}}
+    <div class="cv-section-slot" data-cv-section="skills">
     <template x-if="hasVisibleSkills || (cv.certifications && cv.certifications.length > 0)">
         <section class="break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-1.5 border-b border-black"
@@ -207,8 +222,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Pelatihan & Seminar (Opsional) --}}
+    <div class="cv-section-slot" data-cv-section="trainings">
     <template x-if="cv.trainings && cv.trainings.length > 0">
         <section class="mb-4 break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-2 border-b border-black"
@@ -248,8 +265,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Bahasa yang Dikuasai (Opsional) --}}
+    <div class="cv-section-slot" data-cv-section="languages">
     <template x-if="cv.languages && cv.languages.length > 0">
         <section class="mb-4 break-inside-avoid">
             <h2 class="text-xs font-bold uppercase tracking-wider pb-0.5 mb-2 border-b border-black"
@@ -273,4 +292,5 @@
             </div>
         </section>
     </template>
+    </div>
 </div>

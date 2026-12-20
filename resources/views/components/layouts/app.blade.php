@@ -33,7 +33,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans antialiased text-neutral-800 bg-neutral-100 selection:bg-neutral-900 selection:text-white">
-    <div id="bikincv-intro" class="no-print fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-neutral-950 text-white" role="status" aria-live="polite" aria-label="Memuat BikinCV">
+    <div id="bikincv-intro" class="no-print fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden bg-neutral-950 text-white" role="status" aria-live="polite" aria-label="Memuat BikinCV" title="Klik untuk langsung masuk">
         <div class="bikincv-intro-grid pointer-events-none absolute inset-0"></div>
         <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl"></div>

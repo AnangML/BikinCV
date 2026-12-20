@@ -74,6 +74,7 @@
     {{-- ================================================================= --}}
     {{-- SEKSI 1: RINGKASAN PROFIL (PROFESSIONAL SUMMARY)                  --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="summary">
     <template x-if="cv.personal.summary">
         <section class="mb-4.5 break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 mb-2 border-b border-neutral-200">
@@ -84,10 +85,12 @@
             <p class="text-neutral-800 leading-relaxed text-justify text-xs" x-text="cv.personal.summary"></p>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 2: PENGALAMAN KERJA (WORK EXPERIENCE)                       --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="experience">
     <template x-if="cv.experiences && cv.experiences.length > 0">
         <section class="mb-4.5">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -127,10 +130,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 3: RIWAYAT PENDIDIKAN (EDUCATION)                           --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="education">
     <template x-if="cv.educations && cv.educations.length > 0">
         <section class="mb-4.5">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -167,10 +172,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 4: KEAHLIAN & KETERAMPILAN (SKILLS)                         --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="skills">
     <template x-if="hasVisibleSkills">
         <section class="mb-4.5 break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -194,10 +201,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 5: PROYEK UTAMA (PROJECTS)                                  --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="projects">
     <template x-if="cv.projects && cv.projects.length > 0">
         <section class="mb-4.5">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -226,10 +235,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 6: SERTIFIKASI & LISENSI                                    --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="certifications">
     <template x-if="cv.certifications && cv.certifications.length > 0">
         <section class="mb-4.5">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -259,10 +270,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI 7: PELATIHAN & SEMINAR                                      --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="trainings">
     <template x-if="cv.trainings && cv.trainings.length > 0">
         <section class="mb-4.5 break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -305,10 +318,12 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- ================================================================= --}}
     {{-- SEKSI: BAHASA YANG DIKUASAI (Opsional)                            --}}
     {{-- ================================================================= --}}
+    <div class="cv-section-slot" data-cv-section="languages">
     <template x-if="cv.languages && cv.languages.length > 0">
         <section class="mb-4.5 break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 mb-2.5 border-b border-neutral-200">
@@ -334,4 +349,5 @@
             </div>
         </section>
     </template>
+    </div>
 </div>

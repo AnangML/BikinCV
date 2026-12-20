@@ -61,6 +61,7 @@
     </header>
 
     {{-- Section 1: Education (Top Priority in Academic CV) --}}
+    <div class="cv-section-slot" data-cv-section="education">
     <template x-if="cv.educations && cv.educations.length > 0">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-3 border-b"
@@ -97,8 +98,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section 2: Research & Professional Summary --}}
+    <div class="cv-section-slot" data-cv-section="summary">
     <template x-if="cv.personal.summary">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
@@ -109,8 +112,10 @@
             <p class="text-justify text-slate-800 text-xs leading-relaxed font-serif" x-text="cv.personal.summary"></p>
         </section>
     </template>
+    </div>
 
     {{-- Section 3: Professional & Academic Experience --}}
+    <div class="cv-section-slot" data-cv-section="experience">
     <template x-if="cv.experiences && cv.experiences.length > 0">
         <section class="mb-5">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-3 border-b"
@@ -149,8 +154,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section 4: Publications / Key Projects --}}
+    <div class="cv-section-slot" data-cv-section="projects">
     <template x-if="cv.projects && cv.projects.length > 0">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-3 border-b"
@@ -179,8 +186,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section 5: Certifications & Honors --}}
+    <div class="cv-section-slot" data-cv-section="certifications">
     <template x-if="cv.certifications && cv.certifications.length > 0">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
@@ -210,8 +219,10 @@
             </ul>
         </section>
     </template>
+    </div>
 
     {{-- Section 6: Skills & Competencies --}}
+    <div class="cv-section-slot" data-cv-section="skills">
     <template x-if="hasVisibleSkills">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
@@ -230,8 +241,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Trainings & Seminars --}}
+    <div class="cv-section-slot" data-cv-section="trainings">
     <template x-if="cv.trainings && cv.trainings.length > 0">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
@@ -271,8 +284,10 @@
             </div>
         </section>
     </template>
+    </div>
 
     {{-- Section: Bahasa yang Dikuasai (Opsional) --}}
+    <div class="cv-section-slot" data-cv-section="languages">
     <template x-if="cv.languages && cv.languages.length > 0">
         <section class="mb-5 break-inside-avoid">
             <h2 class="text-xs font-serif font-bold uppercase tracking-wider pb-1 mb-2 border-b"
@@ -298,4 +313,5 @@
             </ul>
         </section>
     </template>
+    </div>
 </div>

@@ -223,6 +223,26 @@ export const cvRefineMethods = {
             }
         };
 
+        if (scope === 'all') {
+            add('personal.summary', 'Ringkasan Profil', this.cv?.personal?.summary);
+            (this.cv?.experiences || []).forEach((exp, expIdx) => {
+                (exp?.bullets || []).forEach((bullet, bIdx) => {
+                    add(
+                        `experiences.${expIdx}.bullets.${bIdx}`,
+                        `Pengalaman #${expIdx + 1} · Poin #${bIdx + 1}`,
+                        bullet,
+                    );
+                });
+            });
+            (this.cv?.projects || []).forEach((project, projIdx) => {
+                add(`projects.${projIdx}.description`, `Proyek #${projIdx + 1}`, project?.description);
+            });
+            (this.cv?.trainings || []).forEach((training, trainIdx) => {
+                add(`trainings.${trainIdx}.description`, `Pelatihan #${trainIdx + 1}`, training?.description);
+            });
+            return targets;
+        }
+
         if (scope === 'summary') {
             add('personal.summary', 'Ringkasan Profil', this.cv?.personal?.summary);
             return targets;
@@ -376,7 +396,9 @@ export const cvRefineMethods = {
             open: true,
             loading: true,
             mode,
-            scopeLabel: mode === 'ai' ? 'Poles AI' : 'Rapikan Typo Lokal',
+            scopeLabel: scope === 'all'
+                ? (mode === 'ai' ? 'Poles Seluruh CV (AI)' : 'Rapikan Typo Seluruh CV')
+                : (mode === 'ai' ? 'Poles AI' : 'Rapikan Typo Lokal'),
             targets: targets.map(({ key, label }) => ({ key, label })),
             baseTexts,
             labels,
@@ -637,6 +659,27 @@ export const cvRefineMethods = {
         this.checkPageOverflow();
         setTimeout(() => this.checkPageOverflow(), 120);
         this.showToast('Perubahan koreksi dikembalikan ke teks sebelumnya.', 'info', 'Undo berhasil');
+    },
+
+    hasRefinableCvText() {
+        return this.resolveRefineTargets('all').length > 0;
+    },
+
+    refineQuotaSummaryText() {
+        if (!this.cvAiEnabled) {
+            return 'AI belum dikonfigurasi · Rapikan lokal tetap aktif';
+        }
+        if (this.refine.quota) {
+            if (!this.refine.quota.available) {
+                return `Kuota harian habis · Reset ${this.refine.quota.reset_label}`;
+            }
+            const remainingChars = Number(this.refine.quota.remaining?.chars ?? 0).toLocaleString('id-ID');
+            return `Sisa ${this.refine.quota.remaining?.requests ?? 0}/${this.refine.quota.limits?.requests ?? 0} sesi · ${remainingChars} kar`;
+        }
+        if (this.refineQuotaLoading) {
+            return 'Memeriksa kuota AI...';
+        }
+        return 'Satu klik untuk cek seluruh bagian teks CV';
     },
 
     async refreshRefineQuota() {
