@@ -2902,11 +2902,11 @@
             </div>
 
             <button type="button" @click="triggerDownloadPdf()"
-                    class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-3.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2M6 14h12v7H6v-7z" />
+                    class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-3 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
                 </svg>
-                <span>Cetak</span>
+                <span>Unduh PDF</span>
             </button>
         </div>
 
