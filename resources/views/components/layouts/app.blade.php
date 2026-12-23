@@ -11,7 +11,8 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ rtrim(url()->current(), '/') }}/">
+    <link rel="image_src" href="{{ asset('og-image.jpg') }}?v=2">
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website">
@@ -19,8 +20,10 @@
     <meta property="og:site_name" content="BikinCV">
     <meta property="og:title" content="{{ $title ?? 'BikinCV — Buat CV ATS-Friendly Modern & Gratis' }}">
     <meta property="og:description" content="Buat CV 100% ATS-friendly dalam hitungan menit. 13 template 1-kolom standar HRD, tanpa login, privasi terjaga di browser, ekspor PDF A4 presisi.">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:url" content="{{ rtrim(url()->current(), '/') }}/">
+    <meta property="og:image" content="{{ asset('og-image.jpg') }}?v=2">
+    <meta property="og:image:secure_url" content="{{ asset('og-image.jpg') }}?v=2">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="BikinCV — Pembuat CV 100% ATS-Friendly Modern & Gratis">
@@ -29,7 +32,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title ?? 'BikinCV — Buat CV ATS-Friendly Modern & Gratis' }}">
     <meta name="twitter:description" content="Buat CV 100% ATS-friendly dalam hitungan menit. 13 template 1-kolom standar HRD, tanpa login, privasi terjaga di browser, ekspor PDF A4 presisi.">
-    <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+    <meta name="twitter:image" content="{{ asset('og-image.jpg') }}?v=2">
 
     <!-- Preconnect & Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +43,12 @@
     <!-- Scripts & Styles via Vite -->
     <script>
         (function () {
+            try {
+                if (window.localStorage.getItem('bikincv_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch {}
+
             try {
                 const forceIntro = new URLSearchParams(window.location.search).has('intro');
                 const hasSeenIntro = window.sessionStorage.getItem('bikincv_intro_seen') === '1';

@@ -475,6 +475,7 @@ window.cvEditor = function () {
         originalIndonesianBackup: null,
 
         // UI Navigation State
+        isDarkMode: document.documentElement.classList.contains('dark'),
         activeSection: 'personal',
         mobileTab: 'form', // 'form' atau 'preview'
         zoomLevel: 100,
@@ -625,6 +626,20 @@ window.cvEditor = function () {
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
+        },
+
+        toggleDarkMode() {
+            this.isDarkMode = !this.isDarkMode;
+            document.documentElement.classList.toggle('dark', this.isDarkMode);
+            try {
+                localStorage.setItem('bikincv_theme', this.isDarkMode ? 'dark' : 'light');
+            } catch {
+                // ignore storage quota errors for theme preference
+            }
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) {
+                themeMeta.setAttribute('content', this.isDarkMode ? '#0f0f12' : '#171717');
+            }
         },
 
         toggleFocusPreview() {
@@ -1023,12 +1038,12 @@ window.cvEditor = function () {
         // Kontrol zoom pratinjau A4 & auto-fit untuk layar sempit
         zoomOut() {
             this.hasManualZoom = true;
-            this.zoomLevel = Math.max(40, this.zoomLevel - 10);
+            this.zoomLevel = Math.max(35, this.zoomLevel - 10);
         },
 
         zoomIn() {
             this.hasManualZoom = true;
-            this.zoomLevel = Math.min(150, this.zoomLevel + 10);
+            this.zoomLevel = Math.min(200, this.zoomLevel + 10);
         },
 
         resetZoom() {
@@ -1046,77 +1061,130 @@ window.cvEditor = function () {
                 ? canvas.clientWidth - 32
                 : window.innerWidth - 32;
             const sheetWidthPx = 794; // 210mm pada 96 DPI
-            const ratio = Math.min(1, Math.max(0.4, availableWidth / sheetWidthPx));
+            const ratio = Math.min(1, Math.max(0.35, availableWidth / sheetWidthPx));
             const rounded = Math.round((ratio * 100) / 5) * 5;
-            this.zoomLevel = Math.min(100, Math.max(40, rounded));
+            this.zoomLevel = Math.min(100, Math.max(35, rounded));
 
             if (force) {
                 this.hasManualZoom = false;
             }
         },
 
-        // Gestur cubit 2 jari (pinch-to-zoom) pada kanvas pratinjau di mobile/tablet
+        // Gestur cubit 2 jari (pinch-to-zoom) GPU-accelerated 60/120fps pada kanvas pratinjau mobile
         initPreviewPinchZoom() {
             const canvas = document.querySelector('.preview-canvas');
-            if (!canvas || canvas.dataset.pinchZoomBound === '1') {
+            const viewport = canvas?.querySelector('.zoom-viewport');
+            const scaler = document.getElementById('cv-sheet-scaler');
+            if (!canvas || !viewport || !scaler || canvas.dataset.pinchZoomBound === '1') {
                 return;
             }
             canvas.dataset.pinchZoomBound = '1';
 
+            let active = false;
             let startDist = 0;
-            let startZoom = 100;
-            let originX = 0;
-            let originY = 0;
+            let startScale = 1;
+            let currentScale = 1;
+            let contentX = 0;
+            let contentY = 0;
+            let lastMidClientX = 0;
+            let lastMidClientY = 0;
+            let rafId = null;
 
             const getTouchMetrics = (touches) => {
                 const dx = touches[1].clientX - touches[0].clientX;
                 const dy = touches[1].clientY - touches[0].clientY;
-                const rect = canvas.getBoundingClientRect();
 
                 return {
                     dist: Math.hypot(dx, dy),
-                    midX: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
-                    midY: (touches[0].clientY + touches[1].clientY) / 2 - rect.top,
+                    midClientX: (touches[0].clientX + touches[1].clientX) / 2,
+                    midClientY: (touches[0].clientY + touches[1].clientY) / 2,
                 };
             };
 
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 2) return;
-                const { dist, midX, midY } = getTouchMetrics(e.touches);
+            const beginPinch = (touches) => {
+                const { dist, midClientX, midClientY } = getTouchMetrics(touches);
                 if (dist <= 0) return;
 
+                const sheetRect = scaler.getBoundingClientRect();
                 startDist = dist;
-                startZoom = this.zoomLevel;
-                originX = canvas.scrollLeft + midX;
-                originY = canvas.scrollTop + midY;
+                startScale = this.zoomLevel / 100;
+                currentScale = startScale;
+                contentX = (midClientX - sheetRect.left) / startScale;
+                contentY = (midClientY - sheetRect.top) / startScale;
+                lastMidClientX = midClientX;
+                lastMidClientY = midClientY;
+                active = true;
                 this.isPinching = true;
                 this.hasManualZoom = true;
-            }, { passive: true });
+            };
+
+            const applyFrame = () => {
+                rafId = null;
+                if (!active) return;
+
+                const totalHeightMm = this.totalPages * 297;
+                scaler.style.transform = `scale(${currentScale})`;
+                viewport.style.minWidth = `max(100%, calc(210mm * ${currentScale} + 32px))`;
+                viewport.style.height = `calc(${totalHeightMm}mm * ${currentScale} + 40px)`;
+                viewport.style.minHeight = `calc(${totalHeightMm}mm * ${currentScale} + 40px)`;
+
+                const rect = scaler.getBoundingClientRect();
+                const driftX = (rect.left + contentX * currentScale) - lastMidClientX;
+                const driftY = (rect.top + contentY * currentScale) - lastMidClientY;
+
+                if (Math.abs(driftX) > 0.25) {
+                    canvas.scrollLeft = Math.max(0, canvas.scrollLeft + driftX);
+                }
+                if (Math.abs(driftY) > 0.25) {
+                    canvas.scrollTop = Math.max(0, canvas.scrollTop + driftY);
+                }
+
+                if (this.$refs?.zoomBadge) {
+                    this.$refs.zoomBadge.textContent = `${Math.round(currentScale * 100)}%`;
+                }
+            };
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    if (e.cancelable) e.preventDefault();
+                    beginPinch(e.touches);
+                }
+            }, { passive: false });
 
             canvas.addEventListener('touchmove', (e) => {
-                if (e.touches.length !== 2 || startDist <= 0) return;
-                e.preventDefault();
+                if (e.touches.length !== 2) return;
+                if (e.cancelable) e.preventDefault();
 
-                const { dist, midX, midY } = getTouchMetrics(e.touches);
-                const ratio = dist / startDist;
-                const nextZoom = Math.round(Math.min(150, Math.max(40, startZoom * ratio)));
-                if (nextZoom === this.zoomLevel) return;
+                if (!active) {
+                    beginPinch(e.touches);
+                    return;
+                }
 
-                const actualRatio = nextZoom / startZoom;
-                this.zoomLevel = nextZoom;
+                const { dist, midClientX, midClientY } = getTouchMetrics(e.touches);
+                if (startDist <= 0) return;
 
-                this.$nextTick(() => {
-                    canvas.scrollLeft = Math.max(0, originX * actualRatio - midX);
-                    canvas.scrollTop = Math.max(0, originY * actualRatio - midY);
-                });
+                currentScale = Math.min(2.0, Math.max(0.35, startScale * (dist / startDist)));
+                lastMidClientX = midClientX;
+                lastMidClientY = midClientY;
+
+                if (rafId === null) {
+                    rafId = window.requestAnimationFrame(applyFrame);
+                }
             }, { passive: false });
 
             const endPinch = (e) => {
-                if (e.touches.length < 2 && startDist > 0) {
-                    startDist = 0;
-                    this.isPinching = false;
-                    this._suppressPreviewClickUntil = Date.now() + 260;
+                if (!active || e.touches.length >= 2) return;
+
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
                 }
+
+                active = false;
+                startDist = 0;
+                this.zoomLevel = Math.round(currentScale * 100);
+                this.isPinching = false;
+                this._suppressPreviewClickUntil = Date.now() + 300;
             };
 
             canvas.addEventListener('touchend', endPinch, { passive: true });

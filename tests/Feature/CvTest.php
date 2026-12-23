@@ -322,13 +322,15 @@ final class CvTest extends TestCase
         $response->assertSee('text-emerald-600 opacity-100', false);
         $response->assertSee('openDataMenu', false);
         $response->assertSee('backdrop-blur-md', false);
-        $response->assertSee('left-3 lg:bottom-5 lg:left-5', false);
+        $response->assertSee('bikincv-app-shell', false);
+        $response->assertSee('fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 lg:bottom-5 lg:left-5', false);
         $response->assertSee('overflow-auto', false);
         $response->assertSee('touch-pan-x touch-pan-y', false);
         $response->assertSee('isPinching', false);
 
         $appJs = (string) file_get_contents(resource_path('js/app.js'));
         $this->assertStringContainsString('initPreviewPinchZoom()', $appJs);
+        $this->assertStringContainsString('requestAnimationFrame', $appJs);
 
         foreach (['personal', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'trainings', 'languages'] as $section) {
             $response->assertSee("isSidebarSectionFilled('{$section}')", false);
@@ -687,6 +689,13 @@ final class CvTest extends TestCase
         $this->assertStringContainsString('toggleCardCollapse(', $content);
         $this->assertStringNotContainsString('togglePreviewBackdrop()', $content);
         $this->assertStringNotContainsString('preview-canvas-studio-dark', $content);
+        $this->assertStringContainsString('toggleDarkMode()', $content);
+        $this->assertStringContainsString('bikincv_theme', $content);
+
+        $appCss = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('html.dark #cv-sheet', $appCss);
+        $this->assertStringContainsString('brightness(', $appCss);
+        $this->assertStringContainsString('filter: none !important;', $appCss);
         $this->assertStringContainsString('showSidebarTools', $content);
         $this->assertStringContainsString('Alat AI &amp; Bahasa', $content);
         $this->assertStringNotContainsString('showShortcutsPopover', $content);
@@ -756,7 +765,9 @@ final class CvTest extends TestCase
         $content = (string) $response->getContent();
         $this->assertStringContainsString('favicon.svg', $content);
         $this->assertStringContainsString('apple-touch-icon.png', $content);
-        $this->assertStringContainsString('og-image.png', $content);
+        $this->assertStringContainsString('og-image.jpg?v=2', $content);
+        $this->assertStringContainsString('property="og:image:secure_url"', $content);
+        $this->assertStringContainsString('property="og:image:type" content="image/jpeg"', $content);
         $this->assertStringContainsString('property="og:title"', $content);
         $this->assertStringContainsString('property="og:description"', $content);
         $this->assertStringContainsString('summary_large_image', $content);
@@ -774,13 +785,39 @@ final class CvTest extends TestCase
         $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
         $this->assertFileExists(public_path('apple-touch-icon.png'));
         $this->assertGreaterThan(0, filesize(public_path('apple-touch-icon.png')));
-        $this->assertFileExists(public_path('og-image.png'));
-        $this->assertGreaterThan(0, filesize(public_path('og-image.png')));
+        $this->assertFileExists(public_path('og-image.jpg'));
+        $this->assertGreaterThan(0, filesize(public_path('og-image.jpg')));
+        $this->assertLessThan(150000, filesize(public_path('og-image.jpg')));
 
         $notFound = $this->get('/halaman-tidak-ada-xyz');
         $notFound->assertStatus(404);
         $notFound->assertSee('Halaman tidak ditemukan');
         $notFound->assertSee('Kembali ke Editor BikinCV');
+    }
+
+    public function test_social_preview_crawlers_receive_lightweight_open_graph_html_and_jpeg_asset(): void
+    {
+        $crawlers = [
+            'WhatsApp/2.24.1.78 A',
+            'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+            'Twitterbot/1.0',
+            'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient)',
+        ];
+
+        foreach ($crawlers as $ua) {
+            $response = $this->withHeaders(['User-Agent' => $ua])->get('/');
+
+            $response->assertOk();
+            $content = (string) $response->getContent();
+            $this->assertLessThan(10000, strlen($content), "Expected lightweight OG HTML for {$ua}");
+            $this->assertStringContainsString('property="og:title"', $content);
+            $this->assertStringContainsString('property="og:image"', $content);
+            $this->assertStringContainsString('property="og:image:secure_url"', $content);
+            $this->assertStringContainsString('property="og:image:type" content="image/jpeg"', $content);
+            $this->assertStringContainsString('og-image.jpg?v=2', $content);
+            $this->assertStringContainsString('User-Agent', (string) $response->headers->get('Vary'));
+            $this->assertNotEmpty($response->headers->get('Content-Length'));
+        }
     }
 
     public function test_ai_translate_sanitizes_upstream_error_messages_and_enforces_rate_limiter(): void

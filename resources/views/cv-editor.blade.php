@@ -71,7 +71,7 @@
             ['value' => '#14532d', 'label' => 'Forest'],
         ];
     @endphp
-    <div x-data="cvEditor()" class="h-screen h-dvh flex flex-col bg-neutral-100 text-neutral-800 overflow-hidden" @keydown.escape.window="showStylePanel = false">
+    <div x-data="cvEditor()" class="bikincv-app-shell flex flex-col bg-neutral-100 text-neutral-800 overflow-hidden" @keydown.escape.window="showStylePanel = false">
         
         {{-- ================================================================= --}}
         {{-- TOP NAVIGATION BAR (Edge-to-Edge, Clean, Streamlined App Bar)    --}}
@@ -378,8 +378,21 @@
                     </div>
                 </div>
 
-                {{-- Right: Actions (Drafts, ATS Score, Print CTA) --}}
+                {{-- Right: Actions (Theme, Drafts, ATS Score, Print CTA) --}}
                 <div class="flex shrink-0 items-center gap-1 sm:gap-2 lg:justify-self-end">
+                    {{-- Global Dark / Light Mode Toggle --}}
+                    <button type="button" @click="toggleDarkMode()"
+                            :aria-pressed="isDarkMode"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent bg-transparent text-neutral-600 transition-all hover:border-neutral-200/80 hover:bg-neutral-100/80 hover:text-neutral-900 active:scale-[0.98] cursor-pointer"
+                            title="Ganti tema (Terang / Gelap)" aria-label="Ganti tema gelap atau terang">
+                        <svg x-show="!isDarkMode" class="h-3.5 w-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                        </svg>
+                        <svg x-show="isDarkMode" x-cloak class="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </button>
+
                     {{-- Multi-Draft Manager Button --}}
                     <button type="button" @click="openDraftsModal()"
                             class="inline-flex h-8 w-8 items-center justify-center gap-1 rounded-lg border border-transparent bg-transparent text-xs font-medium text-neutral-600 transition-all hover:border-neutral-200/80 hover:bg-neutral-100/80 hover:text-neutral-900 active:scale-[0.98] sm:w-auto sm:px-2 md:px-2.5 cursor-pointer"
@@ -1845,7 +1858,7 @@
                     
                     {{-- Dynamic Multi-Page Information Chip (Slim 1-Row) --}}
                     <div x-show="totalPages > 1 && !isMultiPageDismissed" x-cloak
-                         class="no-print mb-3 self-center mx-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-neutral-200/90 bg-white/95 py-1 pl-3 pr-1.5 text-[11px] text-neutral-600 shadow-xs backdrop-blur-xs">
+                         class="bikincv-multipage-chip no-print mb-3 self-center mx-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-neutral-200/90 bg-white/95 py-1 pl-3 pr-1.5 text-[11px] text-neutral-600 shadow-xs backdrop-blur-xs">
                         <span class="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0"></span>
                         <strong class="font-semibold text-neutral-900" x-text="totalPages + ' Halaman'"></strong>
                         <span class="text-neutral-300">·</span>
@@ -1878,7 +1891,7 @@
                         {{-- Zoom Scaler: Murni mengatur perbesaran/perkecilan visual tampilan layar (kaca pembesar) --}}
                         <div id="cv-sheet-scaler"
                              class="origin-top shrink-0"
-                             :class="isPinching ? '' : 'transition-transform duration-150 ease-out'"
+                             :class="isPinching ? 'is-pinching' : 'transition-transform duration-150 ease-out'"
                              :style="'transform: scale(' + (zoomLevel / 100) + '); width: 210mm;'">
 
                             {{-- The Real A4 Sheet Container (Dinamis: selalu kelipatan penuh 297mm per lembar, unscaled 1:1) --}}
@@ -2001,23 +2014,23 @@
                 </div> {{-- Akhir .preview-canvas --}}
 
                 {{-- Floating Glass Control Pill (Zoom + Fokus di Pojok Kiri Bawah) --}}
-                <div class="no-print absolute bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 lg:bottom-5 lg:left-5 z-20 inline-flex items-center gap-0.5 rounded-xl border border-neutral-200/90 bg-white/90 p-1 shadow-lg shadow-neutral-950/10 backdrop-blur-md">
+                <div class="bikincv-floating-pill no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 lg:bottom-5 lg:left-5 z-[35] lg:absolute lg:z-20 inline-flex items-center gap-0.5 rounded-xl border border-neutral-200/90 bg-white/90 p-1 shadow-lg shadow-neutral-950/10 backdrop-blur-md">
                     <button type="button" @click="zoomOut()"
-                            :disabled="zoomLevel <= 40"
-                            :class="zoomLevel <= 40 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100 hover:text-neutral-900'"
+                            :disabled="zoomLevel <= 35"
+                            :class="zoomLevel <= 35 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100 hover:text-neutral-900'"
                             class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-neutral-600 transition-colors"
                             title="Perkecil Tampilan Layar (Zoom Out)" aria-label="Perkecil tampilan">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
                         </svg>
                     </button>
-                    <button type="button" @click="resetZoom()"
+                    <button type="button" @click="resetZoom()" x-ref="zoomBadge"
                             class="inline-flex h-7 min-w-[44px] items-center justify-center rounded-lg px-1.5 font-mono text-[11px] font-semibold tabular-nums text-neutral-800 transition-colors hover:bg-neutral-100 cursor-pointer"
                             title="Klik untuk reset ke 100%" aria-label="Reset zoom ke 100 persen"
                             x-text="zoomLevel + '%'"></button>
                     <button type="button" @click="zoomIn()"
-                            :disabled="zoomLevel >= 150"
-                            :class="zoomLevel >= 150 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100 hover:text-neutral-900'"
+                            :disabled="zoomLevel >= 200"
+                            :class="zoomLevel >= 200 ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:bg-neutral-100 hover:text-neutral-900'"
                             class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-neutral-600 transition-colors"
                             title="Perbesar Tampilan Layar (Zoom In)" aria-label="Perbesar tampilan">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2737,7 +2750,7 @@
         {{-- ================================================================= --}}
         {{-- NOTIFIKASI TOAST --}}
         {{-- ================================================================= --}}
-        <div class="no-print pointer-events-none fixed right-4 top-4 z-[80] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5" aria-live="polite">
+        <div class="bikincv-toasts no-print pointer-events-none fixed right-4 top-4 z-[80] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5" aria-live="polite">
             <template x-for="toast in toasts" :key="toast.id">
                 <div x-transition.opacity.duration.150ms
                      class="relative overflow-hidden pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3.5 shadow-lg shadow-neutral-950/10"

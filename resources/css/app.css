@@ -21,6 +21,16 @@
     display: none !important;
 }
 
+/* True dynamic viewport height on mobile browsers (prevents 100vh overriding 100dvh) */
+.bikincv-app-shell {
+    height: 100vh;
+    height: 100dvh;
+}
+
+#cv-sheet-scaler.is-pinching {
+    will-change: transform;
+}
+
 /* Document Font Family Rules (Guaranteed Cascade across all child elements) */
 #cv-sheet.font-inter, #cv-sheet.font-inter *:not(.font-mono) { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important; }
 #cv-sheet.font-roboto, #cv-sheet.font-roboto *:not(.font-mono) { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; }
@@ -478,6 +488,213 @@ html.bikincv-intro-skip #bikincv-intro {
     }
 }
 
+/* ========================================================================= */
+/* Global Studio Dark Mode + Eye-Comfort Dimmed A4 Paper (Screen Only)       */
+/* ========================================================================= */
+@media screen {
+    #cv-sheet {
+        transition: filter 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+    }
+
+    html.dark,
+    html.dark body {
+        background-color: #0f0f12 !important;
+        color: #f4f4f5 !important;
+        color-scheme: dark;
+    }
+
+    /* Dark Studio Desk & Dot-Grid Canvas */
+    html.dark .preview-canvas-studio {
+        background-color: #111114 !important;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.068) 1px, transparent 1px) !important;
+        scrollbar-color: #3f3f46 transparent;
+    }
+
+    html.dark .custom-scrollbar {
+        scrollbar-color: #3f3f46 transparent;
+    }
+
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+    }
+
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #52525b;
+    }
+
+    /* Eye-Comfort Dimmed A4 Paper (Reduces night glare while keeping true colors) */
+    html.dark #cv-sheet {
+        filter: brightness(0.90) contrast(0.97) saturate(0.96);
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.45),
+            0 20px 44px -12px rgba(0, 0, 0, 0.65),
+            0 40px 80px -24px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* Page Break Divider Bar on Dark Desk */
+    html.dark .cv-page-break-bar {
+        background-color: #111114 !important;
+        border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    html.dark .cv-page-break-pill {
+        background-color: #22222a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #d4d4d8 !important;
+    }
+
+    /* Scoped UI Chrome Surfaces (Never touches #cv-sheet template internals) */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) {
+        color: #e4e4e7;
+    }
+
+    html.dark header.no-print,
+    html.dark aside.cv-sidebar,
+    html.dark .mobile-tab-bar {
+        background-color: #16161a !important;
+        border-color: #27272f !important;
+    }
+
+    html.dark .bikincv-floating-pill,
+    html.dark .bikincv-multipage-chip {
+        background-color: rgba(24, 24, 29, 0.92) !important;
+        border-color: #2e2e38 !important;
+        color: #d4d4d8 !important;
+    }
+
+    /* Neutral surface remapping inside UI chrome */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60) {
+        background-color: #1b1b20 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.bg-neutral-50, .bg-neutral-50\/80, .bg-neutral-50\/70, .bg-neutral-50\/60) {
+        background-color: #121216 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.bg-neutral-100, .bg-neutral-100\/80, .bg-neutral-100\/70) {
+        background-color: #23232b !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.bg-neutral-200, .bg-neutral-200\/80, .bg-neutral-200\/70) {
+        background-color: #2d2d37 !important;
+    }
+
+    /* Borders & dividers inside UI chrome */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.border-neutral-100, .border-neutral-200, .border-neutral-200\/90, .border-neutral-200\/80, .border-neutral-200\/70, .border-neutral-300, .border-neutral-300\/80, .divide-neutral-100 > :not([hidden]) ~ :not([hidden])) {
+        border-color: #282832 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) .border-neutral-900 {
+        border-color: #e4e4e7 !important;
+    }
+
+    /* Text hierarchy inside UI chrome */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.text-neutral-900, .text-neutral-800) {
+        color: #f4f4f5 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.text-neutral-700, .text-neutral-600) {
+        color: #d4d4d8 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) :is(.text-neutral-500, .text-neutral-400) {
+        color: #9ca3af !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip, .bikincv-toasts) .text-neutral-300 {
+        color: #52525b !important;
+    }
+
+    /* Form Controls (Inputs, Textareas, Selects) */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="range"]), textarea, select) {
+        background-color: #121216 !important;
+        border-color: #2c2c36 !important;
+        color: #f4f4f5 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="range"]):focus, textarea:focus, select:focus) {
+        border-color: #a1a1aa !important;
+        background-color: #16161b !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"]) :is(input::placeholder, textarea::placeholder) {
+        color: #71717a !important;
+    }
+
+    /* Solid Primary Buttons & Active Pills (bg-neutral-900 -> crisp light button in dark mode) */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill) .bg-neutral-900.text-white {
+        background-color: #f4f4f5 !important;
+        color: #09090b !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill) .bg-neutral-900.text-white:hover {
+        background-color: #ffffff !important;
+    }
+
+    /* Keep Sidebar Progress Fill & Active Indicator Bar Crisp Light */
+    html.dark aside.cv-sidebar .bg-neutral-900:not(.text-white) {
+        background-color: #e4e4e7 !important;
+    }
+
+    /* Hover States inside UI Chrome */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip) :is(.hover\:bg-neutral-50:hover, .hover\:bg-neutral-50\/80:hover, .hover\:bg-neutral-50\/70:hover, .hover\:bg-neutral-100:hover, .hover\:bg-neutral-100\/80:hover, .hover\:bg-white:hover) {
+        background-color: #272731 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .mobile-tab-bar, .bikincv-floating-pill, .bikincv-multipage-chip) :is(.hover\:text-neutral-900:hover, .hover\:text-neutral-950:hover, .hover\:text-neutral-800:hover) {
+        color: #ffffff !important;
+    }
+
+    /* Semantic Tinted Badges & Alerts in Dark Mode */
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) :is(.bg-emerald-50, .bg-emerald-50\/50) {
+        background-color: rgba(16, 185, 129, 0.14) !important;
+        border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) :is(.text-emerald-700, .text-emerald-600, .text-emerald-800) {
+        color: #6ee7b7 !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) .bg-rose-50 {
+        background-color: rgba(244, 63, 94, 0.14) !important;
+        border-color: rgba(244, 63, 94, 0.3) !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) :is(.text-rose-700, .text-rose-600) {
+        color: #fda4af !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) .bg-amber-50 {
+        background-color: rgba(245, 158, 11, 0.14) !important;
+        border-color: rgba(245, 158, 11, 0.3) !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) :is(.text-amber-800, .text-amber-700, .text-amber-600) {
+        color: #fcd34d !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) .bg-blue-50 {
+        background-color: rgba(59, 130, 246, 0.14) !important;
+    }
+
+    html.dark :is(header.no-print, aside.cv-sidebar, [role="dialog"], .bikincv-toasts) .text-blue-700 {
+        color: #93c5fd !important;
+    }
+
+    /* Sample Strip in Dark Mode */
+    html.dark aside.cv-sidebar .border-neutral-800.bg-neutral-900 {
+        background-color: #23232c !important;
+        border-color: #353542 !important;
+        color: #e4e4e7 !important;
+    }
+
+    html.dark aside.cv-sidebar .border-neutral-800.bg-neutral-900 .bg-white.text-neutral-900 {
+        background-color: #f4f4f5 !important;
+        color: #09090b !important;
+    }
+}
+
 /* ATS Print Styling: Multi-page & Single-page Responsive PDF Generation */
 @media print {
     @page {
@@ -571,6 +788,7 @@ html.bikincv-intro-skip #bikincv-intro {
         margin: 0 !important;
         padding: 0 !important;
         transform: none !important;
+        filter: none !important;
         background: #ffffff !important;
     }
 
