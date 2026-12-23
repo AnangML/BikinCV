@@ -6,7 +6,6 @@ namespace App\Actions\Cv;
 
 use App\Actions\Cv\Ai\CvRefineProvider;
 use App\Actions\Cv\Ai\CvRefineQuota;
-use App\Actions\Cv\Ai\CvTextNormalizer;
 use App\Actions\Cv\Ai\CvTextSegmenter;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -16,7 +15,6 @@ final class RefineCvTextAction
     public function __construct(
         private readonly CvRefineProvider $provider,
         private readonly CvRefineQuota $quota,
-        private readonly CvTextNormalizer $normalizer,
         private readonly CvTextSegmenter $segmenter,
     ) {}
 
@@ -152,7 +150,6 @@ final class RefineCvTextAction
 
                 $unitId = 't'.$targetIndex.'u'.$unitIndex++;
                 $original = $rawPart['original'];
-                $normalized = $this->normalizer->normalize($original);
 
                 $parts[] = [
                     'type' => 'unit',
@@ -163,7 +160,6 @@ final class RefineCvTextAction
                     'kind' => $rawPart['kind'],
                     'section' => $section,
                     'original' => $original,
-                    'normalized' => $normalized,
                 ];
             }
 
@@ -220,7 +216,7 @@ final class RefineCvTextAction
 
             $planChars = 0;
             foreach ($unitList as $unit) {
-                $planChars += mb_strlen($unit['normalized'], 'UTF-8');
+                $planChars += mb_strlen($unit['original'], 'UTF-8');
             }
 
             if ($currentBatch !== [] && (
@@ -248,7 +244,7 @@ final class RefineCvTextAction
                 foreach ($unitList as $unit) {
                     $units[] = [
                         'id' => $unit['id'],
-                        'text' => $unit['normalized'],
+                        'text' => $unit['original'],
                         'section' => $unit['section'],
                     ];
                 }
@@ -288,7 +284,7 @@ final class RefineCvTextAction
                 $unit = $plan['units'][$part['id']];
                 $aiProposal = $this->validatedProposal($unit, $providerMap[$unit['id']] ?? null);
 
-                if ($aiProposal !== null && $aiProposal !== $unit['normalized']) {
+                if ($aiProposal !== null && $aiProposal !== $unit['original']) {
                     $segments[] = [
                         'type' => 'suggestion',
                         'id' => 's_'.$suggestionCounter++,
@@ -296,19 +292,6 @@ final class RefineCvTextAction
                         'source' => 'ai',
                         'original' => $unit['original'],
                         'proposed' => $aiProposal,
-                    ];
-
-                    continue;
-                }
-
-                if ($unit['normalized'] !== $unit['original']) {
-                    $segments[] = [
-                        'type' => 'suggestion',
-                        'id' => 's_'.$suggestionCounter++,
-                        'kind' => $unit['kind'],
-                        'source' => 'local',
-                        'original' => $unit['original'],
-                        'proposed' => $unit['normalized'],
                     ];
 
                     continue;
@@ -342,7 +325,7 @@ final class RefineCvTextAction
 
         $ratio = max(1.0, (float) config('cv_ai.limits.max_proposal_growth_ratio', 1.15));
         $extraChars = max(0, (int) config('cv_ai.limits.max_proposal_extra_chars', 20));
-        $maxLength = (int) ceil(mb_strlen($unit['normalized'], 'UTF-8') * $ratio) + $extraChars;
+        $maxLength = (int) ceil(mb_strlen($unit['original'], 'UTF-8') * $ratio) + $extraChars;
 
         if (mb_strlen($proposed, 'UTF-8') > $maxLength) {
             return null;

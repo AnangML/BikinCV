@@ -36,7 +36,9 @@ export const cvDraftsMethods = {
             updatedAt: override.updatedAt || now,
             seedSlug: override.seedSlug ?? null,
             docLanguage: override.docLanguage || this.docLanguage || 'id',
-            selectedTemplate: override.selectedTemplate || this.selectedTemplate || 'classic',
+            selectedTemplate: typeof this.sanitizeTemplateId === 'function'
+                ? this.sanitizeTemplateId(override.selectedTemplate || this.selectedTemplate || 'classic')
+                : (override.selectedTemplate || this.selectedTemplate || 'classic'),
             selectedFont: override.selectedFont || this.selectedFont || 'inter',
             docFontSize: override.docFontSize || this.docFontSize || 'doc-size-base',
             docDensity: override.docDensity || this.docDensity || 'density-normal',
@@ -62,7 +64,9 @@ export const cvDraftsMethods = {
                             updatedAt: item.updatedAt || new Date().toISOString(),
                             seedSlug: item.seedSlug || null,
                             docLanguage: item.docLanguage || 'id',
-                            selectedTemplate: item.selectedTemplate || 'classic',
+                            selectedTemplate: typeof this.sanitizeTemplateId === 'function'
+                                ? this.sanitizeTemplateId(item.selectedTemplate || 'classic')
+                                : (item.selectedTemplate || 'classic'),
                             selectedFont: item.selectedFont || 'inter',
                             docFontSize: item.docFontSize || 'doc-size-base',
                             docDensity: item.docDensity || 'density-normal',
@@ -188,7 +192,9 @@ export const cvDraftsMethods = {
         this.cv = this.normalizeCvState(cloneJson(draft.cv));
         this.cvTitle = draft.title || 'Resume Saya';
         this.docLanguage = draft.docLanguage || 'id';
-        this.selectedTemplate = draft.selectedTemplate || 'classic';
+        this.selectedTemplate = typeof this.sanitizeTemplateId === 'function'
+            ? this.sanitizeTemplateId(draft.selectedTemplate || 'classic')
+            : (draft.selectedTemplate || 'classic');
         this.selectedFont = draft.selectedFont || 'inter';
         this.docFontSize = draft.docFontSize || 'doc-size-base';
         this.docDensity = draft.docDensity || 'density-normal';

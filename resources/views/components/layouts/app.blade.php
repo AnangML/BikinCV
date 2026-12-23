@@ -7,6 +7,29 @@
 
     <title>{{ $title ?? 'BikinCV — Buat CV ATS-Friendly Modern & Gratis' }}</title>
     <meta name="description" content="Platform pembuat CV ATS-friendly instan, modern, dan gratis. Format teks murni standar industri HRD dengan ekspor PDF A4 presisi.">
+    <meta name="theme-color" content="#171717">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="BikinCV">
+    <meta property="og:title" content="{{ $title ?? 'BikinCV — Buat CV ATS-Friendly Modern & Gratis' }}">
+    <meta property="og:description" content="Buat CV 100% ATS-friendly dalam hitungan menit. 13 template 1-kolom standar HRD, tanpa login, privasi terjaga di browser, ekspor PDF A4 presisi.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BikinCV — Pembuat CV 100% ATS-Friendly Modern & Gratis">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title ?? 'BikinCV — Buat CV ATS-Friendly Modern & Gratis' }}">
+    <meta name="twitter:description" content="Buat CV 100% ATS-friendly dalam hitungan menit. 13 template 1-kolom standar HRD, tanpa login, privasi terjaga di browser, ekspor PDF A4 presisi.">
+    <meta name="twitter:image" content="{{ asset('og-image.png') }}">
 
     <!-- Preconnect & Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,31 +69,31 @@
                 <div class="bikincv-intro-doc relative h-[118px] w-[90px] overflow-hidden rounded-xl border border-white/15 bg-white/[0.06] p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md">
                     {{-- Header skeleton --}}
                     <div class="flex items-center gap-2 pb-2.5 border-b border-white/10">
-                        <span class="bikincv-doc-pill h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-200 to-indigo-300" style="--delay: 220ms;"></span>
+                        <span class="bikincv-doc-pill h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-sky-200 to-indigo-300" style="--delay: 120ms;"></span>
                         <div class="flex-1 space-y-1.5">
-                            <span class="bikincv-doc-line block h-1.5 w-full rounded-full bg-white/85" style="--delay: 300ms;"></span>
-                            <span class="bikincv-doc-line block h-1 w-2/3 rounded-full bg-white/35" style="--delay: 380ms;"></span>
+                            <span class="bikincv-doc-line block h-1.5 w-full rounded-full bg-white/85" style="--delay: 165ms;"></span>
+                            <span class="bikincv-doc-line block h-1 w-2/3 rounded-full bg-white/35" style="--delay: 210ms;"></span>
                         </div>
                     </div>
 
                     {{-- Summary skeleton --}}
                     <div class="mt-2.5 space-y-1.5">
-                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/35" style="--delay: 470ms;"></span>
-                        <span class="bikincv-doc-line block h-1 w-4/5 rounded-full bg-white/25" style="--delay: 550ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/35" style="--delay: 255ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-4/5 rounded-full bg-white/25" style="--delay: 300ms;"></span>
                     </div>
 
                     {{-- Experience skeleton --}}
                     <div class="mt-3 space-y-1.5">
-                        <span class="bikincv-doc-line block h-1 w-1/3 rounded-full bg-sky-300/70" style="--delay: 640ms;"></span>
-                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/40" style="--delay: 730ms;"></span>
-                        <span class="bikincv-doc-line block h-1 w-11/12 rounded-full bg-white/25" style="--delay: 810ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-1/3 rounded-full bg-sky-300/70" style="--delay: 345ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-full rounded-full bg-white/40" style="--delay: 390ms;"></span>
+                        <span class="bikincv-doc-line block h-1 w-11/12 rounded-full bg-white/25" style="--delay: 435ms;"></span>
                     </div>
 
                     {{-- Skills pills --}}
                     <div class="mt-3 flex items-center gap-1">
-                        <span class="bikincv-doc-pill h-2 w-5 rounded-full bg-white/25" style="--delay: 900ms;"></span>
-                        <span class="bikincv-doc-pill h-2 w-6 rounded-full bg-indigo-300/40" style="--delay: 970ms;"></span>
-                        <span class="bikincv-doc-pill h-2 w-4 rounded-full bg-emerald-300/35" style="--delay: 1040ms;"></span>
+                        <span class="bikincv-doc-pill h-2 w-5 rounded-full bg-white/25" style="--delay: 480ms;"></span>
+                        <span class="bikincv-doc-pill h-2 w-6 rounded-full bg-indigo-300/40" style="--delay: 520ms;"></span>
+                        <span class="bikincv-doc-pill h-2 w-4 rounded-full bg-emerald-300/35" style="--delay: 560ms;"></span>
                     </div>
 
                     {{-- Sweeping ATS Scan Beam --}}
@@ -92,7 +115,7 @@
             </div>
 
             <p class="bikincv-intro-text mb-1.5 text-[10px] font-semibold uppercase tracking-[0.32em] text-white/45">ATS-Friendly CV Builder</p>
-            <p class="bikincv-intro-text text-xs text-white/60 sm:text-sm">Menyiapkan 12 template &amp; ruang kerja ATS...</p>
+            <p class="bikincv-intro-text text-xs text-white/60 sm:text-sm">Menyiapkan 13 template 100% ATS...</p>
 
             <div class="relative mt-7 h-1 w-48 overflow-hidden rounded-full bg-white/10 sm:w-56">
                 <div class="bikincv-intro-progress relative h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-400 via-sky-300 to-emerald-300 shadow-[0_0_14px_rgba(125,211,252,0.75)]"></div>

@@ -26,7 +26,8 @@ return [
         'max_proposal_extra_chars' => (int) env('AI_REFINE_MAX_PROPOSAL_EXTRA_CHARS', 20),
     ],
 
-    'local' => [
-        'minute_requests' => (int) env('CV_NORMALIZE_MINUTE_REQUESTS', 30),
+    'translate' => [
+        'minute_requests' => (int) env('CV_TRANSLATE_MINUTE_REQUESTS', 5),
+        'daily_requests' => (int) env('CV_TRANSLATE_DAILY_REQUESTS', 25),
     ],
 ];

@@ -12,7 +12,7 @@ export function createCvRefineState(aiEnabled = false) {
         refine: {
             open: false,
             loading: false,
-            mode: 'local',
+            mode: 'ai',
             scopeLabel: '',
             targets: [],
             baseTexts: {},
@@ -360,20 +360,16 @@ export const cvRefineMethods = {
         }
     },
 
-    openLocalRefine(scope, payload = {}) {
-        return this.submitRefine(scope, payload, 'local');
-    },
-
     openAiRefine(scope, payload = {}) {
-        return this.submitRefine(scope, payload, 'ai');
+        return this.submitRefine(scope, payload);
     },
 
-    async submitRefine(scope, payload = {}, mode = 'local') {
+    async submitRefine(scope, payload = {}) {
         if (this.refine.loading) {
             return;
         }
 
-        if (mode === 'ai' && !this.cvAiEnabled) {
+        if (!this.cvAiEnabled) {
             this.showToast('Fitur koreksi AI belum dikonfigurasi di server ini.', 'warning', 'AI belum tersedia');
             return;
         }
@@ -395,10 +391,8 @@ export const cvRefineMethods = {
             ...this.refine,
             open: true,
             loading: true,
-            mode,
-            scopeLabel: scope === 'all'
-                ? (mode === 'ai' ? 'Poles Seluruh CV (AI)' : 'Rapikan Typo Seluruh CV')
-                : (mode === 'ai' ? 'Poles AI' : 'Rapikan Typo Lokal'),
+            mode: 'ai',
+            scopeLabel: scope === 'all' ? 'Poles Seluruh CV (AI)' : 'Poles AI',
             targets: targets.map(({ key, label }) => ({ key, label })),
             baseTexts,
             labels,
@@ -410,16 +404,11 @@ export const cvRefineMethods = {
 
         const body = {
             targets: targets.map(({ key, text }) => ({ key, text })),
+            language: this.docLanguage === 'en' ? 'en' : 'id',
         };
-        if (mode === 'ai') {
-            body.language = this.docLanguage === 'en' ? 'en' : 'id';
-        }
 
         try {
-            const { response, data } = await postJson(
-                mode === 'ai' ? '/cv/refine-ai' : '/cv/normalize-text',
-                body,
-            );
+            const { response, data } = await postJson('/cv/refine-ai', body);
 
             if (!response.ok || !data || data.success !== true) {
                 this.refine.error = extractErrorMessage(data, response.status);
@@ -437,9 +426,7 @@ export const cvRefineMethods = {
             this.refine.loading = false;
             this.refine.error = '';
             if (this.refineTotalSuggestions() === 0) {
-                this.refine.statusMessage = mode === 'ai'
-                    ? 'Tidak ada perubahan yang disarankan AI untuk teks ini.'
-                    : 'Teks sudah rapi. Tidak ada perubahan yang disarankan.';
+                this.refine.statusMessage = 'Tidak ada perubahan yang disarankan AI untuk teks ini.';
             }
         } catch (error) {
             this.refine.loading = false;
@@ -536,14 +523,7 @@ export const cvRefineMethods = {
     },
 
     refineKindLabel(segment) {
-        const kindLabel = KIND_LABELS[segment.kind] || 'Saran';
-        if (segment.source === 'hunspell') {
-            return `Hunspell · ${kindLabel}`;
-        }
-        if (segment.source === 'local' && this.refine.mode === 'ai') {
-            return `Lokal · ${kindLabel}`;
-        }
-        return kindLabel;
+        return KIND_LABELS[segment.kind] || 'Saran';
     },
 
     refineTargetLabel(key) {
@@ -667,7 +647,7 @@ export const cvRefineMethods = {
 
     refineQuotaSummaryText() {
         if (!this.cvAiEnabled) {
-            return 'AI belum dikonfigurasi · Rapikan lokal tetap aktif';
+            return 'Koreksi AI belum dikonfigurasi';
         }
         if (this.refine.quota) {
             if (!this.refine.quota.available) {

@@ -6,9 +6,6 @@ namespace App\Providers;
 
 use App\Actions\Cv\Ai\CloudflareWorkersAiProvider;
 use App\Actions\Cv\Ai\CvRefineProvider;
-use App\Actions\Cv\Spellcheck\CvSpellChecker;
-use App\Actions\Cv\Spellcheck\HunspellSpellChecker;
-use App\Actions\Cv\Spellcheck\HunspellSuggestionParser;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,17 +28,6 @@ class AppServiceProvider extends ServiceProvider
                 connectTimeoutSeconds: (int) config('cv_ai.limits.connect_timeout_seconds', 5),
             );
         });
-
-        $this->app->bind(CvSpellChecker::class, function (): CvSpellChecker {
-            return new HunspellSpellChecker(
-                binary: (string) config('cv_spellcheck.binary'),
-                dictionary: (string) config('cv_spellcheck.dictionary'),
-                timeoutSeconds: (int) config('cv_spellcheck.timeout_seconds', 5),
-                maxWords: (int) config('cv_spellcheck.max_words', 1000),
-                enabled: (bool) config('cv_spellcheck.enabled', true),
-                parser: new HunspellSuggestionParser,
-            );
-        });
     }
 
     /**
@@ -55,14 +41,19 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute($perMinute)->by((string) $request->ip());
         });
 
-        RateLimiter::for('cv-normalize-text', function (Request $request): Limit {
-            $perMinute = max(1, (int) config('cv_ai.local.minute_requests', 30));
-
-            return Limit::perMinute($perMinute)->by((string) $request->ip());
-        });
-
         RateLimiter::for('cv-refine-quota', function (Request $request): Limit {
             return Limit::perMinute(60)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('cv-translate-ai', function (Request $request): array {
+            $perMinute = max(1, (int) config('cv_ai.translate.minute_requests', 5));
+            $perDay = max(1, (int) config('cv_ai.translate.daily_requests', 25));
+            $ip = (string) $request->ip();
+
+            return [
+                Limit::perMinute($perMinute)->by($ip),
+                Limit::perDay($perDay)->by($ip),
+            ];
         });
     }
 }

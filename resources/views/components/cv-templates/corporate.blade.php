@@ -24,17 +24,25 @@
                 </div>
             </div>
 
-            {{-- Right: Compact Contact Grid --}}
+            {{-- Right: Compact Contact Strip (All Links Visible, Separator-Safe) --}}
             <div class="text-[11px] text-neutral-600 sm:text-right font-medium space-y-0.5">
-                <div>
-                    <span x-text="cv.personal.phone"></span>
-                    <span class="text-neutral-300" x-show="cv.personal.phone && cv.personal.email">|</span>
-                    <span class="text-neutral-900 font-semibold" x-text="cv.personal.email"></span>
+                <div class="flex flex-wrap items-center sm:justify-end gap-y-0.5"
+                     x-show="cv.personal.phone || cv.personal.email">
+                    <template x-for="(item, idx) in [cv.personal.phone, cv.personal.email].filter(v => v && String(v).trim().length > 0)" :key="idx">
+                        <span class="inline-flex items-center">
+                            <span x-show="idx > 0" class="mx-1.5 text-neutral-300">|</span>
+                            <span :class="item === cv.personal.email ? 'text-neutral-900 font-semibold' : ''" x-text="item"></span>
+                        </span>
+                    </template>
                 </div>
-                <div>
-                    <span x-text="cv.personal.location"></span>
-                    <span class="text-neutral-300" x-show="cv.personal.location && (cv.personal.linkedin || cv.personal.github || cv.personal.website)">|</span>
-                    <span x-text="cv.personal.linkedin || cv.personal.github || cv.personal.website"></span>
+                <div class="flex flex-wrap items-center sm:justify-end gap-y-0.5"
+                     x-show="cv.personal.location || cv.personal.linkedin || cv.personal.github || cv.personal.website">
+                    <template x-for="(item, idx) in [cv.personal.location, cv.personal.linkedin, cv.personal.github, cv.personal.website].filter(v => v && String(v).trim().length > 0)" :key="idx">
+                        <span class="inline-flex items-center">
+                            <span x-show="idx > 0" class="mx-1.5 text-neutral-300">|</span>
+                            <span x-text="item"></span>
+                        </span>
+                    </template>
                 </div>
             </div>
         </div>

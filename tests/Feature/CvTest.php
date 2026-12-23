@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Http\Requests\Cv\SaveCvRequest;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 final class CvTest extends TestCase
@@ -16,16 +18,18 @@ final class CvTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Bikin');
         $response->assertSee('Unduh PDF');
-        $response->assertSee('The Swiss International (Timeline)');
-        $response->assertSee('data-template-id="swiss"', false);
         $response->assertSee('The Bold Header (Foto & Banner)', false);
         $response->assertSee('data-template-id="bold"', false);
         $response->assertSee('The Editorial / Modern Creative', false);
         $response->assertSee('data-template-id="editorial"', false);
+        $response->assertSee("The Harvard / Jake's ATS", false);
+        $response->assertSee('data-template-id="harvard"', false);
 
-        // Verification for Auto Translate & Translation Controls
+        // Verification for Auto Translate & Translation Controls (Demo dropdown removed)
         $response->assertSee('Auto EN (AI)');
-        $response->assertSee('Demo English ATS');
+        $response->assertDontSee('Demo English ATS');
+        $response->assertDontSee('Demo Multi-Page');
+        $response->assertDontSee('loadDemoData', false);
         $response->assertSee('translateAllToEnglish()', false);
         $response->assertSee('restoreOriginalIndonesian()', false);
         $response->assertSee('Bahasa yang Dikuasai');
@@ -252,8 +256,8 @@ final class CvTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Klasik & Korporat (1 Kolom · Foto Opsional)');
-        $response->assertSee('Modern, 2 Kolom & Kreatif (Foto Opsional)');
+        $response->assertSee('Klasik & Korporat (1 Kolom · 100% ATS)');
+        $response->assertSee('Modern & Ekspresif (1 Kolom · 100% ATS)');
         $response->assertSee('x-show="supportsPhoto"', false);
     }
 
@@ -315,7 +319,16 @@ final class CvTest extends TestCase
         $response->assertSee('title="Kosongkan formulir"', false);
         $response->assertSee(":aria-expanded=\"activeSection === 'personal'\"", false);
         $response->assertSee('group relative w-full px-4 py-2.5', false);
-        $response->assertSee('bg-emerald-50 border-emerald-200 text-emerald-600', false);
+        $response->assertSee('text-emerald-600 opacity-100', false);
+        $response->assertSee('openDataMenu', false);
+        $response->assertSee('backdrop-blur-md', false);
+        $response->assertSee('left-3 lg:bottom-5 lg:left-5', false);
+        $response->assertSee('overflow-auto', false);
+        $response->assertSee('touch-pan-x touch-pan-y', false);
+        $response->assertSee('isPinching', false);
+
+        $appJs = (string) file_get_contents(resource_path('js/app.js'));
+        $this->assertStringContainsString('initPreviewPinchZoom()', $appJs);
 
         foreach (['personal', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'trainings', 'languages'] as $section) {
             $response->assertSee("isSidebarSectionFilled('{$section}')", false);
@@ -331,11 +344,11 @@ final class CvTest extends TestCase
         $response->assertSee('id="style-panel"', false);
         $response->assertSee('Gaya Dokumen');
         $response->assertSee('Pilih template, tipografi, dan warna aksen CV.');
-        $response->assertSee('Klasik & Korporat (1 Kolom · Foto Opsional)');
-        $response->assertSee('Modern, 2 Kolom & Kreatif (Foto Opsional)');
+        $response->assertSee('Klasik & Korporat (1 Kolom · 100% ATS)');
+        $response->assertSee('Modern & Ekspresif (1 Kolom · 100% ATS)');
         $response->assertSee('The Classic Executive');
         $response->assertSee('The Nordic Clean');
-        $response->assertSee('The Swiss International (Timeline)');
+        $response->assertSee('The Signature Dark Banner');
         $response->assertSee('The Bold Header (Foto & Banner)', false);
         $response->assertSee('Font');
         $response->assertSee('Ukuran Teks');
@@ -511,14 +524,14 @@ final class CvTest extends TestCase
         $content = (string) $response->getContent();
 
         $this->assertStringContainsString('Koreksi Teks', $content);
-        $this->assertStringContainsString('Rapikan Semua', $content);
+        $this->assertStringNotContainsString('Rapikan Semua', $content);
         $this->assertStringContainsString('Poles Seluruh CV', $content);
-        $this->assertStringContainsString("openLocalRefine('all')", $content);
+        $this->assertStringNotContainsString("openLocalRefine('all')", $content);
         $this->assertStringContainsString("openAiRefine('all')", $content);
         $this->assertStringContainsString('refineQuotaSummaryText()', $content);
         $this->assertStringContainsString('title="Klik untuk langsung masuk"', $content);
 
-        foreach (['classic', 'modern', 'tech', 'compact', 'academic', 'nordic', 'finance', 'corporate', 'dual', 'swiss', 'bold', 'editorial'] as $templateId) {
+        foreach (['classic', 'modern', 'tech', 'compact', 'academic', 'nordic', 'finance', 'corporate', 'harvard', 'formal', 'bold', 'banner', 'editorial'] as $templateId) {
             $this->assertStringContainsString('data-wireframe-id="'.$templateId.'"', $content);
         }
     }
@@ -577,8 +590,9 @@ final class CvTest extends TestCase
         // Tahap 2: Pro-Editor UX
         $this->assertStringContainsString('handlePreviewClick($event)', $content);
         $this->assertStringContainsString('toggleFocusPreview()', $content);
-        $this->assertStringContainsString('cycleTemplate(-1)', $content);
-        $this->assertStringContainsString('cycleTemplate(1)', $content);
+        $this->assertStringNotContainsString('cycleTemplate(-1)', $content);
+        $this->assertStringNotContainsString('cycleTemplate(1)', $content);
+        $this->assertStringNotContainsString("'A4 · ' + totalPages", $content);
         $this->assertStringContainsString('openSection(', $content);
         $this->assertStringContainsString('summaryLengthMeta', $content);
 
@@ -671,13 +685,12 @@ final class CvTest extends TestCase
         $content = (string) $response->getContent();
 
         $this->assertStringContainsString('toggleCardCollapse(', $content);
-        $this->assertStringContainsString('togglePreviewBackdrop()', $content);
-        $this->assertStringContainsString('preview-canvas-studio-dark', $content);
+        $this->assertStringNotContainsString('togglePreviewBackdrop()', $content);
+        $this->assertStringNotContainsString('preview-canvas-studio-dark', $content);
         $this->assertStringContainsString('showSidebarTools', $content);
         $this->assertStringContainsString('Alat AI &amp; Bahasa', $content);
-        $this->assertStringContainsString('showShortcutsPopover', $content);
-        $this->assertStringContainsString('Pintasan Keyboard', $content);
-        $this->assertStringContainsString('@click.stop="if (showStylePanel && stylePanelTab === \'template\')', $content);
+        $this->assertStringNotContainsString('showShortcutsPopover', $content);
+        $this->assertStringNotContainsString('Pintasan Keyboard', $content);
         $this->assertStringContainsString('startSidebarResize($event)', $content);
         $this->assertStringContainsString('resetSidebarWidth()', $content);
         $this->assertStringContainsString('templateFilter', $content);
@@ -694,5 +707,99 @@ final class CvTest extends TestCase
         $this->assertStringContainsString('onload="this.media=\'all\'"', $content);
         $this->assertStringContainsString('x-if="selectedTemplate === \'classic\'"', $content);
         $this->assertStringContainsString('aria-label="Kelola Draft CV"', $content);
+    }
+
+    public function test_editor_provides_only_13_strict_ats_single_column_templates(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+
+        $allowedTemplates = [
+            'classic', 'modern', 'tech', 'compact', 'academic', 'nordic',
+            'finance', 'corporate', 'harvard', 'formal', 'bold', 'banner', 'editorial',
+        ];
+        foreach ($allowedTemplates as $templateId) {
+            $this->assertStringContainsString('data-template-id="'.$templateId.'"', $content);
+            $this->assertStringContainsString('data-wireframe-id="'.$templateId.'"', $content);
+            $this->assertStringContainsString('x-if="selectedTemplate === \''.$templateId.'\'"', $content);
+        }
+
+        $removedTemplates = ['dual', 'swiss', 'sidebar', 'rightrail'];
+        foreach ($removedTemplates as $templateId) {
+            $this->assertStringNotContainsString('data-template-id="'.$templateId.'"', $content);
+            $this->assertStringNotContainsString('data-wireframe-id="'.$templateId.'"', $content);
+        }
+
+        $this->assertGreaterThanOrEqual(13, substr_count($content, 'data-cv-section="experience"'));
+        $this->assertGreaterThanOrEqual(13, substr_count($content, 'data-cv-section="education"'));
+        $this->assertGreaterThanOrEqual(13, substr_count($content, 'data-cv-section="summary"'));
+        $this->assertStringContainsString('100% ATS', $content);
+        $this->assertStringContainsString('Grafis latar belakang', $content);
+
+        $request = new SaveCvRequest;
+        $templateRule = implode(',', $request->rules()['template_id']);
+        foreach ($allowedTemplates as $templateId) {
+            $this->assertStringContainsString($templateId, $templateRule);
+        }
+        foreach ($removedTemplates as $templateId) {
+            $this->assertStringNotContainsString($templateId, $templateRule);
+        }
+    }
+
+    public function test_public_launch_seo_favicon_privacy_modal_and_custom_404(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $content = (string) $response->getContent();
+        $this->assertStringContainsString('favicon.svg', $content);
+        $this->assertStringContainsString('apple-touch-icon.png', $content);
+        $this->assertStringContainsString('og-image.png', $content);
+        $this->assertStringContainsString('property="og:title"', $content);
+        $this->assertStringContainsString('property="og:description"', $content);
+        $this->assertStringContainsString('summary_large_image', $content);
+        $this->assertStringContainsString('name="twitter:card"', $content);
+        $this->assertStringContainsString('rel="canonical"', $content);
+        $this->assertStringContainsString('showPrivacyModal', $content);
+        $this->assertStringContainsString('Privasi &amp; Cara Kerja', $content);
+        $this->assertStringContainsString('showSampleBanner', $content);
+        $this->assertStringContainsString('Mulai Kosong', $content);
+        $this->assertStringContainsString('lg:grid-cols-[1fr_auto_1fr]', $content);
+        $this->assertStringContainsString('grid-cols-1 gap-2 sm:grid-cols-2', $content);
+
+        $this->assertFileExists(public_path('favicon.svg'));
+        $this->assertFileExists(public_path('favicon.ico'));
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+        $this->assertFileExists(public_path('apple-touch-icon.png'));
+        $this->assertGreaterThan(0, filesize(public_path('apple-touch-icon.png')));
+        $this->assertFileExists(public_path('og-image.png'));
+        $this->assertGreaterThan(0, filesize(public_path('og-image.png')));
+
+        $notFound = $this->get('/halaman-tidak-ada-xyz');
+        $notFound->assertStatus(404);
+        $notFound->assertSee('Halaman tidak ditemukan');
+        $notFound->assertSee('Kembali ke Editor BikinCV');
+    }
+
+    public function test_ai_translate_sanitizes_upstream_error_messages_and_enforces_rate_limiter(): void
+    {
+        $this->assertNotNull(RateLimiter::limiter('cv-translate-ai'));
+
+        config(['services.gemini.api_key' => 'test-secret-key']);
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'error' => ['message' => 'INTERNAL_SECRET_BODY_SHOULD_NOT_LEAK'],
+            ], 500),
+        ]);
+
+        $response = $this->postJson(route('cv.translate.ai'), [
+            'text' => 'Mengembangkan REST API menggunakan Laravel.',
+        ]);
+
+        $response->assertStatus(500);
+        $response->assertJson(['success' => false, 'fallback' => true]);
+        $this->assertStringNotContainsString('INTERNAL_SECRET_BODY_SHOULD_NOT_LEAK', (string) $response->getContent());
     }
 }

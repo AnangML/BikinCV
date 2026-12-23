@@ -116,42 +116,6 @@
             <rect x="4" y="34" width="22" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
             @break
 
-        @case('dual')
-            <rect x="0.5" y="0.5" width="12" height="47" rx="3" fill="currentColor" class="text-neutral-50" />
-            <line x1="12.5" y1="3" x2="12.5" y2="45" stroke="currentColor" stroke-width="0.6" class="text-neutral-200" />
-            <circle cx="6.5" cy="9" r="3.6" fill="currentColor" class="text-neutral-300" />
-            <rect x="3" y="16" width="7" height="1.3" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="3" y="19" width="7.5" height="1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="3" y="21.5" width="6.5" height="1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="3" y="26" width="7" height="1.3" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="3" y="29" width="7.5" height="1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="3" y="31.5" width="6" height="1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="15.5" y="5.5" width="16" height="2.8" rx="0.6" fill="currentColor" class="text-neutral-800" />
-            <rect x="15.5" y="9.8" width="11" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-400" />
-            <rect x="15.5" y="15" width="10" height="1.5" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="15.5" y="18" width="17" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="15.5" y="20.6" width="15" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="15.5" y="25.5" width="11" height="1.5" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="15.5" y="28.5" width="17" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="15.5" y="31.1" width="14" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            @break
-
-        @case('swiss')
-            <rect x="4" y="5" width="16" height="3.2" rx="0.5" fill="currentColor" class="text-neutral-900" />
-            <rect x="4" y="9.5" width="10" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-400" />
-            <rect x="25.5" y="4.5" width="6.5" height="7" rx="0.5" fill="currentColor" class="text-neutral-200" />
-            <rect x="4" y="13.2" width="28" height="1.6" fill="currentColor" class="text-neutral-800" />
-            <line x1="12" y1="18" x2="12" y2="43" stroke="currentColor" stroke-width="0.9" class="text-neutral-300" />
-            <rect x="4" y="19" width="6" height="1.2" rx="0.4" fill="currentColor" class="text-neutral-500" />
-            <rect x="14.5" y="18.8" width="17.5" height="1.6" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="14.5" y="21.8" width="16" height="1.1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="4" y="28" width="6" height="1.2" rx="0.4" fill="currentColor" class="text-neutral-500" />
-            <rect x="14.5" y="27.8" width="17.5" height="1.6" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            <rect x="14.5" y="30.8" width="15" height="1.1" rx="0.5" fill="currentColor" class="text-neutral-300" />
-            <rect x="4" y="37" width="6" height="1.2" rx="0.4" fill="currentColor" class="text-neutral-500" />
-            <rect x="14.5" y="36.8" width="15" height="1.6" rx="0.5" fill="currentColor" class="text-neutral-700" />
-            @break
-
         @case('bold')
             <rect x="3" y="3.5" width="30" height="12" rx="2" fill="currentColor" class="text-neutral-100" />
             <rect x="3" y="3.5" width="30" height="2" rx="1" fill="currentColor" class="text-neutral-800" />
@@ -183,6 +147,60 @@
             <rect x="4" y="31" width="12" height="1.5" rx="0.5" fill="currentColor" class="text-neutral-800" />
             <rect x="4" y="34" width="28" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
             <rect x="4" y="36.6" width="22" height="1.2" rx="0.5" fill="currentColor" class="text-neutral-300" />
+            @break
+
+        @case('harvard')
+            <rect x="9" y="4.5" width="18" height="2.6" rx="0.5" fill="currentColor" class="text-neutral-900" />
+            <rect x="5" y="8.4" width="26" height="1" rx="0.4" fill="currentColor" class="text-neutral-400" />
+            <rect x="4" y="12.2" width="11" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-900" />
+            <line x1="4" y1="14.5" x2="32" y2="14.5" stroke="currentColor" stroke-width="0.6" class="text-neutral-800" />
+            <rect x="4" y="16.4" width="18" height="1.2" rx="0.4" fill="currentColor" class="text-neutral-600" />
+            <rect x="25" y="16.4" width="7" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-400" />
+            <rect x="4" y="19" width="25" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="23" width="12" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-900" />
+            <line x1="4" y1="25.3" x2="32" y2="25.3" stroke="currentColor" stroke-width="0.6" class="text-neutral-800" />
+            <rect x="4" y="27.2" width="28" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="29.6" width="24" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="33.8" width="10" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-900" />
+            <line x1="4" y1="36.1" x2="32" y2="36.1" stroke="currentColor" stroke-width="0.6" class="text-neutral-800" />
+            <rect x="4" y="38.2" width="26" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="40.6" width="20" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            @break
+
+        @case('formal')
+            <rect x="4" y="4" width="10" height="1" rx="0.4" fill="currentColor" class="text-neutral-400" />
+            <rect x="4" y="6.2" width="16" height="2.6" rx="0.5" fill="currentColor" class="text-neutral-900" />
+            <rect x="4" y="10" width="9" height="1" rx="0.4" fill="currentColor" class="text-neutral-400" />
+            <rect x="14.5" y="10" width="8.5" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="12.2" width="9" height="1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="25.5" y="4.2" width="6.5" height="8" rx="0.5" fill="currentColor" class="text-neutral-200" />
+            <line x1="4" y1="15" x2="32" y2="15" stroke="currentColor" stroke-width="1" class="text-neutral-800" />
+            <rect x="4" y="17.8" width="28" height="2.8" rx="0.4" fill="currentColor" class="text-neutral-100" />
+            <rect x="4" y="17.8" width="1.6" height="2.8" fill="currentColor" class="text-neutral-800" />
+            <rect x="4" y="22.4" width="28" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="24.8" width="22" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="28.6" width="28" height="2.8" rx="0.4" fill="currentColor" class="text-neutral-100" />
+            <rect x="4" y="28.6" width="1.6" height="2.8" fill="currentColor" class="text-neutral-800" />
+            <rect x="4" y="33.2" width="28" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="35.6" width="25" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            @break
+
+        @case('banner')
+            <rect x="0.5" y="0.5" width="35" height="14" rx="2.5" fill="currentColor" class="text-neutral-800" />
+            <rect x="4" y="4.5" width="6.2" height="6.2" rx="1.2" fill="currentColor" class="text-white/75" />
+            <rect x="12.5" y="4.8" width="15" height="2.4" rx="0.5" fill="currentColor" class="text-white" />
+            <rect x="12.5" y="8.4" width="10" height="1.2" rx="0.4" fill="currentColor" class="text-white/60" />
+            <rect x="12.5" y="11" width="18" height="0.9" rx="0.4" fill="currentColor" class="text-white/40" />
+            <rect x="4" y="18.2" width="9" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-800" />
+            <line x1="14.5" y1="18.9" x2="32" y2="18.9" stroke="currentColor" stroke-width="0.6" class="text-neutral-300" />
+            <rect x="4" y="21.5" width="28" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="24" width="23" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="28.2" width="10" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-800" />
+            <line x1="15.5" y1="28.9" x2="32" y2="28.9" stroke="currentColor" stroke-width="0.6" class="text-neutral-300" />
+            <rect x="4" y="31.5" width="28" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="34" width="26" height="1.1" rx="0.4" fill="currentColor" class="text-neutral-300" />
+            <rect x="4" y="38.2" width="8.5" height="1.4" rx="0.4" fill="currentColor" class="text-neutral-800" />
+            <line x1="14" y1="38.9" x2="32" y2="38.9" stroke="currentColor" stroke-width="0.6" class="text-neutral-300" />
             @break
     @endswitch
 </svg>

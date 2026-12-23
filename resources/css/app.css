@@ -110,39 +110,6 @@
     background-size: 18px 18px;
 }
 
-.preview-canvas-studio-dark {
-    background-color: #18181b;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
-    background-size: 18px 18px;
-    scrollbar-color: #3f3f46 transparent;
-}
-
-.preview-canvas-studio-dark::-webkit-scrollbar-thumb {
-    background: #3f3f46;
-}
-
-.preview-canvas-studio-dark::-webkit-scrollbar-thumb:hover {
-    background: #52525b;
-}
-
-.preview-canvas-studio-dark .a4-sheet-paper {
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35),
-        0 18px 40px -12px rgba(0, 0, 0, 0.55),
-        0 36px 80px -24px rgba(0, 0, 0, 0.5);
-}
-
-.preview-canvas-studio-dark .cv-page-break-bar {
-    background-color: #18181b;
-    border-color: rgba(255, 255, 255, 0.14);
-}
-
-.preview-canvas-studio-dark .cv-page-break-pill {
-    background-color: #27272a;
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #d4d4d8;
-}
-
 @media (min-width: 1024px) {
     .cv-sidebar {
         width: var(--cv-sidebar-w, 380px);
@@ -197,10 +164,6 @@
         opacity: 0;
         transition: opacity 280ms ease, border-color 280ms ease, background-color 280ms ease;
         z-index: 1;
-    }
-
-    #cv-sheet [data-template-id="dual"] .cv-section-slot[data-cv-section]:has(> section, > div)::before {
-        inset: -6px -10px;
     }
 
     #cv-sheet .cv-section-slot[data-cv-section]:has(> section, > div)[data-active-section="true"]::before {
@@ -302,7 +265,7 @@
 
 /* Opening splash screen */
 #bikincv-intro {
-    animation: bikincv-intro-out 420ms cubic-bezier(0.4, 0, 0.2, 1) 2500ms forwards;
+    animation: bikincv-intro-out 360ms cubic-bezier(0.4, 0, 0.2, 1) 1450ms forwards;
 }
 
 #bikincv-intro.bikincv-intro-leaving {
@@ -351,13 +314,13 @@
 .bikincv-intro-scan {
     opacity: 0;
     transform: translateY(-20px);
-    animation: bikincv-scan-sweep 950ms cubic-bezier(0.45, 0, 0.55, 1) 950ms forwards;
+    animation: bikincv-scan-sweep 680ms cubic-bezier(0.45, 0, 0.55, 1) 460ms forwards;
 }
 
 .bikincv-intro-badge {
     transform: scale(0);
     opacity: 0;
-    animation: bikincv-badge-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 1780ms forwards;
+    animation: bikincv-badge-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) 1020ms forwards;
 }
 
 .bikincv-intro-brand {
@@ -369,7 +332,7 @@
 }
 
 .bikincv-intro-progress {
-    animation: bikincv-intro-progress 2280ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+    animation: bikincv-intro-progress 1300ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 html.bikincv-intro-skip #bikincv-intro {

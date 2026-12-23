@@ -53,7 +53,7 @@ final class CvRefineTest extends TestCase
             ->assertJsonPath('targets.0.segments.0.original', $original)
             ->assertJsonPath('targets.0.segments.0.proposed', $revised);
 
-        Http::assertSent(function (Request $request) use ($revised): bool {
+        Http::assertSent(function (Request $request) use ($original, $revised): bool {
             $data = $request->data();
             $userContent = $data['messages'][1]['content'] ?? '';
             $payload = json_decode($userContent, true);
@@ -65,7 +65,7 @@ final class CvRefineTest extends TestCase
                 && ($data['store'] ?? null) === false
                 && ($payload['language'] ?? null) === 'id'
                 && ($payload['units'][0]['id'] ?? null) === 't0u0'
-                && ($payload['units'][0]['text'] ?? null) === 'Saya yang rajin.'
+                && ($payload['units'][0]['text'] ?? null) === $original
                 && ($payload['units'][0]['section'] ?? null) === 'summary'
                 && $revised !== ''
                 && ! str_contains($request->body(), 'personal')
@@ -106,7 +106,7 @@ final class CvRefineTest extends TestCase
         });
     }
 
-    public function test_keeps_local_normalization_as_suggestion_when_ai_returns_no_changes(): void
+    public function test_returns_fixed_segment_when_ai_returns_no_changes(): void
     {
         $this->fakeProvider([]);
 
@@ -119,10 +119,8 @@ final class CvRefineTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('targets.0.segments.0.type', 'suggestion')
-            ->assertJsonPath('targets.0.segments.0.source', 'local')
-            ->assertJsonPath('targets.0.segments.0.original', 'saya yg rajin.')
-            ->assertJsonPath('targets.0.segments.0.proposed', 'Saya yang rajin.');
+            ->assertJsonPath('targets.0.segments.0.type', 'fixed')
+            ->assertJsonPath('targets.0.segments.0.text', 'saya yg rajin.');
     }
 
     public function test_rejects_ai_proposal_that_changes_a_number(): void
@@ -491,7 +489,8 @@ final class CvRefineTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Poles AI')
-            ->assertSee('Rapikan Typo')
+            ->assertDontSee('Rapikan Typo')
+            ->assertDontSee('openLocalRefine', false)
             ->assertSee('Terapkan Perubahan')
             ->assertSee('openAiRefine(', false)
             ->assertSee('runToastAction(toast)', false)

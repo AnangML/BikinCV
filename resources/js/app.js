@@ -6,7 +6,7 @@ import { createCvKeywordState, cvKeywordMethods } from './cv-keywords.js';
 
 Alpine.plugin(collapse);
 
-// Demo data standar industri untuk fresh start & tombol isi data demo
+// Contoh CV bawaan saat pengguna pertama kali membuka editor
 const DEFAULT_CV_DATA = {
     personal: {
         fullName: 'Budi Pratama',
@@ -141,415 +141,6 @@ const DEFAULT_CV_DATA = {
             id: 'lang_3',
             name: 'Bahasa Jepang',
             level: 'Tingkat Percakapan (Conversational)',
-            info: 'JLPT N3'
-        }
-    ]
-};
-
-// Data pengujian multi-page (3+ lembar A4) dengan pengalaman kerja ekstensif 10+ tahun
-const MULTIPAGE_CV_DATA = {
-    personal: {
-        fullName: 'Budi Pratama, M.Kom.',
-        jobTitle: 'Principal Software Architect & Engineering Lead',
-        email: 'budi.pratama@example.com',
-        phone: '+62 812-3456-7890',
-        location: 'Jakarta Selatan, DKI Jakarta',
-        linkedin: 'linkedin.com/in/budipratama',
-        github: 'github.com/budipratama',
-        website: 'budipratama.dev',
-        photo: '',
-        photoShape: 'rounded',
-        photoSize: 96,
-        summary: 'Principal Software Architect dengan pengalaman 10+ tahun dalam merancang dan memimpin pengembangan arsitektur cloud terdistribusi berskala jutaan pengguna. Berpengalaman memimpin tim engineering multidisiplin hingga 25+ insinyur perangkat lunak, mentransformasi sistem monolitik menuju event-driven microservices berkinerja tinggi, serta mengoptimalkan throughput transaksi perbankan dan e-commerce dengan SLA 99.99%.'
-    },
-    experiences: [
-        {
-            id: 'exp_1',
-            company: 'PT Toko Karya Teknologi Nusantara',
-            position: 'Principal Software Architect',
-            location: 'Jakarta Selatan',
-            startDate: 'Jan 2023',
-            endDate: 'Present',
-            isCurrent: true,
-            bullets: [
-                'Memimpin re-platforming sistem core checkout & payment ke arsitektur microservices berbasis event-driven (Kafka, Go, Laravel) yang memproses 1.200.000+ transaksi harian.',
-                'Mengurangi latensi P99 API gateway sebesar 55% (dari 320ms menjadi 144ms) melalui strategi composite multi-tier caching menggunakan Redis Cluster dan CDN edge compute.',
-                'Mengarahkan standarisasi platform engineering, automated canary deployments, dan infrastruktur zero-downtime deployment menggunakan Kubernetes dan ArgoCD.',
-                'Membina 4 Software Engineering Manager dan 20+ software engineer dalam penerapan domain-driven design (DDD) dan sistem pengujian otomatis berbasis TDD.'
-            ]
-        },
-        {
-            id: 'exp_2',
-            company: 'Unicorn Fintech Global Asia',
-            position: 'Senior Software Engineering Manager',
-            location: 'Jakarta Pusat',
-            startDate: 'Mar 2021',
-            endDate: 'Des 2022',
-            isCurrent: false,
-            bullets: [
-                'Membangun dari awal sistem deteksi fraud transaksi kartu kredit dan dompet digital berbasis scoring real-time yang menyelamatkan potensi kerugian Rp 14 Miliar per tahun.',
-                'Mengoptimalkan arsitektur database relasional PostgreSQL sharding dan read-replica yang melayani hingga 8.500 queries per second (QPS) pada jam puncak.',
-                'Mengurangi insiden downtime kritis pada environment production sebesar 70% melalui penerapan distributed tracing OpenTelemetry dan error budgeting (SRE).',
-                'Memimpin inisiatif pemenuhan standar regulasi perbankan PCI-DSS Level 1 dan audit keamanan ISO 27001.'
-            ]
-        },
-        {
-            id: 'exp_3',
-            company: 'PT Solusi Awan Digital Internasional',
-            position: 'Staff Backend & Cloud Infrastructure Engineer',
-            location: 'Jakarta Selatan',
-            startDate: 'Jan 2019',
-            endDate: 'Feb 2021',
-            isCurrent: false,
-            bullets: [
-                'Merancang pipeline data ingestion analitik data besar yang memproses 10+ TB data log harian menggunakan Apache Kafka, AWS S3, dan Snowflake.',
-                'Mengotomatisasi provisi infrastruktur multi-cloud (AWS & GCP) berbasis Infrastructure-as-Code (Terraform) dengan 100% konsistensi environment staging dan production.',
-                'Menghemat biaya operasional infrastruktur cloud sebesar 38% ($45.000/tahun) dengan menerapkan instance autoscaling dinamis dan container spot instances.',
-                'Membangun framework microservice internal berbasis Laravel Octane dan gRPC yang diadopsi oleh 8 tim produk berbeda.'
-            ]
-        },
-        {
-            id: 'exp_4',
-            company: 'PT Mega Pratama Informatika',
-            position: 'Senior Full Stack Software Engineer',
-            location: 'Bandung, Jawa Barat',
-            startDate: 'Agu 2017',
-            endDate: 'Des 2018',
-            isCurrent: false,
-            bullets: [
-                'Mengembangkan 15+ modul core pada platform ERP SaaS untuk manufaktur terintegrasi berbasis Laravel, PostgreSQL, dan Vue.js.',
-                'Mengimplementasikan asynchronous job queue processing dengan Redis yang mempercepat laporan rekapitulasi inventaris dari 45 menit menjadi 2 menit.',
-                'Membangun RESTful API public berstandar OpenAPI dengan rate limiting bertingkat dan dokumentasi interaktif Swagger.'
-            ]
-        },
-        {
-            id: 'exp_5',
-            company: 'Digital Alpha Studio Kreatif',
-            position: 'Mid-Level Web Application Developer',
-            location: 'Bandung, Jawa Barat',
-            startDate: 'Jan 2016',
-            endDate: 'Jul 2017',
-            isCurrent: false,
-            bullets: [
-                'Membangun antarmuka pengguna web interaktif responsif untuk 8 klien korporasi dengan fokus aksesibilitas WCAG 2.1 AA.',
-                'Mengoptimalkan frontend rendering dan Core Web Vitals (LCP < 1.8 detik, CLS 0) yang meningkatkan conversion rate pelanggan e-commerce sebesar 22%.',
-                'Mengintegrasikan payment gateway nasional (Midtrans, DOKU, Xendit) dengan sistem proteksi webhook idempotent.'
-            ]
-        },
-        {
-            id: 'exp_6',
-            company: 'PT Rekayasa Cipta Piranti Lunak',
-            position: 'Junior Web & Database Programmer',
-            location: 'Depok, Jawa Barat',
-            startDate: 'Agu 2014',
-            endDate: 'Des 2015',
-            isCurrent: false,
-            bullets: [
-                'Mengembangkan sistem manajemen konten (CMS) berbasis PHP dan MySQL untuk portal berita dengan 100.000 pengunjung bulanan.',
-                'Membuat skrip migrasi database otomatis dan perancangan indeks query untuk mempercepat waktu pencarian artikel sebesar 60%.',
-                'Melakukan bug fixing dan pemeliharaan rutin modul autentikasi pengguna dan hak akses berbasis role (RBAC).'
-            ]
-        }
-    ],
-    educations: [
-        {
-            id: 'edu_1',
-            institution: 'Universitas Indonesia',
-            degree: 'Magister Ilmu Komputer (S2 - Rekayasa Perangkat Lunak)',
-            location: 'Kebayoran Lama Selatan, Kebayoran Lama, KOTA ADM. JAKARTA SELATAN, DKI JAKARTA',
-            startDate: '2018',
-            endDate: '2020',
-            gpa: '3.92 / 4.00 (Cum Laude)'
-        },
-        {
-            id: 'edu_2',
-            institution: 'Institut Teknologi Bandung',
-            degree: 'Sarjana Teknik Informatika (S1 Teknik Informatika)',
-            location: 'Jl. Ganesha No. 10, Lebak Siliwangi, Coblong, KOTA BANDUNG, JAWA BARAT',
-            startDate: '2010',
-            endDate: '2014',
-            gpa: '3.78 / 4.00'
-        }
-    ],
-    skills: {
-        categories: [
-            {
-                id: 'core',
-                title: '',
-                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'Golang', 'Python', 'SQL', 'HTML5/CSS3']
-            },
-            {
-                id: 'tools',
-                title: '',
-                items: ['Laravel 11', 'Vue.js 3', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'NestJS', 'Symfony', 'PostgreSQL', 'MySQL', 'Redis Cluster', 'MongoDB', 'Elasticsearch', 'AWS (EC2, S3, RDS, Lambda)', 'Docker', 'Kubernetes', 'Terraform', 'Kafka', 'Git', 'CI/CD GitHub Actions', 'Linux / Nginx']
-            },
-            {
-                id: 'methods',
-                title: '',
-                items: ['Agile / Scrum', 'Domain-Driven Design', 'Test-Driven Development', 'Observability / SRE']
-            }
-        ]
-    },
-    projects: [
-        {
-            id: 'proj_1',
-            name: 'OpenResume - Universal ATS Resume Engine',
-            role: 'Lead Creator & Maintainer',
-            link: 'github.com/budipratama/open-resume',
-            description: 'Engine open-source untuk validasi tata letak dan parsing CV terhadap algoritma sistem Applicant Tracking System (ATS) dengan 2.500+ bintang GitHub dan ribuan pengguna global.'
-        },
-        {
-            id: 'proj_2',
-            name: 'FinCore - Ultra High-Throughput Payment Engine',
-            role: 'Chief Architect',
-            link: 'fincore-engine.internal',
-            description: 'Arsitektur payment core berlatensi rendah dengan ledger akuntansi ganda terdistribusi dan audit trail kriptografi yang memproses transaksi bernilai Rp 50+ Miliar/bulan.'
-        },
-        {
-            id: 'proj_3',
-            name: 'TraceKit - Distributed Observability Toolkit',
-            role: 'Core Contributor',
-            link: 'github.com/budipratama/tracekit',
-            description: 'Pustaka open-source lightweight untuk instrumentasi log terstruktur dan distributed tracing OpenTelemetry pada framework PHP modern.'
-        },
-        {
-            id: 'proj_4',
-            name: 'SmartLogistics Real-Time Routing Engine',
-            role: 'Full Stack Architect',
-            link: 'smartlogistics.tech',
-            description: 'Platform dispatching armada kurir logistik berbasis optimasi rute algoritma Dijkstra dan WebSocket geolokasi real-time untuk 500+ kurir harian.'
-        }
-    ],
-    certifications: [
-        {
-            id: 'cert_1',
-            name: 'AWS Certified Solutions Architect – Professional (SAP-C02)',
-            issuer: 'Amazon Web Services',
-            score: '920 / 1000',
-            issueDate: 'Jan 2024',
-            expiryDate: 'Jan 2027',
-            year: '2024'
-        },
-        {
-            id: 'cert_2',
-            name: 'Certified Kubernetes Administrator (CKA)',
-            issuer: 'The Linux Foundation / CNCF',
-            score: '94 / 100',
-            issueDate: 'Mar 2023',
-            expiryDate: 'Mar 2026',
-            year: '2023'
-        },
-        {
-            id: 'cert_3',
-            name: 'Laravel Certified Developer – Professional Level',
-            issuer: 'Laravel LLC',
-            score: 'Terverifikasi Sangat Baik',
-            issueDate: 'Agu 2022',
-            expiryDate: 'Seumur Hidup',
-            year: '2022'
-        },
-        {
-            id: 'cert_4',
-            name: 'HashiCorp Certified: Terraform Associate',
-            issuer: 'HashiCorp',
-            score: '88 / 100',
-            issueDate: 'Nov 2023',
-            expiryDate: 'Nov 2025',
-            year: '2023'
-        }
-    ],
-    trainings: [
-        {
-            id: 'train_1',
-            institution: 'Kementerian Komunikasi dan Digital (Digital Talent Scholarship)',
-            title: 'Advanced Cloud Computing Architecture & Distributed Systems',
-            field: 'Teknologi Informasi dan Komunikasi',
-            subField: 'Cloud Infrastructure & Architecture',
-            location: 'Jakarta Selatan, DKI Jakarta',
-            startDate: 'Jul 2023',
-            endDate: 'Okt 2023',
-            description: 'Pelatihan intensif 320+ jam mencakup perancangan sistem high-availability, microservices deployment pada AWS multi-region, serta implementasi sistem event-driven berbasis Kafka.'
-        },
-        {
-            id: 'train_2',
-            institution: 'Google Cloud Enterprise Academy',
-            title: 'Kubernetes Enterprise Architecture & Istio Service Mesh',
-            field: 'DevOps & Site Reliability Engineering',
-            subField: 'Container Orchestration',
-            location: 'Jakarta Pusat / Hybrid',
-            startDate: 'Feb 2023',
-            endDate: 'Apr 2023',
-            description: 'Pendalaman arsitektur container enterprise, traffic management, canary release automation, dan zero-trust mTLS security dengan Istio Service Mesh.'
-        },
-        {
-            id: 'train_3',
-            institution: 'Executive Technology Leadership Institute',
-            title: 'Strategic Engineering Leadership & Agile Engineering Organization',
-            field: 'Manajemen Rekayasa Perangkat Lunak',
-            subField: 'Engineering Management',
-            location: 'BSD City, Tangerang Selatan',
-            startDate: 'Agu 2022',
-            endDate: 'Sep 2022',
-            description: 'Program eksekutif untuk pengelolaan kapasitas organisasi teknologi, penyusunan technical roadmap produk, pengelolaan error budgeting (SRE), dan pembinaan talenta insinyur senior.'
-        }
-    ],
-    languages: [
-        {
-            id: 'lang_1',
-            name: 'Bahasa Indonesia',
-            level: 'Penutur Asli (Native)',
-            info: ''
-        },
-        {
-            id: 'lang_2',
-            name: 'Bahasa Inggris',
-            level: 'Tingkat Kerja Profesional',
-            info: 'TOEFL ITP: 600'
-        },
-        {
-            id: 'lang_3',
-            name: 'Bahasa Jepang',
-            level: 'Tingkat Percakapan (Conversational)',
-            info: 'JLPT N3'
-        }
-    ]
-};
-
-// Data contoh resume full Bahasa Inggris dengan Action Verbs berbobot tinggi standar global
-const ENGLISH_CV_DATA = {
-    personal: {
-        fullName: 'Budi Pratama',
-        jobTitle: 'Senior Full Stack Software Engineer',
-        email: 'budi.pratama@example.com',
-        phone: '+62 812-3456-7890',
-        location: 'Jakarta, Indonesia',
-        linkedin: 'linkedin.com/in/budipratama',
-        github: 'github.com/budipratama',
-        website: 'budipratama.dev',
-        photo: '',
-        photoShape: 'rounded',
-        photoSize: 96,
-        summary: 'Senior Software Engineer with 5+ years of experience engineering high-throughput web applications and scalable cloud APIs. Proven track record leading agile cross-functional engineering teams, optimizing relational database architectures, and deploying resilient cloud microservices.'
-    },
-    experiences: [
-        {
-            id: 'exp_1',
-            company: 'PT Solusi Teknologi Nusantara',
-            position: 'Lead Full Stack Engineer',
-            location: 'Jakarta, Indonesia',
-            startDate: 'Jan 2022',
-            endDate: 'Present',
-            isCurrent: true,
-            bullets: [
-                'Architected and deployed a resilient payment microservices platform processing 500,000+ daily transactions with 99.98% uptime.',
-                'Optimized MySQL relational database throughput, reducing p99 query latency by 42% via composite indexing and multi-tier Redis caching strategies.',
-                'Spearheaded a cross-functional engineering team of 6, establishing Agile best practices, automated CI/CD pipelines, and 85%+ test coverage.'
-            ]
-        },
-        {
-            id: 'exp_2',
-            company: 'Inovasi Digital Studio',
-            position: 'Software Engineer',
-            location: 'Bandung, Indonesia',
-            startDate: 'Aug 2019',
-            endDate: 'Dec 2021',
-            isCurrent: false,
-            bullets: [
-                'Engineered 12+ mission-critical e-commerce features using Laravel and Tailwind CSS, focusing on optimal Core Web Vitals (LCP < 1.8s).',
-                'Integrated multiple third-party payment gateways (Midtrans, Xendit) with HMAC webhook signature verification and zero fraud incidents.',
-                'Reduced frontend JavaScript bundle size by 35% through strategic code splitting, lazy loading, and dynamic imports.'
-            ]
-        }
-    ],
-    educations: [
-        {
-            id: 'edu_1',
-            institution: 'Universitas Indonesia',
-            degree: 'Bachelor of Computer Science (B.Comp.Sc.)',
-            location: 'Depok, West Java',
-            startDate: '2015',
-            endDate: '2019',
-            gpa: '3.82 / 4.00'
-        }
-    ],
-    skills: {
-        categories: [
-            {
-                id: 'core',
-                title: '',
-                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3', 'Backend Development']
-            },
-            {
-                id: 'tools',
-                title: '',
-                items: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
-            },
-            {
-                id: 'methods',
-                title: '',
-                items: ['Agile / Scrum', 'CI/CD', 'RESTful API Design']
-            }
-        ]
-    },
-    certifications: [
-        {
-            id: 'cert_1',
-            name: 'AWS Certified Solutions Architect – Associate',
-            issuer: 'Amazon Web Services',
-            score: '890 / 1000',
-            issueDate: 'Jan 2024',
-            expiryDate: 'Jan 2027',
-            year: '2024'
-        },
-        {
-            id: 'cert_2',
-            name: 'Laravel Certified Developer',
-            issuer: 'Laravel LLC',
-            score: '',
-            issueDate: 'Aug 2023',
-            expiryDate: 'Lifetime',
-            year: '2023'
-        }
-    ],
-    projects: [
-        {
-            id: 'proj_1',
-            name: 'OpenResume - ATS Resume Engine',
-            role: 'Creator & Lead Maintainer',
-            link: 'github.com/budipratama/open-resume',
-            description: 'Open-source platform for validating resume documents against ATS parsing specifications with 1,200+ GitHub stars.'
-        }
-    ],
-    trainings: [
-        {
-            id: 'train_1',
-            institution: 'Ministry of Communication and Digital Affairs (DTS Program)',
-            title: 'Professional Full Stack Web Developer',
-            field: 'Information & Communications Technology',
-            subField: 'Web Architecture & Cloud Deployment',
-            location: 'South Jakarta',
-            startDate: 'Jul 2023',
-            endDate: 'Oct 2023',
-            description: 'Intensive 300+ hour advanced program covering RESTful API architecture, relational database indexing, and cloud-native application deployment.'
-        }
-    ],
-    languages: [
-        {
-            id: 'lang_1',
-            name: 'Indonesian',
-            level: 'Native or Bilingual Proficiency',
-            info: ''
-        },
-        {
-            id: 'lang_2',
-            name: 'English',
-            level: 'Full Professional Working Proficiency',
-            info: 'TOEFL ITP: 600'
-        },
-        {
-            id: 'lang_3',
-            name: 'Japanese',
-            level: 'Limited Working Proficiency',
             info: 'JLPT N3'
         }
     ]
@@ -753,7 +344,7 @@ async function translateText(text, from = 'id', to = 'en') {
 const PHOTO_SUPPORTED_TEMPLATES = [
     'classic', 'modern', 'tech', 'compact',
     'academic', 'nordic', 'finance', 'corporate',
-    'dual', 'swiss', 'bold', 'editorial'
+    'harvard', 'formal', 'bold', 'banner', 'editorial'
 ];
 
 const SIDEBAR_SECTION_KEYS = [
@@ -777,9 +368,10 @@ const TEMPLATE_LABELS = {
     nordic: 'The Nordic Clean',
     finance: 'Finance & Wall Street',
     corporate: 'Corporate Enterprise',
-    dual: 'The Modern Two-Column (Foto)',
-    swiss: 'The Swiss International (Timeline)',
+    harvard: "The Harvard / Jake's ATS",
+    formal: 'The Formal BUMN & Corporate',
     bold: 'The Bold Header (Foto & Banner)',
+    banner: 'The Signature Dark Banner',
     editorial: 'The Editorial / Modern Creative',
 };
 
@@ -849,7 +441,7 @@ const SIDEBAR_SECTION_LABELS = {
 const TEMPLATE_ORDER = [
     'classic', 'modern', 'tech', 'compact',
     'academic', 'nordic', 'finance', 'corporate',
-    'dual', 'swiss', 'bold', 'editorial',
+    'harvard', 'formal', 'bold', 'banner', 'editorial',
 ];
 
 const SECTION_ORDER_PRESETS = {
@@ -887,6 +479,8 @@ window.cvEditor = function () {
         mobileTab: 'form', // 'form' atau 'preview'
         zoomLevel: 100,
         hasManualZoom: false,
+        isPinching: false,
+        _suppressPreviewClickUntil: 0,
         isFocusPreview: false,
         stylePanelTab: 'template',
         templateFilter: 'all',
@@ -897,7 +491,6 @@ window.cvEditor = function () {
         isResizingSidebar: false,
         sidebarToolTab: 'refine',
         showSidebarTools: false,
-        previewBackdrop: localStorage.getItem('bikincv_preview_backdrop') === 'dark' ? 'dark' : 'light',
         collapsedCards: {},
         _previewSpotlightTimer: null,
         _previewHoverMuteTimer: null,
@@ -908,6 +501,8 @@ window.cvEditor = function () {
         showActionVerbsModal: false,
         showAtsAuditModal: false,
         showPrintGuideModal: false,
+        showPrivacyModal: false,
+        showSampleBanner: false,
         dontShowPrintGuide: localStorage.getItem('bikincv_hide_print_tips') === 'true',
         isPageOverflowing: false,
         totalPages: 1,
@@ -948,7 +543,22 @@ window.cvEditor = function () {
         },
 
         templateLabel(templateId) {
-            return TEMPLATE_LABELS[templateId] || templateId || 'The Classic Executive';
+            const safeId = this.sanitizeTemplateId(templateId);
+            return TEMPLATE_LABELS[safeId] || safeId || 'The Classic Executive';
+        },
+
+        sanitizeTemplateId(templateId) {
+            const id = String(templateId || '').trim();
+            if (TEMPLATE_ORDER.includes(id)) {
+                return id;
+            }
+            if (id === 'swiss') {
+                return 'editorial';
+            }
+            if (id === 'dual' || id === 'sidebar' || id === 'rightrail') {
+                return 'modern';
+            }
+            return 'classic';
         },
 
         get sortedDrafts() {
@@ -1055,6 +665,7 @@ window.cvEditor = function () {
         },
 
         handlePreviewClick(event) {
+            if (Date.now() < (this._suppressPreviewClickUntil || 0)) return;
             const selection = window.getSelection ? window.getSelection().toString().trim() : '';
             if (selection.length > 0) return;
 
@@ -1087,15 +698,6 @@ window.cvEditor = function () {
                     }, { once: true });
                 }
             }, delayMs);
-        },
-
-        togglePreviewBackdrop() {
-            this.previewBackdrop = this.previewBackdrop === 'dark' ? 'light' : 'dark';
-            try {
-                localStorage.setItem('bikincv_preview_backdrop', this.previewBackdrop);
-            } catch {
-                // ignore storage quota errors for UI preference
-            }
         },
 
         startSidebarResize() {
@@ -1453,6 +1055,74 @@ window.cvEditor = function () {
             }
         },
 
+        // Gestur cubit 2 jari (pinch-to-zoom) pada kanvas pratinjau di mobile/tablet
+        initPreviewPinchZoom() {
+            const canvas = document.querySelector('.preview-canvas');
+            if (!canvas || canvas.dataset.pinchZoomBound === '1') {
+                return;
+            }
+            canvas.dataset.pinchZoomBound = '1';
+
+            let startDist = 0;
+            let startZoom = 100;
+            let originX = 0;
+            let originY = 0;
+
+            const getTouchMetrics = (touches) => {
+                const dx = touches[1].clientX - touches[0].clientX;
+                const dy = touches[1].clientY - touches[0].clientY;
+                const rect = canvas.getBoundingClientRect();
+
+                return {
+                    dist: Math.hypot(dx, dy),
+                    midX: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+                    midY: (touches[0].clientY + touches[1].clientY) / 2 - rect.top,
+                };
+            };
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 2) return;
+                const { dist, midX, midY } = getTouchMetrics(e.touches);
+                if (dist <= 0) return;
+
+                startDist = dist;
+                startZoom = this.zoomLevel;
+                originX = canvas.scrollLeft + midX;
+                originY = canvas.scrollTop + midY;
+                this.isPinching = true;
+                this.hasManualZoom = true;
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 2 || startDist <= 0) return;
+                e.preventDefault();
+
+                const { dist, midX, midY } = getTouchMetrics(e.touches);
+                const ratio = dist / startDist;
+                const nextZoom = Math.round(Math.min(150, Math.max(40, startZoom * ratio)));
+                if (nextZoom === this.zoomLevel) return;
+
+                const actualRatio = nextZoom / startZoom;
+                this.zoomLevel = nextZoom;
+
+                this.$nextTick(() => {
+                    canvas.scrollLeft = Math.max(0, originX * actualRatio - midX);
+                    canvas.scrollTop = Math.max(0, originY * actualRatio - midY);
+                });
+            }, { passive: false });
+
+            const endPinch = (e) => {
+                if (e.touches.length < 2 && startDist > 0) {
+                    startDist = 0;
+                    this.isPinching = false;
+                    this._suppressPreviewClickUntil = Date.now() + 260;
+                }
+            };
+
+            canvas.addEventListener('touchend', endPinch, { passive: true });
+            canvas.addEventListener('touchcancel', endPinch, { passive: true });
+        },
+
         // Batasi ukuran foto antara 48–160 px agar tetap rapi di A4
         clampPhotoSize(v) {
             const n = Number(v);
@@ -1700,8 +1370,18 @@ window.cvEditor = function () {
             this.syncActiveDraftRecord(false);
             this.persistDraftsStore();
 
+            try {
+                this.showSampleBanner = localStorage.getItem('bikincv_sample_banner_dismissed') !== '1'
+                    && this.isShowingDefaultSample();
+            } catch {
+                this.showSampleBanner = this.isShowingDefaultSample();
+            }
+
             // Watch perubahan untuk autosave otomatis & cek overflow halaman
             this.$watch('cv', () => {
+                if (this.showSampleBanner && !this.isShowingDefaultSample()) {
+                    this.dismissSampleBanner();
+                }
                 this.saveToStorage();
                 this.checkPageOverflow();
             }, { deep: true });
@@ -1757,6 +1437,7 @@ window.cvEditor = function () {
             this.$nextTick(() => {
                 this.stampPreviewEditLabels();
                 this.applySectionOrder();
+                this.initPreviewPinchZoom();
             });
             setTimeout(() => this.checkPageOverflow(), 500);
 
@@ -1885,41 +1566,6 @@ window.cvEditor = function () {
                 event.target.value = '';
             };
             reader.readAsText(file);
-        },
-
-        // Isi ulang dengan contoh data demo (default 1 lembar, multipage 3+ lembar, atau English ATS)
-        loadDemoData(variant = 'default') {
-            const isEnglish = variant === 'english';
-            const isMulti = variant === 'multipage';
-            let label = 'Demo Standar (1 Lembar)';
-            if (isEnglish) label = 'Demo English ATS';
-            else if (isMulti) label = 'Demo Multi-Page (3+ Lembar)';
-
-            this.openConfirm({
-                title: 'Muat data demo?',
-                message: `Seluruh data yang sedang diketik akan digantikan dengan data ${label}.`,
-                confirmText: 'Muat Demo',
-                onConfirm: () => {
-                    if (isEnglish) {
-                        this.cv = JSON.parse(JSON.stringify(ENGLISH_CV_DATA));
-                        this.cvTitle = 'Professional Resume';
-                        this.docLanguage = 'en';
-                    } else if (isMulti) {
-                        this.cv = JSON.parse(JSON.stringify(MULTIPAGE_CV_DATA));
-                        this.cvTitle = 'Resume Multi-Page (3+ Lembar)';
-                        this.docLanguage = 'id';
-                    } else {
-                        this.cv = JSON.parse(JSON.stringify(DEFAULT_CV_DATA));
-                        this.cvTitle = 'Resume Saya';
-                        this.docLanguage = 'id';
-                    }
-                    this.cv = this.normalizeCvState(this.cv);
-                    this.saveToStorage();
-                    this.checkPageOverflow();
-                    setTimeout(() => this.checkPageOverflow(), 150);
-                    this.showToast(`${label} berhasil dimuat.`, 'success', 'Data demo siap');
-                },
-            });
         },
 
         // Auto-Translate Seluruh Isi CV ke Bahasa Inggris (Google Gemini AI)
@@ -2266,11 +1912,26 @@ window.cvEditor = function () {
                         trainings: [],
                         languages: []
                     };
+                    this.dismissSampleBanner();
                     this.saveToStorage();
                     this.checkPageOverflow();
                     this.showToast('Formulir CV dikosongkan.', 'info', 'Formulir direset');
                 },
             });
+        },
+
+        isShowingDefaultSample() {
+            return this.cv?.personal?.fullName === DEFAULT_CV_DATA.personal.fullName
+                && this.cv?.personal?.email === DEFAULT_CV_DATA.personal.email;
+        },
+
+        dismissSampleBanner() {
+            this.showSampleBanner = false;
+            try {
+                localStorage.setItem('bikincv_sample_banner_dismissed', '1');
+            } catch {
+                // ignore storage quota errors
+            }
         },
 
         // Laporan Audit ATS Mendalam
@@ -3023,7 +2684,7 @@ function initBikincvIntro() {
         }
     });
 
-    window.setTimeout(removeIntro, 3400);
+    window.setTimeout(removeIntro, 2200);
 }
 
 initBikincvIntro();

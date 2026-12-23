@@ -46,7 +46,7 @@ final class AiTranslateCvController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to translate single text with Gemini: '.$e->getMessage(),
+                    'message' => 'Gagal menerjemahkan teks dengan AI saat ini. Silakan coba lagi.',
                     'fallback' => true,
                 ], 500);
             }
@@ -79,7 +79,7 @@ final class AiTranslateCvController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to translate CV with Gemini: '.$e->getMessage(),
+                    'message' => 'Gagal menerjemahkan CV dengan AI saat ini. Silakan coba lagi.',
                     'fallback' => true,
                 ], 500);
             }

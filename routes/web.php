@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Cv\AiTranslateCvController;
-use App\Http\Controllers\Cv\NormalizeCvTextController;
 use App\Http\Controllers\Cv\RefineCvTextController;
 use App\Http\Controllers\Cv\ShowCvEditorController;
 use App\Http\Controllers\Cv\ShowCvRefineQuotaController;
@@ -14,13 +13,8 @@ Route::get('/', ShowCvEditorController::class)->name('cv.editor');
 
 // AI Translation Proxy via Google Gemini (Secured & Rate-Limited)
 Route::post('/cv/translate-ai', AiTranslateCvController::class)
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:cv-translate-ai')
     ->name('cv.translate.ai');
-
-// Local typo/format normalization (PHP only, no AI quota)
-Route::post('/cv/normalize-text', NormalizeCvTextController::class)
-    ->middleware('throttle:cv-normalize-text')
-    ->name('cv.normalize-text');
 
 // AI CV sentence/paragraph refinement with reviewable suggestions
 Route::post('/cv/refine-ai', RefineCvTextController::class)
