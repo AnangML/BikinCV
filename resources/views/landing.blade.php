@@ -73,43 +73,90 @@
             'email' => 'budi.pratama@example.com',
             'phone' => '+62 812-3456-7890',
             'location' => 'Jakarta',
-            'summary' => 'Software Engineer dengan pengalaman 5+ tahun membangun aplikasi web berskala besar dan API berkinerja tinggi.',
+            'linkedin' => 'linkedin.com/in/budipratama',
+            'summary' => 'Software Engineer dengan pengalaman 7+ tahun membangun aplikasi web berskala besar, API berkinerja tinggi, dan sistem pembayaran digital. Berpengalaman memimpin tim lintas fungsi, menerapkan CI/CD, serta meningkatkan performa layanan hingga 42%.',
             'experiences' => [
                 [
                     'role' => 'Lead Full Stack Engineer',
                     'company' => 'PT Solusi Teknologi Nusantara',
+                    'location' => 'Jakarta',
                     'period' => '2022 – Sekarang',
                     'bullets' => [
-                        'Merancang ulang arsitektur pembayaran microservice untuk 500.000+ transaksi harian.',
-                        'Mengoptimalkan query MySQL dan caching Redis hingga latensi turun 42%.',
-                        'Memimpin tim 5 engineer dan menetapkan code review serta CI/CD.',
+                        'Merancang ulang arsitektur pembayaran microservice untuk 500.000+ transaksi harian dengan uptime 99,95%.',
+                        'Mengoptimalkan query MySQL dan caching Redis hingga latensi API turun 42%.',
+                        'Memimpin tim 5 engineer, menetapkan code review, observability, dan pipeline CI/CD.',
+                        'Berkolaborasi dengan tim produk dan compliance untuk integrasi 5 bank nasional.',
+                    ],
+                ],
+                [
+                    'role' => 'Senior Software Engineer',
+                    'company' => 'Inovasi Digital Studio',
+                    'location' => 'Jakarta',
+                    'period' => '2019 – 2021',
+                    'bullets' => [
+                        'Mengembangkan 12+ fitur core e-commerce berbasis Laravel, Vue.js, dan Tailwind CSS.',
+                        'Meningkatkan stabilitas rilis melalui unit test, dokumentasi API, dan monitoring error.',
+                        'Melakukan mentoring 3 engineer junior serta review arsitektur fitur baru.',
                     ],
                 ],
                 [
                     'role' => 'Software Engineer',
-                    'company' => 'Inovasi Digital Studio',
-                    'period' => '2019 – 2021',
+                    'company' => 'PT Kreasi Digital Mandiri',
+                    'location' => 'Bandung',
+                    'period' => '2017 – 2019',
                     'bullets' => [
-                        'Mengembangkan 12+ fitur core e-commerce berbasis Laravel dan Tailwind CSS.',
-                        'Menulis unit test dan dokumentasi API untuk meningkatkan stabilitas rilis.',
+                        'Membangun modul manajemen inventaris dan laporan penjualan berbasis PHP dan MySQL.',
+                        'Mengotomatiskan proses deployment server dari manual menjadi script harian.',
                     ],
                 ],
             ],
             'projects' => [
                 [
                     'name' => 'Sistem Rekening Bersama',
-                    'description' => 'Platform pembayaran SaaS dengan 99,95% uptime dan integrasi 5 bank nasional.',
+                    'description' => 'Platform pembayaran SaaS dengan 99,95% uptime, audit trail, dan integrasi 5 bank nasional.',
+                ],
+                [
+                    'name' => 'Dashboard Analitik Retensi',
+                    'description' => 'Aplikasi real-time berbasis Vue.js dan WebSocket untuk memantau 50+ tim operasional.',
                 ],
             ],
             'education' => [
                 [
                     'degree' => 'S1 Teknik Informatika',
                     'school' => 'Universitas Indonesia',
-                    'period' => '2015 – 2019',
-                    'note' => 'IPK 3.72/4.00',
+                    'period' => '2013 – 2017',
+                    'note' => 'IPK 3.72/4.00 · Skripsi: Optimasi Query Terdistribusi',
                 ],
             ],
-            'skills' => ['PHP 8.3', 'Laravel', 'TypeScript', 'Vue.js', 'Node.js', 'PostgreSQL', 'Redis', 'Docker', 'AWS'],
+            'certifications' => [
+                [
+                    'name' => 'AWS Certified Developer – Associate',
+                    'issuer' => 'Amazon Web Services',
+                    'period' => '2023',
+                ],
+                [
+                    'name' => 'Professional Scrum Master I (PSM I)',
+                    'issuer' => 'Scrum.org',
+                    'period' => '2021',
+                ],
+            ],
+            'training' => [
+                [
+                    'name' => 'Microservices Architecture & Kubernetes',
+                    'issuer' => 'Dicoding',
+                    'period' => '2022',
+                ],
+                [
+                    'name' => 'Leadership Essentials for Engineers',
+                    'issuer' => 'Skillshare',
+                    'period' => '2023',
+                ],
+            ],
+            'skills' => ['PHP 8.3', 'Laravel', 'TypeScript', 'Vue.js', 'Node.js', 'PostgreSQL', 'MySQL', 'Redis', 'Docker', 'Kubernetes', 'AWS', 'CI/CD'],
+            'languages' => [
+                ['name' => 'Bahasa Indonesia', 'level' => 'Native'],
+                ['name' => 'English', 'level' => 'Professional · TOEFL 610'],
+            ],
         ];
 
         $cvSlides = [
@@ -149,6 +196,13 @@
                         <svg class="hidden h-4 w-4 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
+                    </button>
+                    <button type="button" data-open-donation aria-label="Donasi untuk BikinCV" title="Donasi"
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-2.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 cursor-pointer dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3">
+                        <svg class="h-3.5 w-3.5 text-rose-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                        </svg>
+                        <span class="hidden sm:inline">Donasi</span>
                     </button>
                     <a href="{{ route('cv.editor') }}"
                        class="inline-flex h-9 items-center justify-center rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200">
@@ -236,58 +290,66 @@
                                                 'harvard' => 'border border-neutral-300 bg-white text-neutral-700',
                                                 default => 'bg-neutral-100 text-neutral-700',
                                             };
-                                            $sectionDivider = $isHarvard ? '<div class="mb-1 mt-0.5 h-px bg-neutral-300"></div>' : '';
+                                            $sectionDivider = $isHarvard ? '<div class="h-px bg-neutral-300"></div>' : '';
                                         @endphp
                                         <article class="landing-cv-slide absolute inset-0 {{ $slideIndex === 0 ? 'is-active' : '' }}"
                                                  data-cv-slide
                                                  data-slide-label="{{ $slide['label'] }}"
                                                  aria-hidden="{{ $slideIndex === 0 ? 'false' : 'true' }}">
-                                            <div class="flex h-full flex-col overflow-hidden rounded-xl bg-white p-4 text-left text-neutral-900 sm:p-5 {{ $isClassic || $isHarvard ? 'font-serif' : '' }}">
+                                            <div class="flex h-full flex-col overflow-hidden rounded-xl bg-white p-2.5 text-left text-neutral-900 sm:p-3 lg:p-4 {{ $isClassic || $isHarvard ? 'font-serif' : '' }}">
+                                                @php
+                                                    $headingBase = 'text-[5.5px] font-bold uppercase tracking-[0.12em] sm:text-[7px] lg:text-[8px]';
+                                                    $bodyBase = 'text-[5px] leading-[1.35] text-neutral-700 sm:text-[7px] lg:text-[8px]';
+                                                    $roleBase = 'text-[6px] font-bold text-neutral-900 sm:text-[8px] lg:text-[9px]';
+                                                    $metaBase = 'shrink-0 text-[4.5px] text-neutral-500 sm:text-[6px] lg:text-[7px]';
+                                                    $sectionClass = 'mb-1.5 sm:mb-2';
+                                                @endphp
+
                                                 @if ($isTech)
-                                                    <div class="-mx-4 -mt-4 mb-3 flex items-start justify-between gap-3 bg-neutral-900 px-4 py-3 text-white sm:-mx-5 sm:-mt-5 sm:px-5">
+                                                    <div class="-mx-2.5 -mt-2.5 mb-1.5 flex items-start justify-between gap-3 bg-neutral-900 px-2.5 py-2 text-white sm:-mx-3 sm:-mt-3 sm:mb-2 sm:px-3 sm:py-2.5 lg:-mx-4 lg:-mt-4 lg:px-4">
                                                         <div>
-                                                            <p class="text-base font-extrabold leading-none tracking-tight sm:text-xl">{{ $cvProfile['name'] }}</p>
-                                                            <p class="mt-1 text-[7px] font-medium text-sky-300 sm:text-[10px]">{{ $cvProfile['role'] }}</p>
-                                                            <p class="mt-1.5 text-[6px] text-neutral-400 sm:text-[8px]">{{ $cvProfile['email'] }} · {{ $cvProfile['location'] }}</p>
+                                                            <p class="text-xs font-extrabold leading-none tracking-tight sm:text-base lg:text-lg">{{ $cvProfile['name'] }}</p>
+                                                            <p class="mt-0.5 text-[5.5px] font-medium text-sky-300 sm:text-[7.5px] lg:text-[8.5px]">{{ $cvProfile['role'] }}</p>
+                                                            <p class="mt-1 text-[4.5px] text-neutral-400 sm:text-[6px] lg:text-[7px]">{{ $cvProfile['email'] }} · {{ $cvProfile['phone'] }} · {{ $cvProfile['linkedin'] }}</p>
                                                         </div>
-                                                        <span class="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[6px] text-sky-200 sm:text-[7px]">ATS READY</span>
+                                                        <span class="rounded-md border border-white/15 bg-white/10 px-1 py-0.5 font-mono text-[4.5px] text-sky-200 sm:px-1.5 sm:text-[5.5px] lg:text-[6.5px]">ATS READY</span>
                                                     </div>
                                                 @elseif ($isModern)
-                                                    <div class="mb-3 flex items-start justify-between gap-3 border-b border-neutral-200 pb-3">
-                                                        <div class="border-l-4 border-indigo-500 pl-3">
-                                                            <p class="text-base font-extrabold leading-none tracking-tight sm:text-xl">{{ $cvProfile['name'] }}</p>
-                                                            <p class="mt-1 text-[7px] font-semibold text-indigo-600 sm:text-[10px]">{{ $cvProfile['role'] }}</p>
-                                                            <p class="mt-1.5 text-[6px] text-neutral-500 sm:text-[8px]">{{ $cvProfile['email'] }} · {{ $cvProfile['location'] }}</p>
+                                                    <div class="mb-1.5 flex items-start justify-between gap-3 border-b border-neutral-200 pb-1.5 sm:mb-2 sm:pb-2">
+                                                        <div class="border-l-4 border-indigo-500 pl-2 sm:pl-2.5">
+                                                            <p class="text-xs font-extrabold leading-none tracking-tight sm:text-base lg:text-lg">{{ $cvProfile['name'] }}</p>
+                                                            <p class="mt-0.5 text-[5.5px] font-semibold text-indigo-600 sm:text-[7.5px] lg:text-[8.5px]">{{ $cvProfile['role'] }}</p>
+                                                            <p class="mt-1 text-[4.5px] text-neutral-500 sm:text-[6px] lg:text-[7px]">{{ $cvProfile['email'] }} · {{ $cvProfile['phone'] }}</p>
                                                         </div>
-                                                        <div class="text-right text-[6px] leading-relaxed text-neutral-500 sm:text-[8px]">
-                                                            {{ $cvProfile['phone'] }}<br>linkedin.com/in/budipratama
+                                                        <div class="text-right text-[4.5px] leading-relaxed text-neutral-500 sm:text-[6px] lg:text-[7px]">
+                                                            {{ $cvProfile['location'] }}<br>{{ $cvProfile['linkedin'] }}
                                                         </div>
                                                     </div>
                                                 @else
-                                                    <div class="mb-3 text-center">
-                                                        <p class="text-base font-bold leading-none tracking-tight sm:text-xl {{ $isHarvard ? 'uppercase tracking-[0.12em]' : '' }}">{{ $cvProfile['name'] }}</p>
-                                                        <p class="mt-1 text-[7px] font-medium text-neutral-600 sm:text-[10px]">{{ $cvProfile['role'] }}</p>
-                                                        <p class="mt-1.5 text-[6px] text-neutral-500 sm:text-[8px]">{{ $cvProfile['email'] }} · {{ $cvProfile['phone'] }} · {{ $cvProfile['location'] }}</p>
-                                                        <div class="mt-2 h-px bg-neutral-900/80"></div>
+                                                    <div class="mb-1.5 text-center sm:mb-2">
+                                                        <p class="text-xs font-bold leading-none tracking-tight sm:text-base lg:text-lg {{ $isHarvard ? 'uppercase tracking-[0.1em]' : '' }}">{{ $cvProfile['name'] }}</p>
+                                                        <p class="mt-0.5 text-[5.5px] font-medium text-neutral-600 sm:text-[7.5px] lg:text-[8.5px]">{{ $cvProfile['role'] }}</p>
+                                                        <p class="mt-1 text-[4.5px] text-neutral-500 sm:text-[6px] lg:text-[7px]">{{ $cvProfile['email'] }} · {{ $cvProfile['phone'] }} · {{ $cvProfile['location'] }} · {{ $cvProfile['linkedin'] }}</p>
+                                                        <div class="mt-1 h-px bg-neutral-900/80"></div>
                                                     </div>
                                                 @endif
 
-                                                <div class="mb-3">
-                                                    <p class="text-[7px] font-bold uppercase tracking-[0.14em] sm:text-[9px] {{ $headingClass }}">Ringkasan Profil</p>
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Ringkasan Profil</p>
                                                     {!! $sectionDivider !!}
-                                                    <p class="mt-1 text-[6.5px] leading-[1.5] text-neutral-700 sm:text-[9px]">{{ $cvProfile['summary'] }}</p>
+                                                    <p class="mt-0.5 {{ $bodyBase }}">{{ $cvProfile['summary'] }}</p>
                                                 </div>
 
-                                                <div class="mb-3">
-                                                    <p class="text-[7px] font-bold uppercase tracking-[0.14em] sm:text-[9px] {{ $headingClass }}">Pengalaman Kerja</p>
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Pengalaman Kerja</p>
                                                     {!! $sectionDivider !!}
                                                     @foreach ($cvProfile['experiences'] as $experience)
-                                                        <div class="mt-1.5 sm:mt-2">
+                                                        <div class="mt-0.5 sm:mt-1">
                                                             <div class="flex items-baseline justify-between gap-2">
-                                                                <p class="text-[7.5px] font-bold text-neutral-900 sm:text-[9.5px]">{{ $experience['role'] }} <span class="font-normal text-neutral-500">· {{ $experience['company'] }}</span></p>
-                                                                <span class="shrink-0 text-[6px] text-neutral-500 sm:text-[8px]">{{ $experience['period'] }}</span>
+                                                                <p class="{{ $roleBase }}">{{ $experience['role'] }} <span class="font-normal text-neutral-500">· {{ $experience['company'] }} · {{ $experience['location'] }}</span></p>
+                                                                <span class="{{ $metaBase }}">{{ $experience['period'] }}</span>
                                                             </div>
-                                                            <ul class="mt-0.5 list-disc space-y-0.5 pl-3 text-[6.5px] leading-[1.5] text-neutral-700 sm:mt-1 sm:text-[9px]">
+                                                            <ul class="mt-0.5 list-disc space-y-px pl-2 {{ $bodyBase }} sm:pl-2.5">
                                                                 @foreach ($experience['bullets'] as $bullet)
                                                                     <li>{{ $bullet }}</li>
                                                                 @endforeach
@@ -296,34 +358,64 @@
                                                     @endforeach
                                                 </div>
 
-                                                <div class="mb-3">
-                                                    <p class="text-[7px] font-bold uppercase tracking-[0.14em] sm:text-[9px] {{ $headingClass }}">Proyek Unggulan</p>
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Proyek Unggulan</p>
                                                     {!! $sectionDivider !!}
                                                     @foreach ($cvProfile['projects'] as $project)
-                                                        <p class="mt-1 text-[6.5px] leading-[1.5] text-neutral-700 sm:text-[9px]">
-                                                            <span class="font-bold text-neutral-900">{{ $project['name'] }}</span> — {{ $project['description'] }}
-                                                        </p>
+                                                        <p class="mt-0.5 {{ $bodyBase }}"><span class="font-bold text-neutral-900">{{ $project['name'] }}</span> — {{ $project['description'] }}</p>
                                                     @endforeach
                                                 </div>
 
-                                                <div class="mb-3">
-                                                    <p class="text-[7px] font-bold uppercase tracking-[0.14em] sm:text-[9px] {{ $headingClass }}">Pendidikan</p>
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Pendidikan</p>
                                                     {!! $sectionDivider !!}
                                                     @foreach ($cvProfile['education'] as $education)
-                                                        <div class="mt-1 flex items-baseline justify-between gap-2">
-                                                            <p class="text-[7.5px] font-bold text-neutral-900 sm:text-[9.5px]">{{ $education['degree'] }} <span class="font-normal text-neutral-500">· {{ $education['school'] }}</span></p>
-                                                            <span class="shrink-0 text-[6px] text-neutral-500 sm:text-[8px]">{{ $education['period'] }}</span>
+                                                        <div class="mt-0.5 flex items-baseline justify-between gap-2">
+                                                            <p class="{{ $roleBase }}">{{ $education['degree'] }} <span class="font-normal text-neutral-500">· {{ $education['school'] }}</span></p>
+                                                            <span class="{{ $metaBase }}">{{ $education['period'] }}</span>
                                                         </div>
-                                                        <p class="text-[6.5px] text-neutral-600 sm:text-[8.5px]">{{ $education['note'] }}</p>
+                                                        <p class="mt-0.5 text-[4.5px] text-neutral-600 sm:text-[6px] lg:text-[7px]">{{ $education['note'] }}</p>
                                                     @endforeach
                                                 </div>
 
-                                                <div class="mt-auto">
-                                                    <p class="text-[7px] font-bold uppercase tracking-[0.14em] sm:text-[9px] {{ $headingClass }}">Keahlian &amp; Teknologi</p>
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Sertifikasi &amp; Lisensi</p>
                                                     {!! $sectionDivider !!}
-                                                    <div class="mt-1.5 flex flex-wrap gap-1">
+                                                    @foreach ($cvProfile['certifications'] as $certification)
+                                                        <div class="mt-0.5 flex items-baseline justify-between gap-2">
+                                                            <p class="{{ $roleBase }}">{{ $certification['name'] }} <span class="font-normal text-neutral-500">· {{ $certification['issuer'] }}</span></p>
+                                                            <span class="{{ $metaBase }}">{{ $certification['period'] }}</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Pelatihan &amp; Seminar</p>
+                                                    {!! $sectionDivider !!}
+                                                    @foreach ($cvProfile['training'] as $training)
+                                                        <div class="mt-0.5 flex items-baseline justify-between gap-2">
+                                                            <p class="{{ $roleBase }}">{{ $training['name'] }} <span class="font-normal text-neutral-500">· {{ $training['issuer'] }}</span></p>
+                                                            <span class="{{ $metaBase }}">{{ $training['period'] }}</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+
+                                                <div class="{{ $sectionClass }}">
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Keahlian &amp; Teknologi</p>
+                                                    {!! $sectionDivider !!}
+                                                    <div class="mt-0.5 flex flex-wrap gap-0.5 sm:gap-1">
                                                         @foreach ($cvProfile['skills'] as $skill)
-                                                            <span class="rounded px-1.5 py-0.5 text-[6px] font-medium sm:text-[8px] {{ $chipClass }}">{{ $skill }}</span>
+                                                            <span class="rounded px-0.5 py-px text-[4.5px] font-medium sm:px-1 sm:text-[6px] lg:px-1.5 lg:text-[7px] {{ $chipClass }}">{{ $skill }}</span>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <p class="{{ $headingBase }} {{ $headingClass }}">Bahasa</p>
+                                                    {!! $sectionDivider !!}
+                                                    <div class="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 sm:gap-x-3">
+                                                        @foreach ($cvProfile['languages'] as $language)
+                                                            <p class="{{ $bodyBase }}"><span class="font-bold text-neutral-900">{{ $language['name'] }}</span> — {{ $language['level'] }}</p>
                                                         @endforeach
                                                     </div>
                                                 </div>
@@ -566,8 +658,11 @@
                     <a href="{{ route('cv.editor') }}" class="hover:text-neutral-950 dark:hover:text-white">Editor</a>
                     <a href="#privasi" class="hover:text-neutral-950 dark:hover:text-white">Privasi</a>
                     <a href="#template" class="hover:text-neutral-950 dark:hover:text-white">Template</a>
+                    <button type="button" data-open-donation class="cursor-pointer hover:text-neutral-950 dark:hover:text-white">Donasi</button>
                 </div>
             </div>
         </footer>
+
+        <x-donation-modal />
     </div>
 </x-layouts.app>

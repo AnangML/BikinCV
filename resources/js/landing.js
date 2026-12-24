@@ -1,3 +1,5 @@
+import { initDonationModal } from './donation-modal.js';
+
 const THEME_KEY = 'bikincv_theme';
 const DRAFTS_KEY = 'bikincv_drafts_v1';
 const LEGACY_DRAFT_KEY = 'bikincv_draft';
@@ -239,3 +241,4 @@ initTemplateFilters();
 initDraftShortcut();
 initCvSlider();
 initNavScrollSpy();
+initDonationModal();

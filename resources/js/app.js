@@ -3,6 +3,7 @@ import collapse from '@alpinejs/collapse';
 import { createCvRefineState, cvRefineMethods } from './cv-refine.js';
 import { createCvDraftsState, cvDraftsMethods } from './cv-drafts.js';
 import { createCvKeywordState, cvKeywordMethods } from './cv-keywords.js';
+import { initDonationModal } from './donation-modal.js';
 
 Alpine.plugin(collapse);
 
@@ -2977,6 +2978,7 @@ function initBikincvIntro() {
 }
 
 initBikincvIntro();
+initDonationModal();
 
 window.Alpine = Alpine;
 Alpine.start();
