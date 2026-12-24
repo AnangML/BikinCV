@@ -146,6 +146,146 @@ const DEFAULT_CV_DATA = {
     ]
 };
 
+// Contoh CV bawaan Bahasa Inggris standar ATS (saat user langsung memilih mode English tanpa AI)
+const DEFAULT_CV_DATA_EN = {
+    personal: {
+        fullName: 'Budi Pratama',
+        jobTitle: 'Senior Full Stack Software Engineer',
+        email: 'budi.pratama@example.com',
+        phone: '+62 812-3456-7890',
+        location: 'Jakarta, Indonesia',
+        linkedin: 'linkedin.com/in/budipratama',
+        github: 'github.com/budipratama',
+        website: 'budipratama.dev',
+        photo: '',
+        photoShape: 'rounded',
+        photoSize: 96,
+        summary: 'Software Engineer with 5+ years of experience building scalable web applications and high-performance APIs. Experienced in leading cross-functional engineering teams, optimizing relational databases, and architecting cloud-native microservices.'
+    },
+    experiences: [
+        {
+            id: 'exp_1',
+            company: 'PT Solusi Teknologi Nusantara',
+            position: 'Lead Full Stack Engineer',
+            location: 'Jakarta',
+            startDate: 'Jan 2022',
+            endDate: 'Present',
+            isCurrent: true,
+            bullets: [
+                'Architected and rebuilt a microservices payment system processing 500,000+ daily transactions with 99.98% uptime.',
+                'Reduced MySQL query latency by 42% through composite indexing strategies and multi-layer Redis caching.',
+                'Led a cross-functional team of 6 software engineers in Agile delivery and automated CI/CD pipeline adoption.'
+            ]
+        },
+        {
+            id: 'exp_2',
+            company: 'Inovasi Digital Studio',
+            position: 'Software Engineer',
+            location: 'Bandung',
+            startDate: 'Aug 2019',
+            endDate: 'Dec 2021',
+            isCurrent: false,
+            bullets: [
+                'Developed 12+ core e-commerce features using Laravel and Tailwind CSS with strong Core Web Vitals performance.',
+                'Integrated third-party payment gateways (Midtrans, Xendit) with secure webhook signature verification.',
+                'Reduced client-side JavaScript bundle size by 35% via code splitting and dynamic imports.'
+            ]
+        }
+    ],
+    educations: [
+        {
+            id: 'edu_1',
+            institution: 'Universitas Indonesia',
+            degree: 'Bachelor of Computer Science (Informatics Engineering)',
+            location: 'Depok, West Java',
+            startDate: '2015',
+            endDate: '2019',
+            gpa: '3.82 / 4.00'
+        }
+    ],
+    skills: {
+        categories: [
+            {
+                id: 'core',
+                title: '',
+                items: ['PHP 8.3', 'JavaScript (ES6+)', 'TypeScript', 'SQL', 'HTML5/CSS3', 'Backend Development']
+            },
+            {
+                id: 'tools',
+                title: '',
+                items: ['Laravel', 'Vue.js', 'Alpine.js', 'Tailwind CSS', 'Node.js', 'MySQL', 'PostgreSQL', 'Redis', 'Git', 'Docker', 'AWS (EC2, S3)', 'Postman', 'Linux / Nginx']
+            },
+            {
+                id: 'methods',
+                title: '',
+                items: ['Agile / Scrum', 'CI/CD', 'RESTful API Design']
+            }
+        ]
+    },
+    certifications: [
+        {
+            id: 'cert_1',
+            name: 'AWS Certified Solutions Architect – Associate',
+            issuer: 'Amazon Web Services',
+            score: '890 / 1000',
+            issueDate: 'Jan 2024',
+            expiryDate: 'Jan 2027',
+            year: '2024'
+        },
+        {
+            id: 'cert_2',
+            name: 'Laravel Certified Developer',
+            issuer: 'Laravel LLC',
+            score: '',
+            issueDate: 'Aug 2023',
+            expiryDate: 'Lifetime',
+            year: '2023'
+        }
+    ],
+    projects: [
+        {
+            id: 'proj_1',
+            name: 'OpenResume - ATS Resume Engine',
+            role: 'Creator & Maintainer',
+            link: 'github.com/budipratama/open-resume',
+            description: 'Open-source platform for validating resume layouts against ATS parsing standards with 1,200+ GitHub stars.'
+        }
+    ],
+    trainings: [
+        {
+            id: 'train_1',
+            institution: 'Ministry of Communication and Digital Affairs (Digital Talent Scholarship)',
+            title: 'Full Stack Web Developer Professional',
+            field: 'Information & Communication Technology',
+            subField: 'Web Development',
+            location: 'South Jakarta',
+            startDate: 'Jul 2023',
+            endDate: 'Oct 2023',
+            description: 'Intensive 300+ hour bootcamp covering RESTful API architecture, relational database design, and cloud deployment.'
+        }
+    ],
+    languages: [
+        {
+            id: 'lang_1',
+            name: 'Indonesian',
+            level: 'Native',
+            info: ''
+        },
+        {
+            id: 'lang_2',
+            name: 'English',
+            level: 'Professional Working Proficiency',
+            info: 'TOEFL ITP: 600'
+        },
+        {
+            id: 'lang_3',
+            name: 'Japanese',
+            level: 'Conversational Proficiency',
+            info: 'JLPT N3'
+        }
+    ]
+};
+
 // Kamus istilah multibahasa (ID/EN) untuk 12 template CV
 const SKILL_CATEGORY_DEFAULT_KEYS = {
     core: 'skill_core',
@@ -476,6 +616,7 @@ window.cvEditor = function () {
 
         // UI Navigation State
         isDarkMode: document.documentElement.classList.contains('dark'),
+        sidebarMode: 'content', // 'content' (Isi CV) atau 'design' (Desain & Gaya)
         activeSection: 'personal',
         mobileTab: 'form', // 'form' atau 'preview'
         zoomLevel: 100,
@@ -498,7 +639,6 @@ window.cvEditor = function () {
         isAutosaved: false,
         saveStatusText: 'Draft tersimpan di browser',
         lastSavedTime: '',
-        showStylePanel: false,
         showActionVerbsModal: false,
         showAtsAuditModal: false,
         showPrintGuideModal: false,
@@ -618,6 +758,7 @@ window.cvEditor = function () {
         openSection(sectionKey) {
             if (!SIDEBAR_SECTION_KEYS.includes(sectionKey)) return;
             this.isFocusPreview = false;
+            this.sidebarMode = 'content';
             this.mobileTab = 'form';
             this.activeSection = sectionKey;
             this.$nextTick(() => {
@@ -1392,7 +1533,13 @@ window.cvEditor = function () {
         // Inisialisasi
         init() {
             const seeded = window.__BIKINCV_SEED__;
-            const seedSlug = new URLSearchParams(window.location.search).get('seed');
+            const searchParams = new URLSearchParams(window.location.search);
+            const seedSlug = searchParams.get('seed');
+            const rawTemplateParam = window.__BIKINCV_INITIAL_TEMPLATE__ || searchParams.get('template');
+            const templateParam = rawTemplateParam && TEMPLATE_ORDER.includes(rawTemplateParam) ? rawTemplateParam : null;
+            const rawLangParam = window.__BIKINCV_INITIAL_LANG__ || searchParams.get('lang');
+            const langParam = rawLangParam === 'en' || rawLangParam === 'id' ? rawLangParam : null;
+            const hadStoredDraft = this.hasStoredDraft();
             const store = this.loadDraftsStore();
             this.drafts = store.drafts;
             this.activeDraftId = store.activeId;
@@ -1430,13 +1577,44 @@ window.cvEditor = function () {
                 }
             } else {
                 const activeDraft = this.drafts.find(d => d.id === this.activeDraftId) || this.drafts[0];
-                this.applyDraftRecord(activeDraft);
+                this.applyDraftRecord(activeDraft, Boolean(templateParam || langParam));
                 this.loadLegacyBackup();
+
+                if (templateParam) {
+                    this.selectedTemplate = templateParam;
+                    this.sidebarMode = 'design';
+                    this.stylePanelTab = 'template';
+                }
+
+                if (langParam) {
+                    const wasUntouchedSample = this.isUntouchedSample(this.docLanguage);
+                    this.docLanguage = langParam;
+
+                    if (wasUntouchedSample) {
+                        const sample = langParam === 'en' ? DEFAULT_CV_DATA_EN : DEFAULT_CV_DATA;
+                        this.cv = this.normalizeCvState(JSON.parse(JSON.stringify(sample)));
+                    }
+                }
+
+                if (templateParam || langParam) {
+                    const restoreApplyFlag = () => {
+                        this._isApplyingDraft = false;
+                    };
+                    if (typeof this.$nextTick === 'function') {
+                        this.$nextTick(restoreApplyFlag);
+                    } else {
+                        restoreApplyFlag();
+                    }
+                }
             }
 
             this.cv = this.normalizeCvState(this.cv);
-            this.syncActiveDraftRecord(false);
-            this.persistDraftsStore();
+            if (!templateParam && !langParam) {
+                this.syncActiveDraftRecord(false);
+                this.persistDraftsStore();
+            } else if (hadStoredDraft) {
+                this.persistDraftsStore();
+            }
 
             try {
                 this.showSampleBanner = localStorage.getItem('bikincv_sample_banner_dismissed') !== '1'
@@ -1991,6 +2169,49 @@ window.cvEditor = function () {
         isShowingDefaultSample() {
             return this.cv?.personal?.fullName === DEFAULT_CV_DATA.personal.fullName
                 && this.cv?.personal?.email === DEFAULT_CV_DATA.personal.email;
+        },
+
+        isUntouchedSample(lang = null) {
+            const target = (lang || this.docLanguage) === 'en' ? DEFAULT_CV_DATA_EN : DEFAULT_CV_DATA;
+
+            return this.cv?.personal?.fullName === target.personal.fullName
+                && this.cv?.personal?.email === target.personal.email
+                && this.cv?.personal?.summary === target.personal.summary;
+        },
+
+        setDocumentLanguage(lang) {
+            const nextLang = lang === 'en' ? 'en' : 'id';
+            if (this.docLanguage === nextLang) {
+                return;
+            }
+
+            const wasUntouchedSample = this.isUntouchedSample(this.docLanguage);
+            this.docLanguage = nextLang;
+
+            if (wasUntouchedSample) {
+                const sample = nextLang === 'en' ? DEFAULT_CV_DATA_EN : DEFAULT_CV_DATA;
+                this.cv = this.normalizeCvState(JSON.parse(JSON.stringify(sample)));
+            }
+
+            this.saveToStorage();
+            this.checkPageOverflow();
+            setTimeout(() => this.checkPageOverflow(), 120);
+
+            if (nextLang === 'en') {
+                this.showToast(
+                    wasUntouchedSample
+                        ? 'Template & contoh CV diubah ke English (ATS). Langsung edit atau klik Mulai Kosong.'
+                        : 'Judul & label semua template diubah ke English (ATS). Kamu bisa langsung mengetik dalam Bahasa Inggris.',
+                    'success',
+                    'Mode English (ATS)'
+                );
+            } else {
+                this.showToast(
+                    'Judul & label semua template diubah ke Bahasa Indonesia.',
+                    'info',
+                    'Mode Bahasa Indonesia'
+                );
+            }
         },
 
         dismissSampleBanner() {

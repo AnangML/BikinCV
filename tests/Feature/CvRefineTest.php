@@ -485,7 +485,7 @@ final class CvRefineTest extends TestCase
 
     public function test_editor_page_shows_refine_controls_when_feature_is_configured(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk()
             ->assertSee('Poles AI')
@@ -501,7 +501,7 @@ final class CvRefineTest extends TestCase
     {
         config()->set('services.cloudflare.account_id', '');
 
-        $this->get('/')
+        $this->get('/editor')
             ->assertOk()
             ->assertSee('window.__BIKINCV_AI_ENABLED__ = false;', false)
             ->assertSee(':disabled="!cvAiEnabled', false);

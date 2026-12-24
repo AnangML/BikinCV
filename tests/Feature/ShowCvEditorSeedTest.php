@@ -45,7 +45,7 @@ final class ShowCvEditorSeedTest extends TestCase
             'is_public' => false,
         ]);
 
-        $response = $this->get('/?seed='.$cv->slug);
+        $response = $this->get('/editor?seed='.$cv->slug);
 
         $response->assertOk();
         $response->assertViewIs('cv-editor');
@@ -59,7 +59,7 @@ final class ShowCvEditorSeedTest extends TestCase
 
     public function test_editor_returns_null_seeded_cv_when_seed_slug_does_not_exist(): void
     {
-        $response = $this->get('/?seed=non-existent-slug');
+        $response = $this->get('/editor?seed=non-existent-slug');
 
         $response->assertOk();
         $response->assertViewIs('cv-editor');

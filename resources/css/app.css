@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
@@ -692,6 +694,106 @@ html.bikincv-intro-skip #bikincv-intro {
     html.dark aside.cv-sidebar .border-neutral-800.bg-neutral-900 .bg-white.text-neutral-900 {
         background-color: #f4f4f5 !important;
         color: #09090b !important;
+    }
+}
+
+/* Landing page helpers */
+.landing-hero-grid {
+    background-image:
+        linear-gradient(to right, rgba(23, 23, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 23, 23, 0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 15%, transparent 78%);
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 15%, transparent 78%);
+}
+
+html.dark .landing-hero-grid {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+[data-template-card][hidden] {
+    display: none !important;
+}
+
+.landing-filter-chip[aria-pressed='true'] {
+    border-color: #171717;
+    background-color: #171717;
+    color: #ffffff;
+}
+
+html.dark .landing-filter-chip[aria-pressed='true'] {
+    border-color: #fafafa;
+    background-color: #fafafa;
+    color: #171717;
+}
+
+.landing-nav-link {
+    position: relative;
+}
+
+.landing-nav-link::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    left: 0;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: #171717;
+    transform: scaleX(0);
+    transition: transform 180ms ease;
+}
+
+.landing-nav-link[aria-current='location'] {
+    color: #171717;
+}
+
+.landing-nav-link[aria-current='location']::after {
+    transform: scaleX(1);
+}
+
+html.dark .landing-nav-link[aria-current='location'] {
+    color: #ffffff;
+}
+
+html.dark .landing-nav-link[aria-current='location']::after {
+    background-color: #ffffff;
+}
+
+.landing-cv-slide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(14px) scale(0.985);
+    transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.landing-cv-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+}
+
+[data-slide-dot][aria-current='true'] {
+    width: 1.25rem;
+    background-color: #171717;
+}
+
+html.dark [data-slide-dot][aria-current='true'] {
+    background-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-cv-slide {
+        transform: none;
+        transition: none;
+    }
+
+    .landing-nav-link::after {
+        transition: none;
     }
 }
 

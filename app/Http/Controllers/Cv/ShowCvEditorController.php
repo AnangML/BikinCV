@@ -20,17 +20,6 @@ final class ShowCvEditorController extends Controller
         $seededCv = null;
         $seedSlug = $request->query('seed');
 
-        if ((! is_string($seedSlug) || trim($seedSlug) === '') && $this->isSocialPreviewCrawler($request->userAgent())) {
-            $html = view('social-preview')->render();
-
-            return response($html, 200, [
-                'Content-Type' => 'text/html; charset=UTF-8',
-                'Content-Length' => (string) strlen($html),
-                'Cache-Control' => 'public, max-age=300',
-                'Vary' => 'User-Agent',
-            ]);
-        }
-
         if (is_string($seedSlug) && trim($seedSlug) !== '') {
             $query = Cv::query()->where('slug', trim($seedSlug));
 
@@ -60,9 +49,23 @@ final class ShowCvEditorController extends Controller
             }
         }
 
+        $templateIds = collect(config('cv_templates.groups', []))
+            ->flatMap(fn (array $group): array => array_column($group['items'] ?? [], 'id'))
+            ->all();
+        $templateParam = $request->query('template');
+        $languageParam = $request->query('lang');
+        $initialTemplate = is_string($templateParam) && in_array($templateParam, $templateIds, true)
+            ? $templateParam
+            : null;
+        $initialLanguage = is_string($languageParam) && in_array($languageParam, ['id', 'en'], true)
+            ? $languageParam
+            : null;
+
         $response = response()->view('cv-editor', [
             'seededCv' => $seededCv,
             'cvAiEnabled' => $refineAction->isAvailable(),
+            'initialTemplate' => $initialTemplate,
+            'initialLanguage' => $initialLanguage,
         ]);
 
         if ($seededCv !== null) {
@@ -70,20 +73,5 @@ final class ShowCvEditorController extends Controller
         }
 
         return $response;
-    }
-
-    /**
-     * Mendeteksi crawler pembuat kartu preview link sosmed agar menerima HTML metadata ringan (< 2 KB).
-     */
-    private function isSocialPreviewCrawler(?string $userAgent): bool
-    {
-        if (! is_string($userAgent) || trim($userAgent) === '') {
-            return false;
-        }
-
-        return preg_match(
-            '/(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot|Discordbot|Slackbot|Pinterest|Line\/|vkShare|Embedly|Iframely|OpenGraph)/i',
-            $userAgent
-        ) === 1;
     }
 }

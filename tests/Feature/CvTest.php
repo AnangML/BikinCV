@@ -14,7 +14,7 @@ final class CvTest extends TestCase
 {
     public function test_guest_can_access_editor_page(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
         $response->assertStatus(200);
         $response->assertSee('Bikin');
         $response->assertSee('Unduh PDF');
@@ -38,10 +38,10 @@ final class CvTest extends TestCase
 
     public function test_legacy_routes_redirect_to_editor(): void
     {
-        $this->get('/login')->assertRedirect('/');
-        $this->get('/register')->assertRedirect('/');
+        $this->get('/login')->assertRedirect('/editor');
+        $this->get('/register')->assertRedirect('/editor');
         $this->get('/dashboard')->assertRedirect('/');
-        $this->get('/cv/save')->assertRedirect('/');
+        $this->get('/cv/save')->assertRedirect('/editor');
     }
 
     public function test_ai_translate_endpoint_validates_payload(): void
@@ -253,7 +253,7 @@ final class CvTest extends TestCase
 
     public function test_editor_groups_templates_by_photo_support_and_guards_photo_upload(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $response->assertSee('Klasik & Korporat (1 Kolom · 100% ATS)');
@@ -263,7 +263,7 @@ final class CvTest extends TestCase
 
     public function test_editor_has_photo_controls_shape_and_size(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         // Bentuk foto controls
@@ -287,7 +287,7 @@ final class CvTest extends TestCase
 
     public function test_editor_uses_custom_unlimited_skill_categories(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $response->assertSee('Buat kategori keahlian sesuai kebutuhanmu', false);
@@ -308,7 +308,7 @@ final class CvTest extends TestCase
 
     public function test_editor_sidebar_has_progress_and_refined_navigation(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $response->assertSee('cv-sidebar', false);
@@ -339,7 +339,7 @@ final class CvTest extends TestCase
 
     public function test_editor_has_responsive_style_panel_and_refined_preview_controls(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $response->assertSee('aria-controls="style-panel"', false);
@@ -368,7 +368,7 @@ final class CvTest extends TestCase
 
     public function test_editor_uses_unified_modals_confirm_toasts_and_mobile_safe_area(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $response->assertSee('role="dialog"', false);
@@ -391,7 +391,7 @@ final class CvTest extends TestCase
 
     public function test_all_templates_use_dynamic_custom_skill_categories(): void
     {
-        $content = (string) $this->get('/')->assertOk()->getContent();
+        $content = (string) $this->get('/editor')->assertOk()->getContent();
 
         $this->assertGreaterThanOrEqual(12, substr_count($content, 'hasVisibleSkills'));
         $this->assertGreaterThanOrEqual(12, substr_count($content, 'visibleSkillCategories'));
@@ -455,7 +455,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_paket_a_ux_improvements(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -520,7 +520,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_paket_b_ux_and_ai_discoverability_improvements(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -540,7 +540,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_paket_c_multi_draft_keyword_matcher_density_and_section_order(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -576,7 +576,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_studio_polish_and_pro_editor_ux(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -605,7 +605,7 @@ final class CvTest extends TestCase
 
     public function test_multi_draft_manager_uses_reactive_method_and_safe_nested_modal_closing(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -681,7 +681,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_studio_ui_polish_controls(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -720,7 +720,7 @@ final class CvTest extends TestCase
 
     public function test_editor_provides_only_13_strict_ats_single_column_templates(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -759,7 +759,7 @@ final class CvTest extends TestCase
 
     public function test_public_launch_seo_favicon_privacy_modal_and_custom_404(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/editor');
 
         $response->assertOk();
         $content = (string) $response->getContent();
@@ -777,8 +777,10 @@ final class CvTest extends TestCase
         $this->assertStringContainsString('Privasi &amp; Cara Kerja', $content);
         $this->assertStringContainsString('showSampleBanner', $content);
         $this->assertStringContainsString('Mulai Kosong', $content);
-        $this->assertStringContainsString('lg:grid-cols-[1fr_auto_1fr]', $content);
-        $this->assertStringContainsString('grid-cols-1 gap-2 sm:grid-cols-2', $content);
+        $this->assertStringContainsString('sidebarMode', $content);
+        $this->assertStringContainsString("setDocumentLanguage('en')", $content);
+        $this->assertStringContainsString('English (EN)', $content);
+        $this->assertStringNotContainsString('showStylePanel', $content);
 
         $this->assertFileExists(public_path('favicon.svg'));
         $this->assertFileExists(public_path('favicon.ico'));

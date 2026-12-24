@@ -50,6 +50,30 @@ export const cvDraftsMethods = {
         };
     },
 
+    hasStoredDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFTS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.drafts) && parsed.drafts.some(item => item && typeof item === 'object' && item.cv)) {
+                    return true;
+                }
+            }
+
+            const legacyRaw = localStorage.getItem(LEGACY_DRAFT_KEY);
+            if (legacyRaw) {
+                const legacy = JSON.parse(legacyRaw);
+                if (legacy && legacy.cv) {
+                    return true;
+                }
+            }
+        } catch {
+            // ignore storage access errors
+        }
+
+        return false;
+    },
+
     loadDraftsStore() {
         try {
             const raw = localStorage.getItem(DRAFTS_STORAGE_KEY);
@@ -179,7 +203,7 @@ export const cvDraftsMethods = {
         }
     },
 
-    applyDraftRecord(draft) {
+    applyDraftRecord(draft, preserveApplyingFlag = false) {
         if (!draft) {
             return;
         }
@@ -204,7 +228,7 @@ export const cvDraftsMethods = {
         this.collapsedCards = {};
 
         const finishApply = () => {
-            if (this._draftApplyToken === token) {
+            if (!preserveApplyingFlag && this._draftApplyToken === token) {
                 this._isApplyingDraft = false;
             }
             if (typeof this.applySectionOrder === 'function') {
@@ -390,7 +414,7 @@ export const cvDraftsMethods = {
         const newDraft = this.buildDraftRecordFromState(null, {
             title: nextTitle,
             cv: emptyCv,
-            docLanguage: 'id',
+            docLanguage: this.docLanguage === 'en' ? 'en' : 'id',
             sectionOrder: null,
             docDensity: 'density-normal',
         });

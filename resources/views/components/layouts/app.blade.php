@@ -1,3 +1,4 @@
+@props(['title' => null, 'intro' => true, 'entry' => 'app'])
 <!DOCTYPE html>
 <html lang="id" class="h-full bg-neutral-100">
 <head>
@@ -48,25 +49,31 @@
                     document.documentElement.classList.add('dark');
                 }
             } catch {}
-
-            try {
-                const forceIntro = new URLSearchParams(window.location.search).has('intro');
-                const hasSeenIntro = window.sessionStorage.getItem('bikincv_intro_seen') === '1';
-
-                if (!forceIntro && hasSeenIntro) {
-                    document.documentElement.classList.add('bikincv-intro-skip');
-
-                    return;
-                }
-
-                window.sessionStorage.setItem('bikincv_intro_seen', '1');
-            } catch {}
         })();
     </script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($intro)
+        <script>
+            (function () {
+                try {
+                    const forceIntro = new URLSearchParams(window.location.search).has('intro');
+                    const hasSeenIntro = window.sessionStorage.getItem('bikincv_intro_seen') === '1';
+
+                    if (!forceIntro && hasSeenIntro) {
+                        document.documentElement.classList.add('bikincv-intro-skip');
+
+                        return;
+                    }
+
+                    window.sessionStorage.setItem('bikincv_intro_seen', '1');
+                } catch {}
+            })();
+        </script>
+    @endif
+    @vite(['resources/css/app.css', "resources/js/{$entry}.js"])
 </head>
 <body class="h-full font-sans antialiased text-neutral-800 bg-neutral-100 selection:bg-neutral-900 selection:text-white">
-    <div id="bikincv-intro" class="no-print fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden bg-neutral-950 text-white" role="status" aria-live="polite" aria-label="Memuat BikinCV" title="Klik untuk langsung masuk">
+    @if ($intro)
+        <div id="bikincv-intro" class="no-print fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden bg-neutral-950 text-white" role="status" aria-live="polite" aria-label="Memuat BikinCV" title="Klik untuk langsung masuk">
         <div class="bikincv-intro-grid pointer-events-none absolute inset-0"></div>
         <div class="bikincv-intro-orb-1 pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"></div>
         <div class="bikincv-intro-orb-2 pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl"></div>
@@ -132,7 +139,8 @@
 
             <p class="bikincv-intro-text mt-4 text-[10px] tracking-wide text-white/35">Privasi aman · Data tersimpan di browser · Klik untuk lewati</p>
         </div>
-    </div>
+        </div>
+    @endif
 
     {{ $slot }}
 </body>
